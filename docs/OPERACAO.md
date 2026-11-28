@@ -23,9 +23,9 @@ recomendo um drain de logs (ex.: Better Stack, Axiom) ou o Sentry gratuito para 
 ### Custo da IA por dia (SQL no Supabase)
 
 ```sql
--- Opus 5.5: US$ 4 por milhão de tokens de entrada, US$ 20 por milhão de saída (conferir tabela vigente)
+-- Haiku 5.5 (padrão): US$ 0,10 por milhão de tokens de entrada, US$ 0,50 por milhão de saída (conferir tabela vigente)
 select day, count(*) usuarios, sum(requests) chamadas, sum(input_tokens) entrada, sum(output_tokens) saida,
-       round((sum(input_tokens) * 4 + sum(output_tokens) * 20) / 1e6, 2) as custo_usd
+       round((sum(input_tokens) * 0.10 + sum(output_tokens) * 0.50) / 1e6, 4) as custo_usd
 from ai_usage group by day order by day desc limit 30;
 ```
 
@@ -37,8 +37,7 @@ from ai_usage group by day order by day desc limit 30;
    não tem confiança, e o resultado é sempre uma **sugestão para o usuário confirmar**.
 3. **Cota diária por usuário:** `AI_DAILY_LIMIT` (padrão 30), aplicada no banco. Excedeu → respostas calculadas continuam funcionando.
 4. **Limites técnicos:** timeout de 25 s, 1 nova tentativa, `max_tokens` 1024/2000, histórico de 6 mensagens.
-5. **Ordem de grandeza (estimativa, conferir com `ai_usage`):** interpretação ≈ US$ 0,005; pergunta aberta ≈ US$ 0,02–0,04.
-   Pior caso de um usuário que esgota a cota todo dia: ≈ US$ 1/dia. Uso típico esperado: bem menor.
+5. **Modelo:** Claude Haiku 5.5 por padrão (`AI_MODEL` permite trocar por Sonnet/Opus). Ordem de grandeza: pergunta aberta ≈ US$ 0,001; pior caso de um usuário que esgota a cota todo dia ≈ US$ 0,03/dia.
 6. **Proteção extra (recomendado):** defina um limite de gasto mensal no Console da Anthropic.
 7. **Privacidade:** a IA recebe apenas um resumo financeiro calculado do ambiente ativo (totais, categorias, contas),
    nunca dados de outros ambientes. Nenhum conteúdo de conversa é armazenado.

@@ -17,9 +17,16 @@ export function claude() {
   return client;
 }
 
-export const MODEL = "claude-opus-5-5";
-/** Fallback no servidor caso o modelo recuse por classificadores de segurança. */
-export const FALLBACK = { betas: ["server-side-fallback-2026-07-01"] as Anthropic.Beta.AnthropicBeta[], fallbacks: "default" as const };
+/**
+ * Modelo da IA generativa. Padrão: Claude Haiku 5.5 (custo baixo, adequado para
+ * interpretar lançamentos e responder com base no resumo financeiro calculado).
+ * Para mais qualidade, defina AI_MODEL=claude-sonnet-5-5 ou claude-opus-5-5 na Vercel.
+ */
+export const MODEL = process.env.AI_MODEL?.trim() || "claude-haiku-5-5";
+/** Fallback no servidor em caso de recusa: disponível em Opus/Sonnet/Fable, não no Haiku. */
+export const FALLBACK: { betas?: Anthropic.Beta.AnthropicBeta[]; fallbacks?: "default" } = /haiku/.test(MODEL)
+  ? {}
+  : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" };
 
 export function textOf(msg: Anthropic.Beta.BetaMessage): string {
   return msg.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
