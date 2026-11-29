@@ -1,0 +1,457 @@
+{
+  "researched_at": "2026-11-29",
+  "method": "Busca web (WebSearch) em sites oficiais, lojas de aplicativos, reviews especializados, Reclame Aqui e comunidades. Preços variam por região e data: sempre conferir na fonte antes de decidir. Itens ausentes = Não confirmado.",
+  "competitors": [
+    {
+      "slug": "mobills", "name": "Mobills", "website": "https://www.mobills.com.br", "country": "Brasil", "segment": "personal",
+      "audience": "Pessoas físicas no Brasil", "summary": "App brasileiro de controle financeiro pessoal com plano gratuito e Premium; integração bancária via Open Finance no plano pago.",
+      "pricing": "Gratuito + Premium. Preços divergentes entre fontes: App Store BR lista compras de R$ 14,90 a R$ 199,90; blog cita R$ 19,90/mês; matéria cita R$ 99,90/ano. Não confirmado na página oficial.",
+      "plans": [{"name": "Free", "note": "Recursos limitados (ex.: 1 cartão)"}, {"name": "Premium", "note": "Contas e cartões ilimitados, integração bancária, orçamentos, metas, importação/exportação"}],
+      "platforms": {"ios": true, "android": null, "web": null},
+      "strengths": ["Marca conhecida no Brasil", "Integração automática com bancos no Premium"],
+      "weaknesses": ["Recursos centrais (integração, orçamentos) atrás do pagamento"],
+      "differentiators": ["Clube de benefícios (anunciado)"],
+      "opportunities": ["Oferecer previsibilidade de saldo e cartões sem depender de sincronização instável"],
+      "tags": ["brasil", "open-finance", "freemium"],
+      "support": {
+        "open_finance": ["premium", "confirmed", "Integração automática com contas e cartões no Premium", "https://www.mobills.com.br/blog/apps-de-controle-financeiro/"],
+        "cartoes": ["yes", "confirmed", "Free limitado a 1 cartão", "https://www.mobills.com.br/blog/apps-de-controle-financeiro/"],
+        "orcamentos": ["premium", "confirmed", "", "https://www.mobills.com.br/blog/apps-de-controle-financeiro/"],
+        "metas": ["premium", "confirmed", "Metas ilimitadas no Premium", "https://www.mobills.com.br/blog/apps-de-controle-financeiro/"],
+        "exportacao": ["premium", "confirmed", "Importação e exportação no Premium", "https://www.mobills.com.br/blog/apps-de-controle-financeiro/"],
+        "importacao_extrato": ["premium", "announced", "Importação de dados no Premium (formato não confirmado)", "https://www.mobills.com.br/blog/apps-de-controle-financeiro/"],
+        "categorizacao_auto": ["partial", "hypothesis", "Comparativo de concorrente cita sugestões de categoria por IA; não confirmado", "https://www.richify.ai/br/compare/richify-vs-mobills"],
+        "app_nativo": ["yes", "confirmed", "", "https://apps.apple.com/BR/app/id921838244"]
+      },
+      "findings": [
+        ["complaint", "Cartão deixa de sincronizar após ativar Open Finance; chamado sem solução por mais de 60 dias (jul/2026)", "user_opinion", "https://www.reclameaqui.com.br/mobills-educacao-financeira/problemas-de-sincronizacao-e-funcionalidades-apos-ativacao-do-open-finance-na-conta-premium-mobills_ZUZD-DDnkifO6ofj/"],
+        ["complaint", "Divergência de saldo no app e falhas no suporte (2026)", "user_opinion", "https://www.reclameaqui.com.br/mobills-educacao-financeira/divergencia-de-saldo-no-aplicativo-mobills-e-falhas-no-suporte_8ec0Z9Jb38txg9Me/"]
+      ],
+      "sources": [
+        ["https://www.mobills.com.br/blog/apps-de-controle-financeiro/", "Blog Mobills — apps de controle financeiro 2026", "official", "Planos Free x Premium"],
+        ["https://apps.apple.com/BR/app/id921838244", "App Store BR — Mobills", "store", "Compras dentro do app R$ 14,90 a R$ 199,90"],
+        ["https://finsidersbrasil.com.br/reportagem-exclusiva-fintechs/mobills-prepara-expansao-latam-para-segundo-semestre", "Finsiders — expansão e uso de IA", "press", "IA para entender comportamento do usuário (sem detalhes de produto)"]
+      ]
+    },
+    {
+      "slug": "organizze", "name": "Organizze", "website": "https://www.organizze.com.br", "country": "Brasil", "segment": "personal",
+      "audience": "Pessoas físicas no Brasil", "summary": "Controle financeiro pessoal com planos Manual e Conectado (Open Finance); parceria com Serasa Premium.",
+      "pricing": "Planos Manual e Conectado. Serasa cita Conectado a R$ 45/mês (R$ 36 com desconto). Outras fontes divergem. Não confirmado na página oficial.",
+      "plans": [{"name": "Manual", "note": "Sem anúncios"}, {"name": "Conectado", "note": "Sincronização via Open Finance"}],
+      "platforms": {"ios": true, "android": null, "web": true},
+      "strengths": ["Interface simples e conhecida", "Open Finance no plano Conectado"],
+      "weaknesses": ["Parte das configurações historicamente restrita à versão web (fonte antiga)"],
+      "differentiators": ["Parceria com Serasa Premium"],
+      "opportunities": ["Experiência 100% mobile, sem depender do computador para configurar"],
+      "tags": ["brasil", "open-finance"],
+      "support": {
+        "open_finance": ["premium", "confirmed", "Plano Conectado", "https://www.serasa.com.br/ajuda/outros-servicos/parceria-organizze-serasa-premium"],
+        "cartoes": ["yes", "observed", "Acompanhamento de faturas e limite", "https://canaltech.com.br/apps/como-usar-organizze/"],
+        "orcamentos": ["yes", "observed", "Metas de limite de gasto por categoria", "https://canaltech.com.br/apps/como-usar-organizze/"],
+        "relatorios": ["yes", "observed", "", "https://canaltech.com.br/apps/como-usar-organizze/"],
+        "contas_pagar": ["yes", "observed", "Alertas de contas a pagar", "https://canaltech.com.br/apps/como-controlar-seus-gastos-com-o-app-organizze/"],
+        "web": ["yes", "observed", "", "https://tecnoblog.net/arquivo/controle-financeiro-android-organizze/"],
+        "app_nativo": ["yes", "confirmed", "", "https://apps.apple.com/BR/app/id677699286"]
+      },
+      "findings": [],
+      "sources": [
+        ["https://www.serasa.com.br/ajuda/outros-servicos/parceria-organizze-serasa-premium", "Serasa — parceria Organizze", "press", "Planos Manual/Conectado e preços"],
+        ["https://apps.apple.com/BR/app/id677699286", "App Store BR — Organizze", "store", "Sincronização via Open Finance listada"],
+        ["https://canaltech.com.br/apps/como-usar-organizze/", "Canaltech — como usar o Organizze", "review", "Cartões, metas e relatórios"],
+        ["https://tecnoblog.net/arquivo/controle-financeiro-android-organizze/", "Tecnoblog — Organizze (sem data clara)", "review", "Configurações restritas ao site"]
+      ]
+    },
+    {
+      "slug": "minhas-economias", "name": "Minhas Economias", "website": "https://www.minhaseconomias.com.br", "country": "Brasil", "segment": "personal",
+      "audience": "Pessoas físicas que querem uma opção gratuita", "summary": "App gratuito de controle financeiro com orçamentos, fluxo de caixa e previsão de saldos.",
+      "pricing": "Gratuito com compras dentro do app (App Store). Fontes divergem sobre anúncios.",
+      "plans": [{"name": "Gratuito", "note": "Compras opcionais no app"}],
+      "platforms": {"ios": true, "android": true, "web": true},
+      "strengths": ["Gratuito", "Previsão de saldos futuros"],
+      "weaknesses": ["Lançamentos majoritariamente manuais (segundo reportagem)"],
+      "differentiators": ["Uso offline (segundo blog)"],
+      "opportunities": [],
+      "tags": ["brasil", "gratuito"],
+      "support": {
+        "orcamentos": ["yes", "observed", "", "https://www.nordinvestimentos.com.br/blog/melhor-app-controle-financeiro-pessoal-gratis/"],
+        "fluxo_caixa": ["yes", "observed", "", "https://www.nordinvestimentos.com.br/blog/melhor-app-controle-financeiro-pessoal-gratis/"],
+        "previsao": ["yes", "announced", "Prever saldos bancários futuros", "https://www.nordinvestimentos.com.br/blog/melhor-app-controle-financeiro-pessoal-gratis/"],
+        "offline": ["yes", "announced", "", "https://www.idinheiro.com.br/financaspessoais/app-controle-financeiro-pessoal-gratis/"],
+        "app_nativo": ["yes", "confirmed", "", "https://apps.apple.com/br/app/minhas-economias/id520869873"],
+        "web": ["yes", "announced", "", "https://www.idinheiro.com.br/financaspessoais/app-controle-financeiro-pessoal-gratis/"]
+      },
+      "findings": [],
+      "sources": [
+        ["https://apps.apple.com/br/app/minhas-economias/id520869873", "App Store BR — Minhas Economias", "store", "Grátis com compras no app"],
+        ["https://www.nordinvestimentos.com.br/blog/melhor-app-controle-financeiro-pessoal-gratis/", "Nord — apps gratuitos", "review", "Orçamentos, fluxo de caixa, previsão"]
+      ]
+    },
+    {
+      "slug": "wallet", "name": "Wallet (BudgetBakers)", "website": "https://budgetbakers.com", "country": "República Tcheca", "segment": "personal",
+      "audience": "Pessoas físicas, global", "summary": "Gerenciador de finanças pessoais com sincronização bancária no Premium (milhares de bancos no mundo).",
+      "pricing": "Básico gratuito; Premium pago (App Store EUA lista US$ 5,99, US$ 21,99 e vitalício US$ 19,99 — períodos não identificados).",
+      "plans": [{"name": "Grátis", "note": "Lançamentos e contas manuais"}, {"name": "Premium", "note": "Sincronização bancária"}],
+      "platforms": {"ios": true, "android": null, "web": null},
+      "strengths": ["Cobertura global de bancos (anunciada: 4.000+)"],
+      "weaknesses": ["Conexões bancárias instáveis segundo avaliações"],
+      "differentiators": [],
+      "opportunities": ["Confiabilidade e transparência quando a sincronização falha"],
+      "tags": ["internacional", "sync-bancario"],
+      "support": {
+        "open_finance": ["premium", "confirmed", "Sincronização bancária no Premium, modo somente leitura", "https://www.finder.com/uk/budgeting/wallet-budgetbakers-review"],
+        "app_nativo": ["yes", "confirmed", "", "https://apps.apple.com/us/app/id1032467659"],
+        "categorizacao_auto": ["yes", "announced", "Transações sincronizadas e categorizadas", "https://apps.apple.com/us/app/id1032467659"]
+      },
+      "findings": [
+        ["complaint", "Conexões bancárias param de funcionar e desconectam todo mês", "user_opinion", "https://apps.apple.com/us/app/id1032467659"],
+        ["complaint", "Ao ressincronizar o banco, transações ficaram duplicadas", "user_opinion", "https://apps.apple.com/us/app/id1032467659"]
+      ],
+      "sources": [
+        ["https://www.finder.com/uk/budgeting/wallet-budgetbakers-review", "Finder UK — review Wallet (out/2026)", "review", "Premium e somente leitura"],
+        ["https://apps.apple.com/us/app/id1032467659", "App Store EUA — Wallet", "store", "Preços, 4.000 bancos, avaliações sobre sync"]
+      ]
+    },
+    {
+      "slug": "ynab", "name": "YNAB", "website": "https://www.ynab.com", "country": "EUA", "segment": "personal",
+      "audience": "Pessoas que querem método de orçamento rigoroso (orçamento base zero)", "summary": "App de orçamento por método, assinatura única sem plano gratuito, com sincronização bancária em alguns países.",
+      "pricing": "US$ 14,99/mês ou US$ 109/ano; teste grátis de 34 dias; sem plano gratuito.",
+      "plans": [{"name": "Assinatura", "price": "US$ 14,99/mês ou US$ 109/ano", "note": "Todos os recursos; compartilhamento com até 6 pessoas"}],
+      "platforms": {"ios": true, "android": null, "web": true},
+      "strengths": ["Método de orçamento consolidado", "Comunidade forte", "Compartilhamento familiar"],
+      "weaknesses": ["Preço alto", "Curva de aprendizado", "Sem uso offline para lançar e sincronizar depois (relato)"],
+      "differentiators": ["Método (dar uma função a cada real)"],
+      "opportunities": ["Orçamento guiado simples, sem curva de aprendizado"],
+      "tags": ["internacional", "orcamento"],
+      "support": {
+        "open_finance": ["yes", "confirmed", "Importação direta de bancos selecionados EUA/CA/UK/UE", "https://www.thepennyhoarder.com/budgeting/ynab-review/"],
+        "metas": ["yes", "confirmed", "", "https://www.thepennyhoarder.com/budgeting/ynab-review/"],
+        "relatorios": ["yes", "confirmed", "", "https://www.thepennyhoarder.com/budgeting/ynab-review/"],
+        "compartilhamento": ["yes", "confirmed", "Até 6 pessoas no plano anual", "https://www.thepennyhoarder.com/budgeting/ynab-review/"],
+        "patrimonio": ["yes", "announced", "", "https://envelopebudgeting.com/articles/ynab-review"],
+        "dividas": ["yes", "announced", "Calculadora de empréstimos", "https://envelopebudgeting.com/articles/ynab-review"],
+        "orcamentos": ["yes", "confirmed", "", "https://www.thepennyhoarder.com/budgeting/ynab-review/"],
+        "assistente_ia": ["no", "observed", "Páginas oficiais consultadas por terceiros não listam assistente", "https://stablecoininsider.org/ynab-vs-monarch-vs-copilot/"]
+      },
+      "findings": [
+        ["complaint", "Aumentos de preço e problemas persistentes de sincronização frustram usuários antigos", "user_opinion", "https://pocketclear.app/blog/ynab-complaints-problems.html"],
+        ["complaint", "Não permite adicionar transações offline para sincronizar depois", "user_opinion", "https://pocketclear.app/blog/ynab-complaints-problems.html"]
+      ],
+      "sources": [
+        ["https://www.thepennyhoarder.com/budgeting/ynab-review/", "Penny Hoarder — YNAB review 2026", "review", "Preço e recursos"],
+        ["https://envelopebudgeting.com/articles/ynab-review", "Envelope Budgeting — YNAB review 2026", "review", ""],
+        ["https://pocketclear.app/blog/ynab-complaints-problems.html", "PocketClear — reclamações YNAB (concorrente)", "community", "Fonte com interesse comercial"]
+      ]
+    },
+    {
+      "slug": "monarch", "name": "Monarch Money", "website": "https://www.monarch.com", "country": "EUA", "segment": "personal",
+      "audience": "Famílias e pessoas com várias contas e investimentos", "summary": "Plataforma completa com assistente de IA, insights, metas, investimentos e (anunciado em dez/2025) leitura de recibos.",
+      "pricing": "Core: US$ 14,99/mês ou US$ 99,99/ano. Plus: US$ 199,99/ano (fontes de terceiros; divergências).",
+      "plans": [{"name": "Core", "price": "US$ 14,99/mês ou US$ 99,99/ano"}, {"name": "Plus", "price": "US$ 199,99/ano", "note": "Planejamento avançado"}],
+      "platforms": {"ios": true, "android": null, "web": true},
+      "strengths": ["Assistente de IA e resumo semanal", "Visão completa (contas, investimentos, metas)"],
+      "weaknesses": ["Preço considerado alto por usuários", "Problemas com alguns bancos (ex.: Canadá)"],
+      "differentiators": ["IA opcional: o usuário escolhe usar ou não"],
+      "opportunities": ["IA com transparência sobre dados e respostas calculadas"],
+      "tags": ["internacional", "ia", "recibos"],
+      "support": {
+        "assistente_ia": ["yes", "confirmed", "AI Assistant, Insights e Weekly Recap", "https://help.monarch.com/hc/en-us/articles/16116906962452-About-Monarch-s-AI-Features"],
+        "insights": ["yes", "confirmed", "", "https://help.monarch.com/hc/en-us/articles/16116906962452-About-Monarch-s-AI-Features"],
+        "foto_nota": ["yes", "announced", "Receipt scanning anunciado nas notas de lançamento de dez/2025", "https://www.monarch.com/blog/winter-release"],
+        "metas": ["yes", "announced", "Metas reformuladas", "https://www.monarch.com/blog/winter-release"],
+        "investimentos": ["yes", "announced", "Equity tracking", "https://www.monarch.com/blog/winter-release"],
+        "open_finance": ["yes", "confirmed", "", "https://www.thepennyhoarder.com/budgeting/monarch-money-review/"]
+      },
+      "findings": [
+        ["complaint", "Considerado mais caro do que deveria e interface criticada", "user_opinion", "https://unstar.app/blog/ynab-vs-rocket-money-vs-monarch-budgeting-apps-ranked-2026"],
+        ["complaint", "Problemas com bancos canadenses (ex.: Questrade)", "user_opinion", "https://unstar.app/blog/ynab-vs-rocket-money-vs-monarch-budgeting-apps-ranked-2026"]
+      ],
+      "sources": [
+        ["https://help.monarch.com/hc/en-us/articles/16116906962452-About-Monarch-s-AI-Features", "Monarch Help — recursos de IA", "official", ""],
+        ["https://www.monarch.com/blog/winter-release", "Monarch — Winter release (dez/2025)", "official", "AI Assistant, metas, recibos"],
+        ["https://www.thepennyhoarder.com/budgeting/monarch-money-review/", "Penny Hoarder — Monarch review 2026", "review", "Preços"]
+      ]
+    },
+    {
+      "slug": "copilot", "name": "Copilot Money", "website": "https://www.copilot.money", "country": "EUA", "segment": "personal",
+      "audience": "Usuários de iPhone/Mac", "summary": "App focado em Apple com categorização automática que aprende com correções e assistente em beta.",
+      "pricing": "Mensal ou anual com 1 mês de teste (FAQ oficial). Valores divergentes entre terceiros (US$ 8,99 a US$ 13/mês).",
+      "plans": [{"name": "Assinatura", "note": "Mensal ou anual"}],
+      "platforms": {"ios": true, "android": false, "web": "partial"},
+      "strengths": ["Categorização que aprende com o usuário", "Sincronização bancária bem avaliada", "Design"],
+      "weaknesses": ["Sem Android", "Web limitada"],
+      "differentiators": ["Copilot Intelligence (aprendizado de categorias)"],
+      "opportunities": ["Categorização que aprende com correções, em PWA multiplataforma"],
+      "tags": ["internacional", "ia", "apple"],
+      "support": {
+        "categorizacao_auto": ["yes", "confirmed", "Aprende com correções", "https://www.copilot.money/faq"],
+        "assistente_ia": ["partial", "confirmed", "Money Assistant em beta, iPhone", "https://apps.apple.com/us/app/id1447330651"],
+        "assinaturas": ["yes", "confirmed", "", "https://apps.apple.com/us/app/id1447330651"],
+        "investimentos": ["yes", "announced", "", "https://www.thepennyhoarder.com/budgeting/budgeting-copilot-money-review/"],
+        "patrimonio": ["yes", "announced", "", "https://www.thepennyhoarder.com/budgeting/budgeting-copilot-money-review/"],
+        "orcamentos": ["yes", "announced", "", "https://www.thepennyhoarder.com/budgeting/budgeting-copilot-money-review/"],
+        "app_nativo": ["partial", "confirmed", "Somente Apple", "https://apps.apple.com/us/app/id1447330651"],
+        "web": ["partial", "announced", "Web limitada desde dez/2025", "https://walletgrower.com/blog/copilot-money-review-2026"]
+      },
+      "findings": [
+        ["praise", "Conexões bancárias ficam conectadas por mais tempo e se recuperam mais rápido", "user_opinion", "https://unstar.app/blog/ynab-rocket-money-monarch-everydollar-copilot-budget-apps-ranked-2026"],
+        ["complaint", "Disponível apenas para Apple", "user_opinion", "https://unstar.app/blog/ynab-rocket-money-monarch-everydollar-copilot-budget-apps-ranked-2026"]
+      ],
+      "sources": [
+        ["https://www.copilot.money/faq", "Copilot — FAQ oficial", "official", "Copilot Intelligence, assinatura e teste"],
+        ["https://apps.apple.com/us/app/id1447330651", "App Store EUA — Copilot", "store", "Money Assistant beta, assinaturas"],
+        ["https://www.thepennyhoarder.com/budgeting/budgeting-copilot-money-review/", "Penny Hoarder — Copilot review 2026", "review", ""]
+      ]
+    },
+    {
+      "slug": "toshl", "name": "Toshl Finance", "website": "https://toshl.com", "country": "Eslovênia", "segment": "personal",
+      "audience": "Pessoas físicas, global", "summary": "App com núcleo gratuito; Pro adiciona fotos de recibos e recorrências; Medici adiciona conexões bancárias.",
+      "pricing": "App Store EUA: Pro US$ 2,99/mês ou US$ 19,99/ano; Medici US$ 4,99/mês ou US$ 39,99/ano.",
+      "plans": [{"name": "Grátis"}, {"name": "Pro", "price": "US$ 2,99/mês", "note": "Fotos de recibos, contas e orçamentos ilimitados"}, {"name": "Medici", "price": "US$ 4,99/mês", "note": "Conexões bancárias"}],
+      "platforms": {"ios": true, "android": null, "web": true},
+      "strengths": ["Preço baixo", "Planos claros por recurso"],
+      "weaknesses": [],
+      "differentiators": ["Plano específico só para conexão bancária"],
+      "opportunities": [],
+      "tags": ["internacional", "barato"],
+      "support": {
+        "anexos": ["premium", "confirmed", "Até 4 fotos de recibo por lançamento (Pro)", "https://apps.apple.com/us/app/id921590251"],
+        "foto_nota": ["no", "observed", "Guarda a foto, sem leitura automática confirmada", "https://apps.apple.com/us/app/id921590251"],
+        "open_finance": ["premium", "confirmed", "Medici: 13.000+ contas", "https://apps.apple.com/us/app/id921590251"],
+        "orcamentos": ["yes", "confirmed", "", "https://apps.apple.com/us/app/id921590251"],
+        "contas_pagar": ["premium", "confirmed", "Lembretes de contas (Pro)", "https://apps.apple.com/us/app/id921590251"]
+      },
+      "findings": [],
+      "sources": [
+        ["https://apps.apple.com/us/app/id921590251", "App Store EUA — Toshl", "store", "Planos, preços e recursos"],
+        ["https://toshl.com/blog/the-road-to-2-0-toshl-pro-and-pricing-2/", "Toshl Blog — Pro e preços", "official", ""]
+      ]
+    },
+    {
+      "slug": "honeydue", "name": "Honeydue", "website": "https://www.honeydue.com", "country": "EUA", "segment": "niche",
+      "audience": "Casais", "summary": "App gratuito para finanças a dois: contas compartilhadas, divisão de despesas, lembretes e chat.",
+      "pricing": "Gratuito (gorjeta opcional).",
+      "plans": [{"name": "Gratuito"}],
+      "platforms": {"ios": true, "android": null, "web": null},
+      "strengths": ["Foco em casais", "Controle do que o parceiro vê", "Chat sobre dinheiro"],
+      "weaknesses": ["Recursos básicos", "Pouco planejamento futuro"],
+      "differentiators": ["Privacidade por item entre parceiros"],
+      "opportunities": ["Ambiente compartilhado com privacidade por conta e divisão de despesas"],
+      "tags": ["internacional", "casais"],
+      "support": {
+        "compartilhamento": ["yes", "confirmed", "Escolha do que compartilhar", "https://www.cnbc.com/select/honeydue-budgeting-app-review/"],
+        "contas_pagar": ["yes", "confirmed", "Lembretes de contas", "https://www.moneycrashers.com/honeydue-review/"],
+        "open_finance": ["yes", "confirmed", "Plaid, somente leitura", "https://www.cnbc.com/select/honeydue-budgeting-app-review/"],
+        "investimentos": ["no", "observed", "", "https://www.moneycrashers.com/honeydue-review/"]
+      },
+      "findings": [["complaint", "Falhas na sincronização em tempo real", "user_opinion", "https://www.moneycrashers.com/honeydue-review/"]],
+      "sources": [
+        ["https://www.cnbc.com/select/honeydue-budgeting-app-review/", "CNBC Select — Honeydue", "review", "SOC 2, Plaid"],
+        ["https://www.moneycrashers.com/honeydue-review/", "Money Crashers — Honeydue", "review", ""]
+      ]
+    },
+    {
+      "slug": "conta-azul", "name": "Conta Azul", "website": "https://contaazul.com", "country": "Brasil", "segment": "business",
+      "audience": "MEI, micro e pequenas empresas e contadores", "summary": "ERP/gestão financeira para pequenas empresas com conciliação bancária, compras, estoque e integração com contador.",
+      "pricing": "Página oficial: Essencial (MEI) a partir de R$ 159,90/mês. Controle ~R$ 349,90 e Performance ~R$ 799,90 (terceiros).",
+      "plans": [{"name": "Essencial (MEI)", "price": "a partir de R$ 159,90/mês"}, {"name": "Controle", "price": "~R$ 349,90/mês (terceiros)"}, {"name": "Performance", "price": "~R$ 799,90/mês (terceiros)"}],
+      "platforms": {"ios": null, "android": null, "web": true},
+      "strengths": ["Ecossistema com contadores", "Conciliação e gestão completa"],
+      "weaknesses": ["Preço alto para pequenos", "Reajustes na renovação reclamados"],
+      "differentiators": ["Integração com contabilidade"],
+      "opportunities": ["Gestão financeira simples e barata para MEI e comércio local"],
+      "tags": ["brasil", "erp", "empresas"],
+      "support": {
+        "conciliacao": ["yes", "confirmed", "", "https://contaazul.com/funcionalidades/conciliacao-bancaria-2"],
+        "fluxo_empresa": ["yes", "confirmed", "", "https://contaazul.com/funcionalidades/gestao-financeira-2"],
+        "clientes_fornecedores": ["yes", "observed", "Compras e fornecedores", "https://guiadoinvestidor.com.br/?p=97840"],
+        "relatorios": ["yes", "observed", "", "https://guiadoinvestidor.com.br/?p=97840"],
+        "web": ["yes", "confirmed", "", "https://contaazul.com/planos/"]
+      },
+      "findings": [["complaint", "Mensalidade dobrou na renovação automática de 2026 (R$ 399,90 → R$ 769,80)", "user_opinion", "https://www.reclameaqui.com.br/contaazul/reclamacao-sobre-aumentos-recorrentes-e-falta-de-comunicacao-no-valor-da-assinatura-do-conta-azul_Q-rCT_ij43dSZJvL/"]],
+      "sources": [
+        ["https://contaazul.com/planos/", "Conta Azul — planos", "official", ""],
+        ["https://contaazul.com/funcionalidades/conciliacao-bancaria-2", "Conta Azul — conciliação", "official", ""],
+        ["https://www.reclameaqui.com.br/contaazul/reclamacao-sobre-aumentos-recorrentes-e-falta-de-comunicacao-no-valor-da-assinatura-do-conta-azul_Q-rCT_ij43dSZJvL/", "Reclame Aqui — reajuste", "community", ""]
+      ]
+    },
+    {
+      "slug": "nibo", "name": "Nibo", "website": "https://www.nibo.com.br", "country": "Brasil", "segment": "business",
+      "audience": "Pequenas empresas de serviços e contadores", "summary": "Gestão financeira com contas a pagar/receber, conciliação automática, boletos, NFS-e e relatórios.",
+      "pricing": "Planos Light, Plus e Premium. Serasa cita a partir de R$ 166/mês no anual (set/2026).",
+      "plans": [{"name": "Light"}, {"name": "Plus"}, {"name": "Premium", "note": "API pública e NFS-e em lote"}],
+      "platforms": {"ios": null, "android": null, "web": true},
+      "strengths": ["Conciliação automática", "Foco em serviços e contadores"],
+      "weaknesses": [],
+      "differentiators": ["Emissão de NFS-e"],
+      "opportunities": [],
+      "tags": ["brasil", "empresas"],
+      "support": {
+        "contas_pagar": ["yes", "observed", "", "https://www.idinheiro.com.br/negocios/nibo/"],
+        "contas_receber": ["yes", "observed", "", "https://www.idinheiro.com.br/negocios/nibo/"],
+        "conciliacao": ["yes", "observed", "Automática com extrato", "https://www.idinheiro.com.br/negocios/nibo/"],
+        "boletos": ["yes", "announced", "", "https://www.serasaexperian.com.br/conteudos/plataformas-gestao-financeira-melhor-custo-beneficio/"],
+        "emissao_nf": ["yes", "announced", "NFS-e", "https://www.serasaexperian.com.br/conteudos/plataformas-gestao-financeira-melhor-custo-beneficio/"],
+        "relatorios": ["yes", "observed", "", "https://www.idinheiro.com.br/negocios/nibo/"]
+      },
+      "findings": [],
+      "sources": [
+        ["https://www.idinheiro.com.br/negocios/nibo/", "iDinheiro — Nibo", "review", ""],
+        ["https://www.serasaexperian.com.br/conteudos/plataformas-gestao-financeira-melhor-custo-beneficio/", "Serasa Experian — comparativo (set/2026)", "review", "Preço e recursos"]
+      ]
+    },
+    {
+      "slug": "granatum", "name": "Granatum", "website": "https://www.granatum.com.br", "country": "Brasil", "segment": "business",
+      "audience": "Pequenas e médias empresas", "summary": "Gestão financeira online com fluxo de caixa, contas a pagar/receber, emissão de notas e boletos (anunciado).",
+      "pricing": "Divergente: R$ 151 a R$ 396/mês conforme fonte. Não confirmado na página oficial.",
+      "plans": [],
+      "platforms": {"ios": null, "android": null, "web": true},
+      "strengths": ["Integrações (ex.: WooCommerce)"],
+      "weaknesses": [],
+      "differentiators": [],
+      "opportunities": [],
+      "tags": ["brasil", "empresas"],
+      "support": {
+        "fluxo_empresa": ["yes", "announced", "", "https://www.cora.com.br/blog/melhores-softwares-de-gestao-financeira-empresarial/"],
+        "contas_pagar": ["yes", "announced", "", "https://www.cora.com.br/blog/melhores-softwares-de-gestao-financeira-empresarial/"],
+        "contas_receber": ["yes", "announced", "", "https://www.cora.com.br/blog/melhores-softwares-de-gestao-financeira-empresarial/"],
+        "emissao_nf": ["yes", "announced", "", "https://www.cora.com.br/blog/melhores-softwares-de-gestao-financeira-empresarial/"],
+        "boletos": ["yes", "announced", "", "https://www.b2bstack.com.br/product/granatum"],
+        "conciliacao": ["yes", "announced", "", "https://www.b2bstack.com.br/product/granatum"]
+      },
+      "findings": [],
+      "sources": [
+        ["https://www.cora.com.br/blog/melhores-softwares-de-gestao-financeira-empresarial/", "Cora — comparativo", "review", ""],
+        ["https://www.b2bstack.com.br/product/granatum", "B2B Stack — Granatum", "review", "Nota 4,5/5 na plataforma"]
+      ]
+    },
+    {
+      "slug": "quickbooks", "name": "QuickBooks Online", "website": "https://quickbooks.intuit.com", "country": "EUA", "segment": "business",
+      "audience": "Pequenas empresas (mercado internacional)", "summary": "Contabilidade online com captura de recibos por foto e recursos de IA (Intuit Intelligence).",
+      "pricing": "US$ 38 a US$ 275/mês (Simple Start a Advanced); reajuste para renovações a partir de 01/08/2026.",
+      "plans": [{"name": "Simple Start", "price": "US$ 38/mês"}, {"name": "Essentials", "price": "US$ 75/mês"}, {"name": "Plus", "price": "US$ 115/mês"}, {"name": "Advanced", "price": "US$ 275/mês"}],
+      "platforms": {"ios": null, "android": null, "web": true},
+      "strengths": ["Captura de recibos", "IA embutida", "Ecossistema amplo"],
+      "weaknesses": ["Caro", "Reajustes de preço"],
+      "differentiators": [],
+      "opportunities": ["Captura de recibos com IA acessível para o pequeno negócio brasileiro"],
+      "tags": ["internacional", "recibos", "ia"],
+      "support": {
+        "foto_nota": ["yes", "confirmed", "Fotografar recibos e categorizar", "https://quickbooks.intuit.com/ca/pricing/annual-subscription/"],
+        "assistente_ia": ["yes", "announced", "Intuit Intelligence em todos os planos", "https://fitsmallbusiness.com/quickbooks-online-comparison/"],
+        "relatorios": ["yes", "confirmed", "", "https://www.nerdwallet.com/article/small-business/quickbooks-pricing"]
+      },
+      "findings": [],
+      "sources": [
+        ["https://quickbooks.intuit.com/r/product-update/quickbooks-price-changes/", "QuickBooks — mudanças de preço", "official", ""],
+        ["https://quickbooks.intuit.com/ca/pricing/annual-subscription/", "QuickBooks — assinatura anual", "official", "Receipt capture"],
+        ["https://www.softwareadvice.com/construction/quickbooks-online-profile", "Software Advice — preços", "review", ""]
+      ]
+    },
+    {
+      "slug": "zoho-books", "name": "Zoho Books", "website": "https://www.zoho.com/books", "country": "Índia", "segment": "business",
+      "audience": "Microempresas e pequenas empresas", "summary": "Contabilidade com plano gratuito (receita anual até US$ 50 mil) incluindo leitura automática de recibos.",
+      "pricing": "Gratuito até US$ 50 mil/ano de receita; Standard US$ 15/mês (anual, EUA).",
+      "plans": [{"name": "Free", "note": "50 leituras de recibo/mês (varia por região)"}, {"name": "Standard", "price": "US$ 15/mês"}],
+      "platforms": {"ios": null, "android": null, "web": true},
+      "strengths": ["Plano gratuito generoso", "Leitura automática de recibos inclusa"],
+      "weaknesses": ["Limites diferentes por região"],
+      "differentiators": [],
+      "opportunities": [],
+      "tags": ["internacional", "recibos", "gratuito"],
+      "support": {
+        "foto_nota": ["yes", "confirmed", "Receipt autoscans (50/mês no gratuito em algumas regiões)", "https://www.zoho.com/in/books/pricing/"]
+      },
+      "findings": [],
+      "sources": [["https://www.zoho.com/in/books/pricing/", "Zoho Books — preços (Índia)", "official", ""], ["https://www.zoho.com/books/pricing/pricing-comparison.html", "Zoho Books — comparação de planos", "official", ""]]
+    },
+    {
+      "slug": "wave", "name": "Wave", "website": "https://www.waveapps.com", "country": "Canadá", "segment": "business",
+      "audience": "Freelancers e microempresas", "summary": "Contabilidade com plano Starter gratuito e Pro pago; leitura de recibos no Pro ou como adicional.",
+      "pricing": "Starter grátis; Pro US$ 19/mês ou US$ 190/ano (EUA); recibos como adicional ~US$ 8/mês no Starter.",
+      "plans": [{"name": "Starter", "price": "Grátis"}, {"name": "Pro", "price": "US$ 19/mês", "note": "Leitura de recibos ilimitada"}],
+      "platforms": {"ios": null, "android": null, "web": true},
+      "strengths": ["Plano gratuito"],
+      "weaknesses": ["Leitura de recibos é paga"],
+      "differentiators": [],
+      "opportunities": [],
+      "tags": ["internacional", "recibos"],
+      "support": {"foto_nota": ["premium", "confirmed", "Pro ou adicional Receipts", "https://ecommerce-platforms.com/reviews/wave-accounting-review"]},
+      "findings": [],
+      "sources": [["https://ecommerce-platforms.com/reviews/wave-accounting-review", "Review Wave 2026", "review", ""]]
+    },
+    {
+      "slug": "anotaqi", "name": "AnotaQi", "website": "https://hotmart.com/pt-br/marketplace/produtos/anotaqi/L105899766O", "country": "Brasil", "segment": "niche",
+      "audience": "Pessoas físicas no Brasil", "summary": "App de finanças que anuncia leitura do QR Code da NFC-e ou do PDF da nota para identificar produtos, preços, lojas e categorias.",
+      "pricing": "Não confirmado (vendido via Hotmart).",
+      "plans": [],
+      "platforms": {"ios": null, "android": null, "web": null},
+      "strengths": ["Foco em nota fiscal brasileira (NFC-e)"],
+      "weaknesses": ["Pouca informação pública verificável"],
+      "differentiators": ["Itens da nota (produto a produto)"],
+      "opportunities": ["Validar demanda por leitura de NFC-e com itens"],
+      "tags": ["brasil", "nfce"],
+      "support": {
+        "qr_nfce": ["yes", "announced", "", "https://hotmart.com/pt-br/marketplace/produtos/anotaqi/L105899766O"],
+        "pdf": ["yes", "announced", "PDF da nota", "https://hotmart.com/pt-br/marketplace/produtos/anotaqi/L105899766O"]
+      },
+      "findings": [],
+      "sources": [["https://hotmart.com/pt-br/marketplace/produtos/anotaqi/L105899766O", "Hotmart — AnotaQi", "official", "Página de venda"]]
+    },
+    {
+      "slug": "porquim", "name": "Porquim IA", "website": "https://olhardigital.com.br/2025/09/03/dicas-e-tutoriais/o-que-e-e-como-funciona-o-porquim-ia-no-whatsapp/", "country": "Brasil", "segment": "niche",
+      "audience": "Pessoas físicas que usam WhatsApp", "summary": "Assistente financeiro no WhatsApp com IA que registra e categoriza gastos por mensagem.",
+      "pricing": "Não confirmado.",
+      "plans": [],
+      "platforms": {"ios": false, "android": false, "web": false},
+      "strengths": ["Sem instalar app: usa o WhatsApp"],
+      "weaknesses": ["Visão financeira limitada a relatórios"],
+      "differentiators": ["Canal WhatsApp"],
+      "opportunities": ["Lançar pelo WhatsApp com a profundidade da Innovai (cartões, empresa, previsões)"],
+      "tags": ["brasil", "whatsapp", "ia"],
+      "support": {
+        "whatsapp": ["yes", "confirmed", "", "https://olhardigital.com.br/2025/09/03/dicas-e-tutoriais/o-que-e-e-como-funciona-o-porquim-ia-no-whatsapp/"],
+        "lancamento_texto": ["yes", "confirmed", "", "https://olhardigital.com.br/2025/09/03/dicas-e-tutoriais/o-que-e-e-como-funciona-o-porquim-ia-no-whatsapp/"],
+        "categorizacao_auto": ["yes", "announced", "", "https://hotmart.com/pt-br/marketplace/produtos/porquim-i-a/F104554913P"]
+      },
+      "findings": [],
+      "sources": [["https://olhardigital.com.br/2025/09/03/dicas-e-tutoriais/o-que-e-e-como-funciona-o-porquim-ia-no-whatsapp/", "Olhar Digital — Porquim IA", "press", ""], ["https://plusdin.com.br/melhor-ia-para-financas-pessoais/", "Plusdin — IA para finanças (nov/2026)", "review", "Mercado de assistentes no WhatsApp"]]
+    },
+    {
+      "slug": "expensify", "name": "Expensify", "website": "https://use.expensify.com", "country": "EUA", "segment": "business",
+      "audience": "Empresas com reembolso de despesas", "summary": "Referência em leitura de recibos (SmartScan) com revisão humana quando a confiança é baixa.",
+      "pricing": "A partir de US$ 5 por membro/mês (terceiros).",
+      "plans": [],
+      "platforms": {"ios": true, "android": true, "web": true},
+      "strengths": ["SmartScan maduro", "Revisão quando a leitura é incerta"],
+      "weaknesses": ["Preço por usuário pesa para pequenas empresas"],
+      "differentiators": ["Fluxo de reembolso"],
+      "opportunities": ["Indicar campos de baixa confiança e pedir revisão (prática do líder)"],
+      "tags": ["internacional", "ocr", "referencia"],
+      "support": {"foto_nota": ["yes", "confirmed", "SmartScan; 92–96% em recibos nítidos segundo teste de terceiros", "https://use.expensify.com/blog/mastering-accuracy-for-receipts"]},
+      "findings": [["complaint", "Precisão cai para 60–75% com recibos borrados ou amassados (teste de terceiros)", "observed", "https://dev.to/owen_zhang_e9c74da15a9fed/expensify-review-2026-smartscan-is-best-in-class-but-read-the-pricing-first-3g09"]],
+      "sources": [["https://use.expensify.com/blog/mastering-accuracy-for-receipts", "Expensify — precisão de recibos", "official", "OCR sozinho acerta ~85%"], ["https://dev.to/owen_zhang_e9c74da15a9fed/expensify-review-2026-smartscan-is-best-in-class-but-read-the-pricing-first-3g09", "DEV — Expensify review 2026", "review", ""]]
+    }
+  ],
+  "market_findings": [
+    ["complaint", "Sincronização bancária é a reclamação nº 1 nos apps internacionais: conexões quebram, transações somem ou duplicam", "user_opinion", "https://unstar.app/blog/ynab-vs-rocket-money-vs-monarch-budgeting-apps-ranked-2026"]
+  ],
+  "market_sources": [
+    ["https://notagateway.com.br/blog/o-que-o-qr-code-na-sua-nota-fiscal-revela-e-por-que-escanea-lo/", "O que o QR Code da NFC-e revela", "other", "QR leva à consulta pública da nota"],
+    ["https://www.sefaz.rr.gov.br/Manual_do_DANFE_NFC-e_QR_Code.pdf", "SEFAZ RR — Manual do DANFE NFC-e e QR Code", "official", "Estrutura do QR"],
+    ["https://aws.amazon.com/textract/pricing/", "AWS Textract — preços", "official", "AnalyzeExpense ~US$ 0,01/página"],
+    ["https://cloud.google.com/document-ai/pricing", "Google Document AI — preços", "official", "Expense parser"],
+    ["https://repositorio.ufgd.edu.br/jspui/bitstream/prefix/4644/1/EricHenriqueHellerLopes.pdf", "UFGD — app com leitura de NFC-e", "academic", "Poucos apps aproveitam o QR da NFC-e"]
+  ],
+  "opportunities": [
+    {"title": "Nota fiscal por foto, PDF ou QR Code", "description": "Fotografar ou enviar a nota e receber o lançamento pronto para revisar, com o documento anexado.", "problem": "Digitar despesas é a principal causa de abandono de apps manuais; sincronização bancária é instável.", "competitors": ["quickbooks", "zoho-books", "wave", "expensify", "monarch", "anotaqi"], "evidence": "Recibos com OCR/IA em QuickBooks, Zoho (até no gratuito), Wave (pago), Expensify; Monarch anunciou em dez/2025. No Brasil, AnotaQi anuncia NFC-e.", "benefit": "Lançamento em segundos, com comprovante guardado.", "differentiator": "NFC-e brasileira (QR e chave de acesso) + categoria pelo histórico do usuário + alerta de nota duplicada, tudo com revisão antes de salvar.", "complexity": 3, "cost": "~R$ 0,002 a R$ 0,01 por nota com IA de visão (Haiku 5.5); sem custo fixo", "impact": 5, "effort": 3, "priority": 1, "status": "em_desenvolvimento"},
+    {"title": "Categorização que aprende com as correções", "description": "Quando o usuário corrige a categoria, o sistema passa a sugerir a correta para o mesmo estabelecimento/descrição.", "problem": "Corrigir as mesmas categorias todo mês.", "competitors": ["copilot"], "evidence": "Copilot Intelligence aprende com correções e é o recurso mais citado contra concorrentes baseados em regras.", "benefit": "Menos trabalho e relatórios mais confiáveis.", "differentiator": "Regra determinística por usuário, sem custo de IA.", "complexity": 2, "cost": "Sem custo de API", "impact": 4, "effort": 2, "priority": 2, "status": "planejado"},
+    {"title": "Importação de extrato (OFX/CSV)", "description": "Importar extrato do banco com detecção de duplicados e categorização sugerida.", "problem": "Quem não quer Open Finance ainda precisa lançar tudo à mão.", "competitors": ["mobills", "conta-azul", "nibo"], "evidence": "Mobills oferece importação no Premium; conciliação por extrato em Nibo e Conta Azul.", "benefit": "Atualizar um mês inteiro em minutos.", "differentiator": "Grátis e com prévia antes de gravar.", "complexity": 3, "cost": "Sem custo de API", "impact": 4, "effort": 2, "priority": 3, "status": "planejado"},
+    {"title": "Assistente pelo WhatsApp", "description": "Lançar gastos e consultar saldo por mensagem ou áudio no WhatsApp.", "problem": "Abrir um app para lançar dá preguiça; WhatsApp já está aberto.", "competitors": ["porquim"], "evidence": "Vários assistentes de WhatsApp no Brasil (Porquim IA, BB Minhas Finanças).", "benefit": "Lançamento no momento da compra.", "differentiator": "Conectado à visão completa da Innovai (cartões, empresa, previsão).", "complexity": 4, "cost": "API oficial do WhatsApp (cobrança por conversa) + verificação da empresa na Meta", "impact": 4, "effort": 4, "priority": 4, "status": "avaliando"},
+    {"title": "Open Finance (sincronização bancária)", "description": "Conectar contas e cartões via agregador autorizado pelo Banco Central.", "problem": "Usuários esperam automação total.", "competitors": ["mobills", "organizze", "wallet", "ynab", "monarch"], "evidence": "Presente nos principais concorrentes, mas é a reclamação nº 1 (conexões quebram, duplicam).", "benefit": "Automação.", "differentiator": "Só fazer com reconciliação robusta e transparência quando falhar.", "complexity": 5, "cost": "Agregador cobra por conexão/mês; exige contrato", "impact": 4, "effort": 5, "priority": 6, "status": "avaliando"},
+    {"title": "Finanças a dois com privacidade", "description": "Escolher o que o parceiro vê, dividir despesas e acertar contas.", "problem": "Casais com contas separadas e despesas comuns.", "competitors": ["honeydue", "ynab"], "evidence": "Honeydue (gratuito, foco em casais); YNAB compartilha com até 6 pessoas.", "benefit": "Organização do casal sem expor tudo.", "differentiator": "Usar os ambientes compartilhados que a Innovai já tem.", "complexity": 3, "cost": "Sem custo de API", "impact": 3, "effort": 3, "priority": 5, "status": "ideia"},
+    {"title": "Conciliação bancária para empresas", "description": "Conferir lançamentos com o extrato e apontar diferenças.", "problem": "Empresas perdem tempo batendo extrato.", "competitors": ["conta-azul", "nibo", "granatum"], "evidence": "Recurso central dos ERPs financeiros brasileiros.", "benefit": "Caixa confiável.", "differentiator": "Mais simples e barato para MEI e comércio local.", "complexity": 3, "cost": "Sem custo de API (depende da importação de extrato)", "impact": 4, "effort": 3, "priority": 7, "status": "ideia"},
+    {"title": "Emissão de NFS-e e boletos", "description": "Emitir nota de serviço e cobranças pelo app.", "problem": "Pequenas empresas usam vários sistemas.", "competitors": ["nibo", "granatum"], "evidence": "Nibo (NFS-e, boletos) e Granatum (anunciado).", "benefit": "Tudo em um lugar.", "differentiator": "—", "complexity": 5, "cost": "Integração com prefeituras/emissor e banco; custo por emissão", "impact": 3, "effort": 5, "priority": 9, "status": "descartado"},
+    {"title": "App nativo nas lojas", "description": "Publicar na App Store e Google Play.", "problem": "Descoberta nas lojas e confiança.", "competitors": ["mobills", "organizze", "copilot"], "evidence": "Concorrentes pessoais estão nas lojas.", "benefit": "Distribuição e notificações.", "differentiator": "PWA já instalável cobre o uso.", "complexity": 4, "cost": "Contas de desenvolvedor + manutenção de 2 apps", "impact": 2, "effort": 4, "priority": 10, "status": "ideia"},
+    {"title": "Preço claro, sem reajuste surpresa", "description": "Posicionamento comercial: preço fixo anunciado e aviso prévio de reajuste.", "problem": "Reclamações de reajuste na renovação (Conta Azul) e de preço alto (YNAB, Monarch).", "competitors": ["conta-azul", "ynab", "monarch"], "evidence": "Reclame Aqui (Conta Azul, 2026); reviews (YNAB, Monarch).", "benefit": "Confiança.", "differentiator": "Plano Fundador com preço travado.", "complexity": 1, "cost": "Nenhum (decisão comercial)", "impact": 3, "effort": 1, "priority": 2, "status": "avaliando"}
+  ]
+}

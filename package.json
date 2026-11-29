@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:e2e": "node --env-file=.env.local e2e/run.mjs",
     "test:db": "psql \"postgresql://postgres:postgres@127.0.0.1:54322/postgres\" -v ON_ERROR_STOP=1 -f supabase/tests/db_rules_test.sql",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e:radar": "node --env-file=.env.local e2e/radar.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

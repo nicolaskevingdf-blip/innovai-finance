@@ -8,12 +8,15 @@ import { TransactionForm } from "@/components/tx-form";
 import { signOut } from "@/app/actions/auth";
 import { loadRefs } from "./refs";
 import { FabGate } from "@/components/fab-gate";
+import { isPlatformAdmin } from "@/lib/radar/data";
 
 export default async function WorkspaceLayout({ children, params }: { children: React.ReactNode; params: Promise<{ ws: string }> }) {
   const { ws } = await params;
   const ctx = await getWorkspace(ws);
   const refs = await loadRefs(ctx);
-  const { primary, secondary } = navFor(ctx.ws.kind, ctx.base);
+  const { primary, secondary: baseSecondary } = navFor(ctx.ws.kind, ctx.base);
+  // Atalho para o Innovai Radar: só aparece para administradores da plataforma
+  const secondary = (await isPlatformAdmin()) ? [...baseSecondary, { href: "/radar", label: "Innovai Radar", icon: "radar" }] : baseSecondary;
   const items = ctx.all.map((w) => ({ id: w.id, name: w.name, kind: w.kind }));
   const quickAdd = (trigger: React.ReactNode) => ctx.canOperate ? <Sheet title="Novo lançamento" trigger={trigger}><TransactionForm refs={refs} /></Sheet> : null;
 

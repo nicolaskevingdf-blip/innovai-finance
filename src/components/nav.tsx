@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { ArrowDownLeft, ArrowUpRight, BarChart3, Building2, Check, ChevronDown, CreditCard, FileText, Flag, Gem, Home, Landmark, List, LogOut, Menu, Plus, Settings, Sparkles, Tags, Target, TrendingUp, User, UserCog, Users, Vault, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, BarChart3, BookOpen, Building2, Check, ChevronDown, Columns3, CreditCard, FileText, Flag, Gem, History, Home, Landmark, LayoutGrid, Lightbulb, List, LogOut, Menu, Plus, Radar, Settings, Sparkles, Star, Tags, Target, TrendingUp, User, UserCog, Users, Vault, Wallet } from "lucide-react";
 import { useState } from "react";
 import type { NavItem } from "./nav-config";
 import { Sheet } from "./client";
@@ -12,6 +12,7 @@ import { signOut } from "@/app/actions/auth";
 const ICONS: Record<string, React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>> = {
   home: Home, list: List, target: Target, flag: Flag, sparkles: Sparkles, vault: Vault, chart: BarChart3, wallet: Wallet, card: CreditCard,
   landmark: Landmark, tags: Tags, gem: Gem, settings: Settings, trend: TrendingUp, "arrow-up": ArrowUpRight, "arrow-down": ArrowDownLeft, users: Users, file: FileText, "user-cog": UserCog,
+  radar: Radar, building: Building2, columns: Columns3, lightbulb: Lightbulb, star: Star, grid: LayoutGrid, book: BookOpen, history: History,
 };
 
 type WsItem = { id: string; name: string; kind: string };
@@ -54,6 +55,8 @@ export function Sidebar({ base, primary, secondary, switcher, footer }: { base: 
 }
 
 /** Barra inferior fixa (celular/tablet). Respeita a área segura do iPhone. */
+export { ICONS as NAV_ICONS };
+
 export function BottomNav({ base, primary }: { base: string; primary: NavItem[] }) {
   const active = useActive(base);
   return (

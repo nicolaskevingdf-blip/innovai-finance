@@ -26,7 +26,10 @@ const TxForm = z.object({
   recurrence_count: z.coerce.number().int().min(2).max(60).default(12),
   notes: optText(1000),
   tags: z.string().max(300).optional(),
-  source: z.enum(["manual", "ai_text", "voice"]).default("manual"),
+  source: z.enum(["manual", "ai_text", "voice", "document"]).default("manual"),
+  // documentos lidos antes (foto/PDF da nota), guardados sem lançamento até a confirmação
+  attachment_ids: z.string().max(200).optional().transform((s) => (s ?? "").split(",").map((x) => x.trim()).filter(Boolean))
+    .pipe(z.array(z.string().uuid()).max(4)),
 });
 
 
@@ -74,9 +77,14 @@ export async function createTransaction(_: ActionState, fd: FormData): Promise<A
           recurrence_id: recurrenceId, source: recurrenceId && i > 0 ? "recurrence" : f.source });
       }
     }
-    check(await sb.from("transactions").insert(rows));
+    const created = check(await sb.from("transactions").insert(rows).select("id"));
+    if (f.attachment_ids.length && created?.[0]?.id) {
+      // vincula os documentos lidos ao primeiro lançamento (só anexos ainda soltos, do próprio usuário, deste ambiente)
+      const { error: linkErr } = await sb.rpc("attach_documents", { p_tx: created[0].id, p_ids: f.attachment_ids });
+      if (linkErr) return { ok: true, message: "Lançamento registrado, mas não foi possível vincular o documento. Anexe-o pelos detalhes do lançamento." };
+    }
     refresh(f.ws);
-    return { ok: true, message: rows.length > 1 ? `${rows.length} lançamentos registrados.` : "Lançamento registrado." };
+    return { ok: true, message: rows.length > 1 ? `${rows.length} lançamentos registrados.` : f.attachment_ids.length ? "Lançamento registrado com o documento anexado." : "Lançamento registrado." };
   } catch (e) { return fail(e); }
 }
 

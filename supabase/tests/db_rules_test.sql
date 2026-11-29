@@ -86,6 +86,53 @@ begin
     insert into r values ('convite acima do limite do plano bloqueado', false, 'aceitou');
   exception when others then insert into r values ('convite acima do limite do plano bloqueado', true, sqlerrm); end;
 end $$;
+-- Documento lido (foto/PDF) só é vinculado pelo próprio autor, no mesmo ambiente
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+do $$ declare w uuid := (select id from workspaces where name = 'A'); t uuid; a uuid; n int; begin
+  insert into attachments (workspace_id, kind, path, file_name, uploaded_by, content_hash) values (w, 'receipt', w::text || '/teste-doc.png', 'nota.png', '00000000-0000-0000-0000-0000000000a1', repeat('a', 64)) returning id into a;
+  select id into t from transactions where workspace_id = w limit 1;
+  perform set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
+  begin perform public.attach_documents(t, array[a]); insert into r values ('outro usuário não vincula documento alheio', false, 'vinculou');
+  exception when others then insert into r values ('outro usuário não vincula documento alheio', true, sqlerrm); end;
+  perform public.set_document_key(array[a], repeat('1', 44));
+  perform set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+  select count(*) into n from attachments where id = a and fiscal_key is null; insert into r values ('outro usuário não altera chave de documento alheio', n = 1, n::text);
+  n := public.attach_documents(t, array[a]); insert into r values ('autor vincula o próprio documento ao lançamento', n = 1, n::text);
+  n := public.attach_documents(t, array[a]); insert into r values ('documento já vinculado não é revinculado', n = 0, n::text);
+end $$;
+reset role;
+-- Innovai Radar: área exclusiva do administrador da plataforma
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+do $$ declare n int; begin
+  select count(*) into n from radar_competitors; insert into r values ('Radar invisível para usuário comum', n = 0, n::text);
+  insert into r values ('usuário comum não é admin da plataforma', not public.is_platform_admin(), '');
+  begin insert into platform_admins values ('00000000-0000-0000-0000-0000000000a1'); insert into r values ('usuário não se promove a admin', false, 'promoveu');
+  exception when others then insert into r values ('usuário não se promove a admin', true, sqlerrm); end;
+  begin insert into radar_opportunities (title, impact, effort) values ('x', 3, 3); insert into r values ('usuário comum não grava no Radar', false, 'gravou');
+  exception when others then insert into r values ('usuário comum não grava no Radar', true, sqlerrm); end;
+end $$;
+reset role;
+insert into platform_admins values ('00000000-0000-0000-0000-0000000000a1');
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+do $$ declare n int; begin
+  insert into radar_competitors (slug, name, segment) values ('teste-radar', 'Teste Radar', 'personal');
+  select count(*) into n from radar_competitors; insert into r values ('admin da plataforma vê e grava no Radar', n > 0, n::text);
+  insert into radar_ratings (competitor_id, criterion, score, justification, rater) select id, 'ux', 8, 'Justificativa suficiente', 'teste' from radar_competitors limit 1;
+  insert into r values ('admin registra nota com justificativa', true, '');
+  begin insert into radar_ratings (competitor_id, criterion, score, justification, rater) select id, 'ux', 11, 'Justificativa suficiente', 'teste' from radar_competitors limit 1; insert into r values ('nota acima de 10 bloqueada', false, 'aceitou');
+  exception when others then insert into r values ('nota acima de 10 bloqueada', true, sqlerrm); end;
+  begin insert into radar_ratings (competitor_id, criterion, score, justification, rater) select id, 'ux', 5, 'curta', 'teste' from radar_competitors limit 1; insert into r values ('nota sem justificativa bloqueada', false, 'aceitou');
+  exception when others then insert into r values ('nota sem justificativa bloqueada', true, sqlerrm); end;
+  select count(*) into n from radar_log where entity = 'radar_ratings'; insert into r values ('alteração no Radar vai para o histórico', n >= 1, n::text);
+end $$;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
+do $$ declare n int; begin
+  select count(*) into n from radar_ratings; insert into r values ('outro usuário não vê notas do Radar', n = 0, n::text);
+end $$;
+reset role;
 -- Nem o dono do banco altera o histórico pela aplicação (trigger append-only)
 reset role;
 do $$ begin

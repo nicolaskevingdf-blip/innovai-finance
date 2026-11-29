@@ -5,6 +5,9 @@ import { Loader2, Mic, MicOff, Sparkles, Wand2 } from "lucide-react";
 import { ActionForm, Submit } from "./client";
 import { createTransaction } from "@/app/actions/transactions";
 import { interpretEntry, type EntrySuggestion } from "@/app/actions/ai";
+import type { DocumentReadResult } from "@/app/actions/document-entry";
+import { DocumentCapture } from "./document-capture";
+import { itemsNote, formatCnpj } from "@/lib/fiscal";
 import { formatBRL } from "@/lib/finance/money";
 import { fmtDate } from "@/lib/finance/dates";
 import { PAYMENT_METHODS } from "@/lib/templates";
@@ -58,6 +61,9 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState<{ s: EntrySuggestion } | { error: string } | null>(null);
   const [listening, setListening] = useState(false);
+  const [notes, setNotes] = useState("");
+  const [docIds, setDocIds] = useState<string[]>([]);
+  const [docLow, setDocLow] = useState<string[]>([]);
   const rec = useRef<any>(null);
   const isCard = source.startsWith("card:");
   // Detectado após montar para não divergir do HTML do servidor (hidratação).
@@ -82,6 +88,29 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
     if (s.date > refs.today) setStatus("pending");
     setHint({ s });
   };
+
+  // Documento lido (foto/PDF): preenche o MESMO formulário para revisão; nada é salvo sem o usuário confirmar
+  const onDocument = (r: DocumentReadResult) => {
+    setDocIds(r.attachments.map((a) => a.id));
+    setHint(null);
+    const s = r.suggestion;
+    if (!s) { setDocLow(["amount", "date", "description", "category"]); return; }
+    const low = new Set(s.low);
+    setType("expense");
+    if (s.amountCents) setAmount((s.amountCents / 100).toFixed(2).replace(".", ","));
+    if (s.merchant) setDesc(s.merchant);
+    setCat(r.categoryId ?? "");
+    if (r.categoryId) low.delete("category");
+    if (s.date) { setDate(s.date); if (s.date > refs.today) setStatus("pending"); }
+    if (s.paymentMethod === "credit" && refs.cards.length) { setSource(`card:${refs.cards[0].id}`); if (refs.cards.length > 1) low.add("payment"); }
+    else if (s.paymentMethod) setMethod(s.paymentMethod);
+    if (s.installments) setInst(String(s.installments));
+    const extra = [s.cnpj && `CNPJ ${formatCnpj(s.cnpj)}`, s.number && `Nota nº ${s.number}${s.series ? `/${s.series}` : ""}`].filter(Boolean).join(" · ");
+    setNotes([itemsNote(s.items), extra].filter(Boolean).join("\n"));
+    if (s.installments || s.items.length) setMore(true);
+    setDocLow([...low]);
+  };
+  const warn = (k: string) => docLow.includes(k) && "ring-2 ring-warn/60";
 
   const toggleVoice = () => {
     if (listening) { rec.current?.stop(); return; }
@@ -113,6 +142,7 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
             <button type="button" onClick={() => interpret()} disabled={busy || text.trim().length < 3} className="btn-secondary w-11 px-0" aria-label="Interpretar">{busy ? <Loader2 size={18} className="animate-spin" /> : <Wand2 size={18} />}</button>
           </div>
           {hint && "error" in hint && <p className="mt-2 text-[12.5px] text-neg">{hint.error}</p>}
+          <DocumentCapture ws={refs.ws} onRead={onDocument} onDiscard={() => { setDocIds([]); setDocLow([]); }} />
           {hint && "s" in hint && (
             <p className="mt-2 text-[12.5px] text-muted">
               Sugestão preenchida abaixo — <b className="text-fg">confira antes de salvar</b>.
@@ -131,7 +161,8 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
         <input type="hidden" name="status" value={type === "transfer" || isCard ? "paid" : status} />
         <input type="hidden" name="account_id" value={accountId} />
         <input type="hidden" name="card_id" value={type === "expense" ? cardId : ""} />
-        <input type="hidden" name="source" value={hint && "s" in hint ? (listening ? "voice" : "ai_text") : "manual"} />
+        <input type="hidden" name="source" value={docIds.length ? "document" : hint && "s" in hint ? (listening ? "voice" : "ai_text") : "manual"} />
+        <input type="hidden" name="attachment_ids" value={docIds.join(",")} />
 
         {!onlyType && (
           <div className="grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1">
@@ -143,15 +174,15 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
 
         <div className="relative">
           <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xl text-faint">R$</span>
-          <input name="amount" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ""))} inputMode="decimal" placeholder="0,00" autoComplete="off" className="input num h-16 pl-12 text-[28px] font-semibold" aria-label="Valor" />
+          <input name="amount" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ""))} inputMode="decimal" placeholder="0,00" autoComplete="off" className={clsx("input num h-16 pl-12 text-[28px] font-semibold", warn("amount"))} aria-label="Valor" />
         </div>
-        <label className="block"><span className="label">Descrição</span><input name="description" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={140} className="input" placeholder={type === "income" ? "Ex.: Salário" : type === "transfer" ? "Ex.: Reserva" : "Ex.: Mercado"} /></label>
+        <label className="block"><span className="label">Descrição</span><input name="description" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={140} className={clsx("input", warn("description"))} placeholder={type === "income" ? "Ex.: Salário" : type === "transfer" ? "Ex.: Reserva" : "Ex.: Mercado"} /></label>
 
         {type !== "transfer" ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block"><span className="label">Categoria</span><CategorySelect categories={refs.categories} kind={type} value={cat} onChange={setCat} /></label>
+            <label className={clsx("block rounded-xl", warn("category"))}><span className="label">Categoria</span><CategorySelect categories={refs.categories} kind={type} value={cat} onChange={setCat} /></label>
             <label className="block"><span className="label">{type === "income" ? "Recebido em" : "Pago com"}</span>
-              <select className="input" value={source} onChange={(e) => setSource(e.target.value)}>
+              <select className={clsx("input", warn("payment"))} value={source} onChange={(e) => setSource(e.target.value)}>
                 <optgroup label="Contas">{refs.accounts.map((a) => <option key={a.id} value={`acc:${a.id}`}>{a.name}</option>)}</optgroup>
                 {type === "expense" && refs.cards.length > 0 && <optgroup label="Cartões de crédito">{refs.cards.map((c) => <option key={c.id} value={`card:${c.id}`}>{c.name}</option>)}</optgroup>}
               </select>
@@ -166,7 +197,7 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block"><span className="label">{isCard ? "Data da compra" : "Data"}</span><input type="date" name="date" value={date} onChange={(e) => setDate(e.target.value)} className="input" /></label>
+          <label className="block"><span className="label">{isCard ? "Data da compra" : "Data"}</span><input type="date" name="date" value={date} onChange={(e) => setDate(e.target.value)} className={clsx("input", warn("date"))} /></label>
           {type !== "transfer" && !isCard && (
             <div><span className="label">Situação</span>
               <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
@@ -196,7 +227,7 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
             {refs.kind === "business" && contacts.length > 0 && <label className="block"><span className="label">{type === "income" ? "Cliente" : "Fornecedor"}</span><select name="contact_id" className="input" defaultValue=""><option value="">—</option>{contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
           </div>
           <label className="block"><span className="label">Tags <span className="text-faint">(separadas por vírgula)</span></span><input name="tags" className="input" placeholder="viagem, trabalho" /></label>
-          <label className="block"><span className="label">Observações</span><textarea name="notes" rows={2} className="input" /></label>
+          <label className="block"><span className="label">Observações</span><textarea name="notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} className="input" /></label>
         </div>
 
         <Submit className="w-full h-12">Salvar lançamento</Submit>

@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fail, formObject, refresh, type ActionState } from "./_util";
 
 // ---------- Documentos ----------
-const MAX_FILE = 10 * 1024 * 1024;
+const MAX_FILE = 4 * 1024 * 1024; // limite real de envio (Vercel ~4,5 MB por requisição)
 const ALLOWED = ["application/pdf", "image/png", "image/jpeg", "image/webp", "image/heic"];
 
 
@@ -17,7 +17,7 @@ export async function uploadAttachment(_: ActionState, fd: FormData): Promise<Ac
     const kind = z.enum(["invoice", "boleto", "receipt", "proof", "contract", "bill", "purchase", "other"]).parse(fd.get("kind") ?? "other");
     const file = fd.get("file");
     if (!(file instanceof File) || file.size === 0) return { error: "Selecione um arquivo." };
-    if (file.size > MAX_FILE) return { error: "Arquivo maior que 10 MB." };
+    if (file.size > MAX_FILE) return { error: "Arquivo maior que 4 MB. Envie uma foto menor ou um PDF mais leve." };
     const real = sniffType(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
     if (!real || !ALLOWED.includes(real)) return { error: "Formato não suportado ou arquivo inválido. Envie PDF, PNG, JPG, WEBP ou HEIC." };
     const sb = await createClient();

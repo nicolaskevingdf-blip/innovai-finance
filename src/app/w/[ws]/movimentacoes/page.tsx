@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { FileText, Plus } from "lucide-react";
 import { getWorkspace } from "@/lib/data/workspace";
 import { queryTransactions, type TxFilters } from "@/lib/data/tx-query";
 import { Card, Money, PageHeader } from "@/components/ui";
@@ -27,6 +27,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <>
       <PageHeader title="Movimentações" subtitle="Receitas, despesas, transferências e compras no cartão."
         actions={<>
+          {ctx.canOperate && <Sheet title="Lançamento com documento" trigger={<button className="btn-secondary btn-sm"><FileText size={16} /> Adicionar com documento</button>}><TransactionForm refs={refs} /></Sheet>}
           <a href={exportUrl} className="btn-secondary btn-sm">Exportar (Excel/CSV)</a>
           {ctx.canOperate && <Sheet title="Novo lançamento" trigger={<button className="btn-primary btn-sm hidden lg:inline-flex"><Plus size={16} /> Novo</button>}><TransactionForm refs={refs} /></Sheet>}
         </>} />

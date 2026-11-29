@@ -45,7 +45,7 @@ export async function consumeQuota(): Promise<boolean> {
 }
 
 /** Registra consumo de tokens (somente contagens) para acompanhar custo por usuário/dia. */
-export async function recordUsage(feature: "interpret" | "assistant", msg: Anthropic.Beta.BetaMessage, ms: number) {
+export async function recordUsage(feature: "interpret" | "assistant" | "document", msg: Anthropic.Beta.BetaMessage, ms: number) {
   const input = (msg.usage.input_tokens ?? 0) + (msg.usage.cache_read_input_tokens ?? 0) + (msg.usage.cache_creation_input_tokens ?? 0);
   const output = msg.usage.output_tokens ?? 0;
   logEvent("info", "ai.call", { feature, model: msg.model, stop: msg.stop_reason ?? null, input, output, ms });
@@ -56,7 +56,7 @@ export async function recordUsage(feature: "interpret" | "assistant", msg: Anthr
 }
 
 /** Log de falha da IA sem conteúdo (tipo/status do erro apenas). */
-export function logAiFailure(feature: "interpret" | "assistant", e: unknown) {
+export function logAiFailure(feature: "interpret" | "assistant" | "document", e: unknown) {
   const k = e instanceof Anthropic.APIError ? { error: e.constructor.name, status: e.status } : errorKind(e);
   logEvent(k.status === 429 || (k.status ?? 0) >= 500 ? "warn" : "error", "ai.failure", { feature, ...k });
 }

@@ -97,6 +97,41 @@ await step("saldos e fatura refletem o estorno (dashboard e cartões)", async ()
   expect((await text("main")).includes("R$ 915,00"), "saldo deveria ser R$ 915,00 (1000 − 85)");
 });
 
+console.log("Nota fiscal por documento");
+// PNG mínimo válido (1x1). Com o mock da IA, a leitura devolve uma nota de supermercado; sem IA, testa o caminho manual.
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+await step("foto da nota vira lançamento revisado, com documento anexado", async () => {
+  await p.goto(wsP + "/movimentacoes");
+  await p.getByRole("button", { name: "Adicionar com documento" }).first().click(); await p.waitForSelector(dialog);
+  await p.setInputFiles(`${dialog} input[type=file][multiple]`, { name: "nota.png", mimeType: "image/png", buffer: PNG });
+  await p.waitForSelector(`${dialog} >> text=Descartar documento`, { timeout: 30000 });
+  const lida = await p.$(`${dialog} >> text=Supermercado XYZ`);
+  if (lida) {
+    expect((await p.inputValue(`${dialog} input[name=amount]`)) === "187,42", "valor da nota não preenchido");
+    expect((await p.inputValue(`${dialog} input[name=description]`)) === "Supermercado XYZ", "estabelecimento não preenchido");
+    expect(await p.$(`${dialog} input[name=date].ring-2`), "data incerta deveria estar destacada");
+  } else {
+    await p.fill(`${dialog} input[name=amount]`, "187,42"); await p.fill(`${dialog} input[name=description]`, "Supermercado XYZ");
+  }
+  await p.click(`${dialog} button:has-text("Salvar lançamento")`);
+  await p.waitForSelector(`${dialog} >> text=documento anexado`, { timeout: 15000 });
+  await p.keyboard.press("Escape");
+  await p.goto(wsP + "/movimentacoes"); await p.getByText("Supermercado XYZ", { exact: true }).first().click(); await p.waitForSelector(dialog);
+  expect(await p.$(`${dialog} a[href^="/api/documentos/"]`), "documento não ficou anexado ao lançamento");
+  expect((await text(dialog)).includes("Arroz") || !lida, "itens da nota não foram para as observações");
+  await p.keyboard.press("Escape");
+});
+await step("mesma nota enviada de novo é avisada e pode ser descartada", async () => {
+  await p.goto(wsP + "/movimentacoes");
+  await p.getByRole("button", { name: "Adicionar com documento" }).first().click(); await p.waitForSelector(dialog);
+  await p.setInputFiles(`${dialog} input[type=file][multiple]`, { name: "nota.png", mimeType: "image/png", buffer: PNG });
+  await p.waitForSelector(`${dialog} >> text=Possível duplicidade`, { timeout: 30000 });
+  expect((await text(dialog)).includes("Este mesmo arquivo já foi enviado"), "duplicata do arquivo não detectada");
+  await p.click(`${dialog} button:has-text("Descartar documento")`);
+  await p.waitForSelector(`${dialog} >> text=Foto da nota`);
+  await p.keyboard.press("Escape");
+});
+
 console.log("Histórico financeiro");
 await step("edição aparece no histórico com antes → depois e autor", async () => {
   await p.goto(wsP + "/movimentacoes");
