@@ -1,4 +1,4 @@
-import { addMonths, fmtDate, monthEnd, monthStart, parts, type ISODate } from "./dates";
+import { addDays, addMonths, fmtDate, monthEnd, monthStart, parts, type ISODate } from "./dates";
 import { formatBRL } from "./money";
 import { summarize } from "./ledger";
 import { budgetUsage, type GoalProjection } from "./planning";
@@ -15,6 +15,9 @@ export interface Insight {
   indicator?: string;
   recommendation?: string;
   action?: { label: string; href: string };
+  /** período analisado e de onde vêm os números (exibido no cartão) */
+  basis?: string;
+  estimate?: boolean;
 }
 
 export interface InsightContext {
@@ -35,6 +38,10 @@ export interface InsightContext {
   overdueExpenses?: number;
   overdueIncome?: number;
 }
+
+const keyOf = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\(\d+\/\d+\)/g, "").replace(/[^a-z\s]/g, " ").split(/\s+/).filter((w) => w.length > 1).slice(0, 4).join(" ");
+const SUBSCRIPTION = /netflix|spotify|prime|disney|hbo|max\b|youtube|deezer|globoplay|icloud|google one|apple|microsoft|adobe|chatgpt|openai|assinatura|mensalidade|academia|streaming/;
+const monthName = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString("pt-BR", { month: "long", timeZone: "UTC" });
 
 const pctFmt = (n: number) => `${n.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}%`;
 
@@ -87,6 +94,7 @@ export function generateInsights(c: InsightContext): Insight[] {
         level: inc > 50 ? "attention" : "info",
         area: "gastos",
         indicator: `+${pctFmt(inc)}`,
+        basis: `Despesas pagas em ${monthName(ms)} até hoje comparadas à média dos ${monthsWithData} meses anteriores.`,
         action: { label: "Ver movimentações", href: `${c.basePath}/movimentacoes?categoria=${id}` },
       });
     }
@@ -105,6 +113,7 @@ export function generateInsights(c: InsightContext): Insight[] {
         level: "attention",
         area: "gastos",
         recommendation: "Identifique quais categorias puxaram o aumento nos relatórios.",
+        basis: `Valores realizados (pagos/recebidos) de ${monthName(addMonths(ms, -1))} comparados a ${monthName(addMonths(ms, -2))}. Receita não é lucro.`,
         action: { label: "Abrir relatórios", href: `${c.basePath}/relatorios` },
       });
     }
@@ -163,6 +172,40 @@ export function generateInsights(c: InsightContext): Insight[] {
     const median = sorted[Math.floor(sorted.length / 2)];
     if (median > 0 && t.amount > median * 3 && t.amount >= 10000)
       out.push({ key: `unusual:${t.id}`, title: "Despesa fora do padrão", description: `"${t.description}" (${formatBRL(t.amount)}) é ${Math.round(t.amount / median)}x maior que o valor típico em ${cats.get(t.categoryId)?.name}.`, level: "info", area: "gastos", action: { label: "Revisar", href: `${c.basePath}/movimentacoes?q=${encodeURIComponent(t.description)}` } });
+  }
+
+  // 11. Previsão de saldo no fim do mês (estimativa explícita)
+  if (c.kind === "personal" && c.forecastBalance !== undefined && c.forecastBalance >= 0 && cur.count >= 3)
+    out.push({ key: `forecast:${ym}`, title: `Previsão de saldo no fim de ${monthName(ms)}: ${formatBRL(c.forecastBalance)}`, description: `Saldo atual de ${formatBRL(c.balance)} somado às receitas e subtraído das contas e faturas registradas até ${fmtDate(me)}.`, level: "info", area: "caixa", estimate: true, basis: "Estimativa: considera apenas lançamentos já cadastrados; gastos ainda não registrados não entram.", action: { label: "Ver compromissos", href: `${c.basePath}/movimentacoes?status=pending` } });
+
+  // 12. Contas que vencem nos próximos 5 dias
+  const soon = c.txs.filter((t) => t.type === "expense" && t.status === "pending" && !t.cardId && t.dueDate && t.dueDate >= c.today && t.dueDate <= addDays(c.today, 5));
+  if (soon.length)
+    out.push({ key: `duesoon:${c.today}`, title: soon.length === 1 ? "Você tem 1 conta que vence nos próximos 5 dias" : `Você tem ${soon.length} contas que vencem nos próximos 5 dias`, description: `Total: ${formatBRL(soon.reduce((a, t) => a + t.amount, 0))}. Próximo vencimento: ${fmtDate(soon.map((t) => t.dueDate!).sort()[0])}.`, level: soon.length >= 3 ? "attention" : "info", area: "contas", basis: `Contas pendentes com vencimento entre ${fmtDate(c.today)} e ${fmtDate(addDays(c.today, 5))}.`, action: { label: "Ver contas", href: c.kind === "business" ? `${c.basePath}/financeiro?aba=pagar` : `${c.basePath}/movimentacoes?status=pending` } });
+
+  // 13. Mais compras parceladas que no mês anterior
+  const newGroups = (from: ISODate, to: ISODate) => new Set(c.txs.filter((t) => t.installmentGroup && t.installmentNumber === 1 && t.date >= from && t.date <= to).map((t) => t.installmentGroup)).size;
+  const instNow = newGroups(ms, me), instPrev = newGroups(addMonths(ms, -1), monthEnd(addMonths(ms, -1)));
+  if (instNow >= 2 && instNow > instPrev)
+    out.push({ key: `installments:${ym}`, title: "Mais compras parceladas que no mês anterior", description: `${instNow} compras parceladas iniciadas em ${monthName(ms)} contra ${instPrev} em ${monthName(addMonths(ms, -1))}. As parcelas comprometem os próximos meses.`, level: "recommendation", area: "cartões", basis: "Contagem de novas compras parceladas pela data da compra.", action: { label: "Ver cartões", href: `${c.basePath}/cartoes` } });
+
+  // 14. Assinaturas recorrentes (mesmo serviço, valor parecido, nos 3 últimos meses fechados)
+  const months = [1, 2, 3].map((i) => addMonths(ms, -i));
+  const rec = new Map<string, { name: string; amounts: number[]; months: Set<string> }>();
+  for (const t of c.txs) {
+    if (t.type !== "expense" || t.status === "canceled" || t.installmentGroup) continue;
+    const m0 = monthStart(t.competenceDate);
+    if (!months.includes(m0)) continue;
+    const k = keyOf(t.description);
+    const catName = t.categoryId ? cats.get(t.categoryId)?.name ?? "" : "";
+    if (!k || !(SUBSCRIPTION.test(k) || SUBSCRIPTION.test(keyOf(catName)))) continue;
+    const g = rec.get(k) ?? { name: t.description, amounts: [], months: new Set() };
+    g.amounts.push(t.amount); g.months.add(m0); rec.set(k, g);
+  }
+  const subs = [...rec.values()].filter((g) => g.months.size === 3 && Math.max(...g.amounts) <= Math.min(...g.amounts) * 1.15);
+  if (subs.length) {
+    const monthly = subs.reduce((a, g) => a + Math.round(g.amounts.reduce((x, y) => x + y, 0) / g.amounts.length), 0);
+    out.push({ key: `subs:${ym}`, title: subs.length === 1 ? "Assinatura recorrente identificada" : `${subs.length} assinaturas recorrentes identificadas`, description: `${subs.slice(0, 4).map((g) => g.name).join(", ")}${subs.length > 4 ? "…" : ""} — cerca de ${formatBRL(monthly)} por mês. Revisar as que você não usa reduz a despesa mensal.`, level: "recommendation", area: "gastos", basis: `Mesmo serviço com valor parecido em ${months.map(monthName).reverse().join(", ")}.`, action: { label: "Ver movimentações", href: `${c.basePath}/movimentacoes?q=${encodeURIComponent(subs[0].name.slice(0, 30))}` } });
   }
 
   if (monthsWithData === 0 && cur.count < 5)

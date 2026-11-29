@@ -2,13 +2,15 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { getWorkspace } from "@/lib/data/workspace";
+import { getWorkspace, type WorkspaceCtx } from "@/lib/data/workspace";
 import { hasFeature } from "@/lib/plans";
 import { sniffType } from "@/lib/files";
 import { todayISO } from "@/lib/finance/dates";
-import { keyFromQr, normalizeExtraction, type DocSuggestion, type RawExtraction } from "@/lib/fiscal";
+import { classifyDocument, keyFromQr, normalizeExtraction, type DocSuggestion, type RawExtraction } from "@/lib/fiscal";
 import { claude, consumeQuota, FALLBACK, logAiFailure, MODEL, recordUsage, textOf } from "@/lib/ai/claude";
 import { logEvent } from "@/lib/log";
+import { categorize, findDuplicates, loadLearning, ownerNames } from "@/lib/intelligence/server";
+import { draftConfidence, type EntryDraft } from "@/lib/intelligence/types";
 
 const MAX_FILES = 4;
 const MAX_TOTAL = 4 * 1024 * 1024;
@@ -17,48 +19,68 @@ const VISION = ["image/png", "image/jpeg", "image/webp"]; // formatos que o mode
 
 export interface DocumentReadResult {
   ok: true;
+  inboxId: string;
   attachments: { id: string; name: string }[];
   suggestion: DocSuggestion | null;
+  draft: EntryDraft | null;
   categoryId: string | null;
-  categorySource: "historico" | "ia" | null;
-  duplicates: { kind: "arquivo" | "chave" | "valor"; when: string; description: string | null }[];
-  engine: "claude" | "none";
+  categorySource: "historico" | "ia" | "regra" | "palavra-chave" | null;
+  duplicates: EntryDraft["duplicates"];
+  engine: "claude" | "cache" | "none";
   notice: string | null;
 }
 
 const SCHEMA = {
   type: "object", additionalProperties: false,
-  required: ["is_financial_document", "document_type", "merchant_name", "cnpj", "date", "time", "total", "discount", "taxes", "number", "series", "access_key", "payment_method", "installments", "items", "category", "confidence"],
+  required: ["is_financial_document", "document_type", "movement", "merchant_name", "cnpj", "date", "time", "due_date", "total", "discount", "taxes", "number", "series", "access_key", "payment_method", "installments", "payer_name", "payee_name", "items", "category", "confidence"],
   properties: {
-    is_financial_document: { type: "boolean", description: "true se for nota fiscal, cupom, recibo, comprovante, fatura ou boleto" },
-    document_type: { type: ["string", "null"], enum: ["nfce", "nfe", "cupom", "recibo", "comprovante", "boleto", "fatura", "outro", null] },
-    merchant_name: { type: ["string", "null"], description: "Nome do estabelecimento como impresso (fantasia, se houver)" },
-    cnpj: { type: ["string", "null"], description: "CNPJ do emitente exatamente como impresso" },
-    date: { type: ["string", "null"], description: "Data da compra/emissão YYYY-MM-DD" },
+    is_financial_document: { type: "boolean", description: "true se for nota fiscal, cupom, recibo, comprovante, fatura, boleto ou extrato" },
+    document_type: { type: ["string", "null"], enum: ["nfce", "nfe", "cupom", "recibo", "comprovante_pix", "comprovante_cartao", "comprovante_transferencia", "boleto", "fatura", "extrato", "outro", null] },
+    movement: { type: "string", enum: ["purchase", "bill", "income", "transfer", "statement", "none"], description: "purchase = compra/pagamento já feito; bill = boleto ou fatura ainda a pagar; income = recibo de valor recebido; transfer = comprovante de Pix/TED/transferência; statement = extrato; none = não é movimentação" },
+    merchant_name: { type: ["string", "null"], description: "Estabelecimento (fantasia, se houver) ou, em comprovantes de Pix/TED, o recebedor" },
+    cnpj: { type: ["string", "null"], description: "CNPJ do emitente/recebedor exatamente como impresso" },
+    date: { type: ["string", "null"], description: "Data da compra/emissão/operação YYYY-MM-DD" },
     time: { type: ["string", "null"], description: "HH:MM" },
-    total: { type: ["number", "null"], description: "Valor total pago em reais. null se ilegível." },
+    due_date: { type: ["string", "null"], description: "Vencimento YYYY-MM-DD (boleto/fatura)" },
+    total: { type: ["number", "null"], description: "Valor total pago (ou a pagar) em reais. null se ilegível." },
     discount: { type: ["number", "null"] },
     taxes: { type: ["number", "null"], description: "Tributos aproximados informados" },
-    number: { type: ["string", "null"], description: "Número da nota" },
+    number: { type: ["string", "null"], description: "Número da nota/documento" },
     series: { type: ["string", "null"] },
     access_key: { type: ["string", "null"], description: "Chave de acesso de 44 dígitos, só os dígitos, se impressa" },
     payment_method: { type: ["string", "null"], enum: ["cash", "pix", "debit", "credit", "boleto", "transfer", "app", "other", null] },
     installments: { type: ["integer", "null"], description: "Número de parcelas, se parcelado" },
+    payer_name: { type: ["string", "null"], description: "Pagador/origem (comprovantes de Pix/TED/boleto)" },
+    payee_name: { type: ["string", "null"], description: "Recebedor/destino (comprovantes de Pix/TED)" },
     items: { type: "array", maxItems: 40, items: { type: "object", additionalProperties: false, required: ["description", "quantity", "unit_price", "total"], properties: { description: { type: "string" }, quantity: { type: ["number", "null"] }, unit_price: { type: ["number", "null"] }, total: { type: ["number", "null"] } } } },
     category: { type: ["string", "null"], description: "Exatamente um nome da lista de categorias fornecida, ou null" },
     confidence: { type: "object", additionalProperties: false, required: ["total", "date", "merchant"], properties: { total: { type: "string", enum: ["high", "medium", "low"] }, date: { type: "string", enum: ["high", "medium", "low"] }, merchant: { type: "string", enum: ["high", "medium", "low"] } } },
   },
 };
 
-const SYSTEM = `Você extrai dados de documentos de compra brasileiros (NFC-e, NF-e, cupom, recibo, comprovante de cartão/Pix, boleto, fatura).
+const SYSTEM = `Você extrai dados de documentos financeiros brasileiros (NFC-e, NF-e, cupom, recibo, comprovante de cartão/Pix/TED, boleto, fatura).
 Regras obrigatórias:
-- Copie apenas o que está visível no documento. Nunca invente nem estime valores, datas, CNPJ ou itens.
+- Copie apenas o que está visível no documento. Nunca invente nem estime valores, datas, CNPJ, nomes ou itens.
 - Se um campo estiver ilegível ou ausente, use null e confiança "low".
-- "total" é o valor efetivamente pago (após descontos). Valores em reais com ponto decimal.
+- "total" é o valor efetivamente pago (após descontos), ou o valor a pagar em boletos/faturas. Valores em reais com ponto decimal.
+- Em comprovantes de Pix/TED, preencha pagador e recebedor como impressos.
 - A categoria deve ser exatamente um dos nomes listados, escolhida pelo tipo de estabelecimento e pelos itens; se nenhum servir, null.
 - Forma de pagamento: credit (crédito), debit (débito), pix, cash (dinheiro), boleto, transfer, app (vale/app), other.`;
 
-/** Lê foto(s) ou PDF de um documento e prepara um lançamento PARA REVISÃO. Nada é lançado aqui. */
+type SB = Awaited<ReturnType<typeof createClient>>;
+type Parsed = { name: string; type: string; bytes: Buffer; hash: string };
+
+const NOTICE = {
+  noAi: "A leitura automática não está disponível neste ambiente. O documento foi guardado; preencha os dados.",
+  heic: "Formato HEIC não pode ser lido automaticamente. O documento foi guardado; preencha os dados ou envie em JPG/PDF.",
+  quota: "Limite diário de leituras com IA atingido. O documento ficou guardado na caixa de entrada; preencha os dados agora ou tente a leitura amanhã.",
+  unsafe: "Não consegui ler o documento com segurança. Ele foi guardado; preencha os dados.",
+  failed: "A leitura automática falhou agora. O documento foi guardado; preencha os dados ou tente ler de novo pela caixa de entrada.",
+  statement: "Parece um extrato. Para importar várias movimentações de uma vez, envie o arquivo OFX ou CSV do banco em “Importar extrato”.",
+  none: "O arquivo não parece ser uma movimentação financeira. Confira antes de lançar ou descarte.",
+};
+
+/** Lê foto(s) ou PDF de um documento e prepara um lançamento PARA REVISÃO na caixa de entrada. Nada é lançado aqui. */
 export async function readDocument(fd: FormData): Promise<DocumentReadResult | { ok: false; error: string }> {
   const ws = z.string().uuid().safeParse(fd.get("ws"));
   if (!ws.success) return { ok: false, error: "Ambiente inválido." };
@@ -70,97 +92,199 @@ export async function readDocument(fd: FormData): Promise<DocumentReadResult | {
   if (files.reduce((t, f) => t + f.size, 0) > MAX_TOTAL) return { ok: false, error: "Arquivos grandes demais (máx. 4 MB no total). Envie fotos menores." };
 
   const sb = await createClient();
-  const { data: u } = await sb.auth.getUser();
-  const parsed: { file: File; type: string; bytes: Buffer; hash: string }[] = [];
+  const parsed: Parsed[] = [];
   for (const file of files) {
     const bytes = Buffer.from(await file.arrayBuffer());
     const type = sniffType(new Uint8Array(bytes.subarray(0, 16)));
     if (!type || !ALLOWED.includes(type)) return { ok: false, error: `“${file.name.slice(0, 40)}” não é uma imagem ou PDF válido.` };
-    parsed.push({ file, type, bytes, hash: createHash("sha256").update(bytes).digest("hex") });
+    parsed.push({ name: file.name.slice(0, 200), type, bytes, hash: createHash("sha256").update(bytes).digest("hex") });
   }
   const qrKey = keyFromQr(String(fd.get("qr") ?? ""));
 
-  // Documento repetido: mesmo arquivo ou mesma chave de acesso já enviados neste ambiente
-  const duplicates: DocumentReadResult["duplicates"] = [];
-  const hashes = parsed.map((p) => p.hash);
-  const { data: prev } = await sb.from("attachments").select("created_at, content_hash, fiscal_key, transactions(description)").eq("workspace_id", ws.data)
-    .or([`content_hash.in.(${hashes.join(",")})`, ...(qrKey ? [`fiscal_key.eq.${qrKey}`] : [])].join(",")).limit(3);
-  for (const p of prev ?? []) duplicates.push({ kind: p.fiscal_key && p.fiscal_key === qrKey ? "chave" : "arquivo", when: p.created_at, description: (p.transactions as unknown as { description: string } | null)?.description ?? null });
+  // 1) item da caixa de entrada (o documento recebido NÃO é um lançamento)
+  const item = await sb.from("inbox_items").insert({ workspace_id: ws.data, created_by: ctx.userId, kind: "document", status: "processing", title: parsed[0].name.slice(0, 140) }).select("id").single();
+  if (item.error) return { ok: false, error: "Não foi possível registrar o documento." };
+  const inboxId = item.data.id as string;
 
-  // Guarda os originais já (sem lançamento): o vínculo acontece só quando o usuário confirmar
+  // 2) guarda os originais antes de qualquer leitura
   const attachments: { id: string; name: string }[] = [];
   for (const p of parsed) {
-    const safe = p.file.name.normalize("NFD").replace(/[^\w.\-]+/g, "_").slice(-60) || "documento";
+    const safe = p.name.normalize("NFD").replace(/[^\w.\-]+/g, "_").slice(-60) || "documento";
     const path = `${ws.data}/${crypto.randomUUID()}-${safe}`;
     const up = await sb.storage.from("documents").upload(path, p.bytes, { contentType: p.type, upsert: false });
-    if (up.error) return { ok: false, error: "Não foi possível guardar o documento. Tente novamente." };
-    const ins = await sb.from("attachments").insert({ workspace_id: ws.data, kind: "receipt", path, file_name: p.file.name.slice(0, 200), mime_type: p.type, size_bytes: p.file.size, uploaded_by: u.user!.id, content_hash: p.hash, fiscal_key: qrKey }).select("id").single();
-    if (ins.error) { await sb.storage.from("documents").remove([path]); return { ok: false, error: "Não foi possível registrar o documento." }; }
-    attachments.push({ id: ins.data.id, name: p.file.name });
+    if (up.error) { await sb.from("inbox_items").update({ status: "error", error: "Falha ao guardar o arquivo." }).eq("id", inboxId); return { ok: false, error: "Não foi possível guardar o documento. Tente novamente." }; }
+    const ins = await sb.from("attachments").insert({ workspace_id: ws.data, kind: "receipt", path, file_name: p.name, mime_type: p.type, size_bytes: p.bytes.length, uploaded_by: ctx.userId, content_hash: p.hash, fiscal_key: qrKey, inbox_item_id: inboxId }).select("id").single();
+    if (ins.error) { await sb.storage.from("documents").remove([path]); await sb.from("inbox_items").update({ status: "error", error: "Falha ao registrar o arquivo." }).eq("id", inboxId); return { ok: false, error: "Não foi possível registrar o documento." }; }
+    attachments.push({ id: ins.data.id, name: p.name });
   }
 
-  const base: DocumentReadResult = { ok: true, attachments, suggestion: null, categoryId: null, categorySource: null, duplicates, engine: "none", notice: null };
-  const readable = parsed.filter((p) => VISION.includes(p.type) || p.type === "application/pdf");
-  const ai = hasFeature(ctx.sub, "ai") ? claude() : null;
-  if (!ai) return { ...base, notice: "A leitura automática não está disponível neste ambiente. O documento foi anexado; preencha os dados abaixo." };
-  if (!readable.length) return { ...base, notice: "Formato HEIC não pode ser lido automaticamente. O documento foi anexado; preencha os dados ou envie em JPG/PDF." };
-  if (!(await consumeQuota())) return { ...base, notice: "Limite diário de leituras com IA atingido. O documento foi anexado; preencha os dados abaixo." };
+  const r = await processDocument(ctx, sb, inboxId, parsed, qrKey);
+  return { ok: true, inboxId, attachments, ...r };
+}
 
-  const { data: cats } = await sb.from("categories").select("id,name,kind").eq("workspace_id", ws.data).eq("archived", false);
-  const expenseCats = (cats ?? []).filter((c) => c.kind === "expense");
-  const today = todayISO();
-  try {
-    const t0 = Date.now();
-    const content = [
-      ...readable.map((p) => p.type === "application/pdf"
-        ? { type: "document" as const, source: { type: "base64" as const, media_type: "application/pdf" as const, data: p.bytes.toString("base64") } }
-        : { type: "image" as const, source: { type: "base64" as const, media_type: p.type as "image/png" | "image/jpeg" | "image/webp", data: p.bytes.toString("base64") } }),
-      { type: "text" as const, text: `Hoje é ${today}. Categorias de despesa do usuário: ${expenseCats.map((c) => c.name).join(", ") || "(nenhuma)"}.\nExtraia os dados ${readable.length > 1 ? "destas imagens (são partes do MESMO documento)" : "deste documento"}.` },
-    ];
-    const msg = await ai.beta.messages.create(
-      { model: MODEL, max_tokens: 2500, ...FALLBACK, output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } }, system: SYSTEM, messages: [{ role: "user", content }] },
-      { timeout: 45_000 },
-    );
-    await recordUsage("document", msg, Date.now() - t0);
-    if (msg.stop_reason !== "end_turn") return { ...base, engine: "claude", notice: "Não consegui ler o documento com segurança. Ele foi anexado; preencha os dados abaixo." };
-    const s = normalizeExtraction(JSON.parse(textOf(msg)) as RawExtraction, { today, categoryNames: expenseCats.map((c) => c.name), qrKey });
-
-    // Categoria: o histórico do próprio usuário para o mesmo estabelecimento vale mais que a sugestão da IA
-    let categoryId: string | null = null, categorySource: DocumentReadResult["categorySource"] = null;
-    if (s.merchant) {
-      const { data: hist } = await sb.from("transactions").select("category_id").eq("workspace_id", ws.data).ilike("description", `%${s.merchant.slice(0, 40).replace(/[%_]/g, "")}%`).not("category_id", "is", null).order("date", { ascending: false }).limit(1);
-      if (hist?.[0]?.category_id && expenseCats.some((c) => c.id === hist[0].category_id)) { categoryId = hist[0].category_id; categorySource = "historico"; }
-    }
-    if (!categoryId && s.categoryName) { categoryId = expenseCats.find((c) => c.name === s.categoryName)?.id ?? null; categorySource = categoryId ? "ia" : null; }
-
-    // Possível lançamento repetido: mesmo valor em data próxima
-    if (s.amountCents && s.date) {
-      const { data: same } = await sb.from("transactions").select("date, description, created_at").eq("workspace_id", ws.data).eq("amount", (s.amountCents / 100).toFixed(2)).gte("date", s.date).lte("date", s.date).limit(2);
-      for (const t of same ?? []) duplicates.push({ kind: "valor", when: t.created_at, description: t.description });
-    }
-    // Chave lida do documento (sem QR) também serve para detectar duplicata e fica registrada no anexo
-    if (s.accessKey && s.accessKey !== qrKey) {
-      const { data: k } = await sb.from("attachments").select("created_at, transactions(description)").eq("workspace_id", ws.data).eq("fiscal_key", s.accessKey).limit(1);
-      for (const p of k ?? []) duplicates.push({ kind: "chave", when: p.created_at, description: (p.transactions as unknown as { description: string } | null)?.description ?? null });
-      await sb.rpc("set_document_key", { p_ids: attachments.map((a) => a.id), p_key: s.accessKey });
-    }
-    logEvent("info", "document.read", { files: parsed.length, pdf: parsed.some((p) => p.type === "application/pdf"), low: s.low.length, dup: duplicates.length });
-    return { ...base, suggestion: s, categoryId, categorySource, engine: "claude" };
-  } catch (e) {
-    logAiFailure("document", e);
-    return { ...base, notice: "A leitura automática falhou agora. O documento foi anexado; preencha os dados ou tente de novo." };
+/** Lê de novo um documento já guardado (erro, cota atingida). Consome cota só se a IA for chamada. */
+export async function retryDocument(wsId: string, itemId: string): Promise<{ ok: boolean; error?: string; notice?: string | null }> {
+  const ws = z.string().uuid().parse(wsId), id = z.string().uuid().parse(itemId);
+  const ctx = await getWorkspace(ws);
+  if (!ctx.canOperate) return { ok: false, error: "Sem permissão." };
+  const sb = await createClient();
+  const { data: it } = await sb.from("inbox_items").select("id, kind, status, processed_at, received_at").eq("id", id).eq("workspace_id", ws).maybeSingle();
+  if (!it || it.kind !== "document") return { ok: false, error: "Item não encontrado." };
+  if (!["error", "pending", "ready", "processing"].includes(it.status)) return { ok: false, error: "Este item já foi concluído." };
+  const { data: atts } = await sb.from("attachments").select("path, file_name, mime_type, content_hash, fiscal_key").eq("inbox_item_id", id).eq("workspace_id", ws);
+  if (!atts?.length) return { ok: false, error: "O documento original não está mais disponível." };
+  const parsed: Parsed[] = [];
+  for (const a of atts) {
+    const dl = await sb.storage.from("documents").download(a.path);
+    if (dl.error || !dl.data) return { ok: false, error: "Não foi possível abrir o documento guardado." };
+    parsed.push({ name: a.file_name, type: a.mime_type ?? "", bytes: Buffer.from(await dl.data.arrayBuffer()), hash: a.content_hash ?? "" });
   }
+  await sb.from("inbox_items").update({ status: "processing", error: null }).eq("id", id);
+  const r = await processDocument(ctx, sb, id, parsed, atts.find((a) => a.fiscal_key)?.fiscal_key ?? null, { skipCache: true });
+  return { ok: true, notice: r.notice };
+}
+
+async function finishItem(sb: SB, id: string, patch: Record<string, unknown>) {
+  await sb.from("inbox_items").update({ ...patch, processed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", id);
+}
+
+async function processDocument(ctx: WorkspaceCtx, sb: SB, inboxId: string, parsed: Parsed[], qrKey: string | null, opts: { skipCache?: boolean } = {}): Promise<Omit<DocumentReadResult, "ok" | "inboxId" | "attachments">> {
+  const ws = ctx.ws.id;
+  const hashes = parsed.map((p) => p.hash).filter(Boolean);
+  const empty = { suggestion: null, draft: null, categoryId: null, categorySource: null, duplicates: [] as EntryDraft["duplicates"] };
+  const fileDups = await findDuplicates(sb, ws, { hashes, accessKey: qrKey, excludeItem: inboxId });
+
+  // Reaproveita a leitura de um arquivo idêntico já lido neste ambiente (sem custo de IA)
+  let s: DocSuggestion | null = null;
+  let engine: DocumentReadResult["engine"] = "none";
+  if (!opts.skipCache && hashes.length) {
+    const { data: same } = await sb.from("attachments").select("inbox_item_id").eq("workspace_id", ws).in("content_hash", hashes).not("inbox_item_id", "is", null).neq("inbox_item_id", inboxId).limit(5);
+    const ids = [...new Set((same ?? []).map((x) => x.inbox_item_id as string))];
+    if (ids.length) {
+      const { data: prev } = await sb.from("inbox_items").select("suggestion").in("id", ids).not("suggestion", "is", null).limit(1);
+      const doc = (prev?.[0]?.suggestion as EntryDraft | null)?.doc;
+      if (doc) { s = doc; engine = "cache"; }
+    }
+  }
+
+  if (!s) {
+    const readable = parsed.filter((p) => VISION.includes(p.type) || p.type === "application/pdf");
+    const ai = hasFeature(ctx.sub, "ai") ? claude() : null;
+    const manual = async (notice: string, status: "ready" | "pending" = "ready") => {
+      const draft = blankDraft(fileDups);
+      await finishItem(sb, inboxId, { status, engine: null, confidence: "low", suggestion: draft, error: null });
+      return { ...empty, draft, duplicates: fileDups, engine: "none" as const, notice };
+    };
+    if (!ai) return manual(NOTICE.noAi);
+    if (!readable.length) return manual(NOTICE.heic);
+    if (!(await consumeQuota())) return manual(NOTICE.quota, "pending");
+
+    const { data: cats } = await sb.from("categories").select("name, kind").eq("workspace_id", ws).eq("archived", false);
+    const names = (cats ?? []).map((c) => `${c.name} (${c.kind === "income" ? "receita" : "despesa"})`);
+    try {
+      const t0 = Date.now();
+      const content = [
+        ...readable.map((p) => p.type === "application/pdf"
+          ? { type: "document" as const, source: { type: "base64" as const, media_type: "application/pdf" as const, data: p.bytes.toString("base64") } }
+          : { type: "image" as const, source: { type: "base64" as const, media_type: p.type as "image/png" | "image/jpeg" | "image/webp", data: p.bytes.toString("base64") } }),
+        { type: "text" as const, text: `Hoje é ${todayISO()}. Categorias do usuário: ${names.join(", ") || "(nenhuma)"}.\nExtraia os dados ${readable.length > 1 ? "destas imagens (são partes do MESMO documento)" : "deste documento"}.` },
+      ];
+      const msg = await ai.beta.messages.create(
+        { model: MODEL, max_tokens: 2500, ...FALLBACK, output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } }, system: SYSTEM, messages: [{ role: "user", content }] },
+        { timeout: 45_000 },
+      );
+      await recordUsage("document", msg, Date.now() - t0);
+      if (msg.stop_reason !== "end_turn") return manual(NOTICE.unsafe);
+      s = normalizeExtraction(JSON.parse(textOf(msg)) as RawExtraction, { today: todayISO(), categoryNames: (cats ?? []).map((c) => c.name), qrKey });
+      engine = "claude";
+    } catch (e) {
+      logAiFailure("document", e);
+      const draft = blankDraft(fileDups);
+      await finishItem(sb, inboxId, { status: "error", error: "A leitura automática falhou.", suggestion: draft, confidence: "low" });
+      return { ...empty, draft, duplicates: fileDups, engine: "none", notice: NOTICE.failed };
+    }
+  }
+
+  // Chave lida no documento (sem QR) também fica no anexo para detectar a mesma nota no futuro
+  if (s.accessKey && s.accessKey !== qrKey) {
+    const { data: atts } = await sb.from("attachments").select("id").eq("inbox_item_id", inboxId);
+    await sb.rpc("set_document_key", { p_ids: (atts ?? []).map((a) => a.id), p_key: s.accessKey });
+  }
+  const draft = await buildDocumentDraft(ctx, sb, inboxId, s, qrKey, fileDups);
+  draft.engine = engine;
+  const conf = draftConfidence(draft);
+  await finishItem(sb, inboxId, {
+    status: "ready", engine, error: null, suggestion: draft, title: draft.description.slice(0, 140) || null, confidence: conf,
+    amount: draft.amountCents ? (draft.amountCents / 100).toFixed(2) : null, occurred_on: draft.date, classification: draft.classification,
+  });
+  logEvent("info", "document.read", { files: parsed.length, pdf: parsed.some((p) => p.type === "application/pdf"), engine, low: s.low.length, dup: draft.duplicates.length, cls: draft.classification });
+  const notice = s.movement === "statement" ? NOTICE.statement : s.movement === "none" ? NOTICE.none : null;
+  const src = draft.category?.source ?? null;
+  return { suggestion: s, draft, categoryId: draft.categoryId, categorySource: src, duplicates: draft.duplicates, engine, notice };
+}
+
+function blankDraft(duplicates: EntryDraft["duplicates"]): EntryDraft {
+  return {
+    type: "expense", amountCents: null, date: null, description: "", categoryId: null, category: null, accountId: null, cardId: null, contactId: null,
+    paymentMethod: null, installments: null, status: "paid", dueDate: null, notes: "", low: ["amount", "date", "description", "category"], missing: ["amount"],
+    warnings: [], classification: "expense", ruleText: null, ruleCnpj: null, doc: null, duplicates, engine: "none",
+  };
+}
+
+async function buildDocumentDraft(ctx: WorkspaceCtx, sb: SB, inboxId: string, s: DocSuggestion, qrKey: string | null, fileDups: EntryDraft["duplicates"]): Promise<EntryDraft> {
+  const ws = ctx.ws.id;
+  const L = await loadLearning(sb, ws);
+  const { data: cards } = await sb.from("credit_cards").select("id").eq("workspace_id", ws).eq("archived", false);
+
+  const near = await findDuplicates(sb, ws, { cnpj: s.cnpj, number: s.number, accessKey: s.accessKey && s.accessKey !== qrKey ? s.accessKey : null, amountCents: s.amountCents, date: s.date, excludeItem: inboxId, type: s.movement === "income" ? "income" : "expense" });
+  const duplicates = [...fileDups, ...near.filter((n) => !fileDups.some((f) => f.kind === n.kind && f.txId === n.txId))];
+  // comprovante (Pix/cartão/recibo) com lançamento de mesmo valor em até 3 dias → provavelmente já registrado
+  const receiptLike = s.movement === "transfer" || /comprovante|recibo/.test(s.documentType ?? "");
+  const matchesExisting = duplicates.some((d) => d.kind === "valor" && d.txId) && (receiptLike || duplicates.some((d) => d.kind !== "valor"));
+  const { classification, typeLow } = classifyDocument(s, { owners: await ownerNames(sb, ctx), matchesExisting });
+
+  const type: EntryDraft["type"] = classification === "income" ? "income" : classification === "transfer" ? "transfer" : "expense";
+  const kind = type === "income" ? "income" : "expense";
+  const fallbackId = s.categoryName ? L.categories.find((c) => c.name === s.categoryName && c.kind === kind)?.id ?? null : null;
+  const cat = type === "transfer" ? null : { r: categorize(L, { text: s.merchant, cnpj: s.cnpj, type: kind, fallbackId, fallbackSource: "ia" }) };
+
+  const low = new Set(s.low);
+  if (cat?.r.categoryId) low.delete("category");
+  if (typeLow) low.add("type");
+  let cardId: string | null = null, accountId: string | null = null;
+  if (s.paymentMethod === "credit" && kind === "expense") {
+    cardId = cat?.r.lastSource?.cardId ?? (cards?.length === 1 ? cards[0].id : null);
+    if (!cardId && (cards?.length ?? 0) > 1) low.add("payment");
+    if (cardId && !cat?.r.lastSource?.cardId && (cards?.length ?? 0) > 1) low.add("payment");
+  } else if (cat?.r.lastSource?.accountId) accountId = cat.r.lastSource.accountId;
+
+  const pending = classification === "payment";
+  const date = pending ? (s.dueDate ?? s.date) : s.date;
+  const extra = [s.cnpj && `CNPJ ${s.cnpj.length === 14 ? `${s.cnpj.slice(0, 2)}.${s.cnpj.slice(2, 5)}.${s.cnpj.slice(5, 8)}/${s.cnpj.slice(8, 12)}-${s.cnpj.slice(12)}` : s.cnpj}`, s.number && `Nota nº ${s.number}${s.series ? `/${s.series}` : ""}`].filter(Boolean).join(" · ");
+  const items = s.items.length ? `Itens: ${s.items.slice(0, 8).map((i) => i.description).join(", ")}${s.items.length > 8 ? ` e mais ${s.items.length - 8}` : ""}.` : "";
+  const description = (classification === "income" ? (s.payer ?? s.merchant) : classification === "transfer" ? "Transferência entre contas" : s.merchant ?? s.payee) ?? "";
+  const missing = [...(!s.amountCents ? ["amount"] : []), ...(!date ? ["date"] : [])];
+
+  return {
+    type, amountCents: s.amountCents, date, description: description.slice(0, 140), categoryId: cat?.r.categoryId ?? null,
+    category: cat ? { source: cat.r.source, reason: cat.r.reason, confidence: cat.r.confidence, ruleId: cat.r.ruleId, historyCount: cat.r.historyCount } : null,
+    accountId, cardId, contactId: null, paymentMethod: cardId ? "credit" : s.paymentMethod, installments: s.installments,
+    status: pending ? "pending" : "paid", dueDate: pending ? s.dueDate : null, notes: [items, extra].filter(Boolean).join("\n"),
+    low: [...low], missing, warnings: s.warnings, classification, ruleText: s.merchant, ruleCnpj: s.cnpj, doc: s, duplicates, engine: "none",
+  };
 }
 
 /** Descarta um documento enviado para leitura quando o usuário desiste (antes de salvar o lançamento). */
-export async function discardPendingDocument(wsId: string, ids: string[]) {
+export async function discardPendingDocument(wsId: string, ids: string[], inboxId?: string | null) {
   const ws = z.string().uuid().parse(wsId);
   const list = z.array(z.string().uuid()).max(MAX_FILES).parse(ids);
-  if (!list.length) return;
   const sb = await createClient();
-  const { data } = await sb.from("attachments").select("id, path").eq("workspace_id", ws).in("id", list).is("transaction_id", null);
-  if (data?.length) {
-    await sb.storage.from("documents").remove(data.map((d) => d.path));
-    await sb.from("attachments").delete().in("id", data.map((d) => d.id));
+  if (list.length) {
+    const { data } = await sb.from("attachments").select("id, path").eq("workspace_id", ws).in("id", list).is("transaction_id", null);
+    if (data?.length) {
+      await sb.storage.from("documents").remove(data.map((d) => d.path));
+      await sb.from("attachments").delete().in("id", data.map((d) => d.id));
+    }
   }
+  if (inboxId && z.string().uuid().safeParse(inboxId).success) await sb.from("inbox_items").update({ status: "discarded", updated_at: new Date().toISOString() }).eq("id", inboxId).eq("workspace_id", ws).neq("status", "confirmed");
 }

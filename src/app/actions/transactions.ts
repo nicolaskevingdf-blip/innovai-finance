@@ -5,6 +5,8 @@ import { addMonths, addDays } from "@/lib/finance/dates";
 import { invoiceMonthFor, planCardPurchase, splitInstallments } from "@/lib/finance/cards";
 import { planSettlement } from "@/lib/finance/obligations";
 import { toCents } from "@/lib/finance/money";
+import { cleanCnpj, merchantKey, ruleMatches, ruleOffer, type CategoryRule } from "@/lib/intelligence/categorize";
+import { formatCnpj } from "@/lib/fiscal";
 import { check, db, fail, formObject, isoDate, optText, optUuid, positiveMoney, refresh, PM, type ActionState } from "./_util";
 
 const TxForm = z.object({
@@ -30,7 +32,18 @@ const TxForm = z.object({
   // documentos lidos antes (foto/PDF da nota), guardados sem lançamento até a confirmação
   attachment_ids: z.string().max(200).optional().transform((s) => (s ?? "").split(",").map((x) => x.trim()).filter(Boolean))
     .pipe(z.array(z.string().uuid()).max(4)),
+  // Caixa de entrada / aprendizado: o que foi sugerido, para confirmar o item e oferecer uma regra
+  inbox_id: optUuid,
+  suggested_category_id: optUuid,
+  suggested_source: z.enum(["", "regra", "historico", "ia", "palavra-chave"]).default(""),
+  suggested_rule_id: optUuid,
+  history_count: z.coerce.number().int().min(0).max(10000).default(0),
+  rule_text: z.string().max(140).optional(),
+  rule_cnpj: z.string().max(20).optional(),
+  low_desc: z.enum(["", "1"]).default(""),
 });
+
+export interface RuleOfferData { field: "merchant" | "cnpj" | "contains"; pattern: string; label: string; categoryId: string; categoryName: string; type: "income" | "expense"; reason: "correcao" | "padrao" }
 
 
 export async function createTransaction(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -78,14 +91,40 @@ export async function createTransaction(_: ActionState, fd: FormData): Promise<A
       }
     }
     const created = check(await sb.from("transactions").insert(rows).select("id"));
+    let linkWarn = false;
+    if (f.inbox_id && created?.[0]?.id) {
+      // confirma o item da caixa de entrada e vincula seus documentos ao primeiro lançamento
+      const { error } = await sb.rpc("confirm_inbox_item", { p_item: f.inbox_id, p_tx: created[0].id, p_count: rows.length });
+      if (error) linkWarn = true;
+    }
     if (f.attachment_ids.length && created?.[0]?.id) {
       // vincula os documentos lidos ao primeiro lançamento (só anexos ainda soltos, do próprio usuário, deste ambiente)
       const { error: linkErr } = await sb.rpc("attach_documents", { p_tx: created[0].id, p_ids: f.attachment_ids });
-      if (linkErr) return { ok: true, message: "Lançamento registrado, mas não foi possível vincular o documento. Anexe-o pelos detalhes do lançamento." };
+      if (linkErr) linkWarn = true;
     }
+    const ruleOffer = f.type !== "transfer" ? await offerFor(sb, f) : null;
+    if (f.suggested_rule_id && f.suggested_source === "regra" && f.category_id === f.suggested_category_id) await sb.rpc("touch_category_rule", { p_rule: f.suggested_rule_id });
     refresh(f.ws);
-    return { ok: true, message: rows.length > 1 ? `${rows.length} lançamentos registrados.` : f.attachment_ids.length ? "Lançamento registrado com o documento anexado." : "Lançamento registrado." };
+    const withDoc = f.attachment_ids.length || (f.inbox_id && f.source === "document");
+    if (linkWarn) return { ok: true, message: "Lançamento registrado, mas não foi possível vincular o documento. Anexe-o pelos detalhes do lançamento.", data: { ruleOffer } };
+    return { ok: true, message: rows.length > 1 ? `${rows.length} lançamentos registrados.` : withDoc ? "Lançamento registrado com o documento anexado." : "Lançamento registrado.", data: { ruleOffer } };
   } catch (e) { return fail(e); }
+}
+
+/** Oferece “manter essa preferência” quando o usuário corrigiu a sugestão ou repetiu um padrão. Nunca cria a regra sozinho. */
+async function offerFor(sb: Awaited<ReturnType<typeof createClient>>, f: z.infer<typeof TxForm>): Promise<RuleOfferData | null> {
+  if (!f.category_id || !f.suggested_source || !(f.rule_text || f.rule_cnpj)) return null;
+  const { data: canWrite } = await sb.rpc("can_write", { ws: f.ws });
+  if (!canWrite) return null;
+  const kind = f.type === "income" ? "income" : "expense";
+  const { data: rules } = await sb.from("category_rules").select("id, match_field, pattern, tx_type, category_id, active").eq("workspace_id", f.ws).eq("active", true).eq("tx_type", kind);
+  const key = merchantKey(f.rule_text), cnpj = cleanCnpj(f.rule_cnpj);
+  const has = (rules ?? []).some((r) => ruleMatches(r as CategoryRule, { key, cnpj }));
+  const o = ruleOffer({ text: f.rule_text ?? null, cnpj: f.rule_cnpj, chosenCategoryId: f.category_id, suggestedCategoryId: f.suggested_category_id ?? null, suggestedSource: f.suggested_source, historyCount: f.history_count, lowConfidence: f.low_desc === "1", hasMatchingRule: has });
+  if (!o) return null;
+  const { data: c } = await sb.from("categories").select("name").eq("id", f.category_id).eq("workspace_id", f.ws).maybeSingle();
+  if (!c) return null;
+  return { ...o, label: (f.rule_text || formatCnpj(cnpj)).slice(0, 80), categoryId: f.category_id, categoryName: c.name, type: kind };
 }
 
 export async function updateTransaction(_: ActionState, fd: FormData): Promise<ActionState> {

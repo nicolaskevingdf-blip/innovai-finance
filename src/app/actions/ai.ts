@@ -4,8 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/data/workspace";
 import { loadLedger } from "@/lib/data/ledger";
 import { hasFeature } from "@/lib/plans";
-import { matchCategory, parseEntryText } from "@/lib/finance/parser";
-import { isISODate } from "@/lib/finance/dates";
+import { interpretText } from "@/lib/intelligence/interpret";
 import { goalProjection } from "@/lib/finance/planning";
 import { toCents } from "@/lib/finance/money";
 import { summarize } from "@/lib/finance/ledger";
@@ -21,6 +20,11 @@ export interface EntrySuggestion {
   description: string;
   categoryId: string | null;
   categoryName: string | null;
+  categorySource: string | null;
+  categoryReason: string | null;
+  accountId: string | null;
+  cardId: string | null;
+  contactId: string | null;
   paymentMethod: string | null;
   installments: number | null;
   confidence: "high" | "medium" | "low";
@@ -33,56 +37,15 @@ export async function interpretEntry(wsId: string, text: string): Promise<{ ok: 
   const input = z.string().trim().min(3).max(300).safeParse(text);
   if (!input.success) return { ok: false, error: "Escreva uma frase curta, como “gastei 85 reais de gasolina hoje”." };
   const ctx = await getWorkspace(wsId);
+  const d = await interpretText(ctx, input.data);
   const sb = await createClient();
-  const { data: cats } = await sb.from("categories").select("id,name,kind").eq("workspace_id", wsId).eq("archived", false);
-  const categories = cats ?? [];
-  const today = todayISO();
-  const p = parseEntryText(input.data, today);
-  let s: EntrySuggestion = { ...p, categoryId: null, categoryName: null, engine: "local" };
-  const cat = matchCategory(p.categoryHint, p.type, categories);
-  if (cat) { s.categoryId = cat.id; s.categoryName = cat.name; }
-
-  const ai = hasFeature(ctx.sub, "ai") ? claude() : null;
-  // só consome cota (e custo) quando a interpretação local não foi suficiente
-  if (ai && (p.confidence !== "high" || !cat) && (await consumeQuota())) {
-    try {
-      const schema = {
-        type: "object", additionalProperties: false,
-        required: ["type", "amount", "date", "description", "category", "payment_method", "installments"],
-        properties: {
-          type: { type: ["string", "null"], enum: ["income", "expense", null] },
-          amount: { type: ["number", "null"], description: "Valor em reais. null se não informado." },
-          date: { type: "string", description: "YYYY-MM-DD" },
-          description: { type: "string" },
-          category: { type: ["string", "null"], description: "Exatamente um nome da lista fornecida, ou null." },
-          payment_method: { type: ["string", "null"], enum: ["cash", "pix", "debit", "credit", "boleto", "transfer", "app", "other", null] },
-          installments: { type: ["integer", "null"] },
-        },
-      };
-      const t0 = Date.now();
-      const msg = await ai.beta.messages.create({
-        model: MODEL, max_tokens: 1024, ...FALLBACK,
-        output_config: { effort: "low", format: { type: "json_schema", schema } },
-        system: "Você extrai dados de um lançamento financeiro descrito em português do Brasil. Não invente valores: se o valor não estiver no texto, use null. A categoria deve ser exatamente um dos nomes listados ou null.",
-        messages: [{ role: "user", content: `Hoje é ${today}.\nCategorias de despesa: ${categories.filter((c) => c.kind === "expense").map((c) => c.name).join(", ")}\nCategorias de receita: ${categories.filter((c) => c.kind === "income").map((c) => c.name).join(", ")}\n\nTexto: """${input.data}"""` }],
-      });
-      await recordUsage("interpret", msg, Date.now() - t0);
-      if (msg.stop_reason === "end_turn") {
-        const j = JSON.parse(textOf(msg));
-        const c2 = categories.find((c) => c.name === j.category);
-        const amount = typeof j.amount === "number" && j.amount > 0 ? toCents(j.amount) : null;
-        s = {
-          type: j.type ?? s.type, amount: amount ?? s.amount, date: isISODate(j.date) ? j.date : s.date,
-          description: String(j.description || s.description).slice(0, 140), categoryId: c2?.id ?? s.categoryId, categoryName: c2?.name ?? s.categoryName,
-          paymentMethod: j.payment_method ?? s.paymentMethod, installments: j.installments && j.installments >= 2 ? j.installments : s.installments,
-          confidence: amount && j.type ? "high" : "medium", engine: "claude", missing: [...(amount ? [] : ["amount"]), ...(j.type ? [] : ["type"])],
-        };
-      }
-    } catch (e) {
-      logAiFailure("interpret", e); // segue com a interpretação local
-    }
-  }
-  return { ok: true, suggestion: s };
+  const name = d.categoryId ? (await sb.from("categories").select("name").eq("id", d.categoryId).maybeSingle()).data?.name ?? null : null;
+  return { ok: true, suggestion: {
+    type: d.type === "transfer" ? null : d.type, amount: d.amountCents, date: d.date ?? todayISO(), description: d.description,
+    categoryId: d.categoryId, categoryName: name, categorySource: d.category?.source ?? null, categoryReason: d.category?.reason ?? null,
+    accountId: d.accountId, cardId: d.cardId, contactId: d.contactId, paymentMethod: d.paymentMethod, installments: d.installments,
+    confidence: d.missing.length ? "low" : d.category?.source ? "high" : "medium", engine: d.engine === "claude" ? "claude" : "local", missing: d.missing,
+  } };
 }
 
 export interface ChatTurn { role: "user" | "assistant"; content: string }

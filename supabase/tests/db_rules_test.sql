@@ -102,6 +102,82 @@ do $$ declare w uuid := (select id from workspaces where name = 'A'); t uuid; a 
   n := public.attach_documents(t, array[a]); insert into r values ('documento já vinculado não é revinculado', n = 0, n::text);
 end $$;
 reset role;
+-- Innovai Intelligence: caixa de entrada, regras e confirmação
+reset role;
+create temp table tmp_ids(k text, v uuid);
+grant all on tmp_ids to authenticated;
+insert into auth.users (id, email, aud, role) values ('00000000-0000-0000-0000-0000000000c1','t-c@innovai.test','authenticated','authenticated');
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+do $$
+declare wp uuid := (select id from workspaces where name = 'A' and created_by = '00000000-0000-0000-0000-0000000000a1' limit 1);
+        wb uuid := (select id from workspaces where name = 'A empresa' limit 1);
+        acc uuid; cp uuid; cb uuid; it uuid; it2 uuid; t uuid; att uuid; n int; ok boolean;
+begin
+  select id into acc from financial_accounts where workspace_id = wp limit 1;
+  insert into categories (workspace_id, name, kind) values (wp, 'Combustível', 'expense') returning id into cp;
+  insert into categories (workspace_id, name, kind) values (wb, 'Combustível', 'expense') returning id into cb;
+  insert into inbox_items (workspace_id, created_by, kind, status, input_text) values (wp, auth.uid(), 'text', 'ready', 'gastei 10') returning id into it;
+  select count(*) into n from transactions where workspace_id = wp and description = 'Inbox teste';
+  insert into r values ('item da caixa de entrada não cria lançamento', n = 0, n::text);
+  begin update inbox_items set status = 'confirmed' where id = it; insert into r values ('confirmar só pela função segura (não por update direto)', false, 'confirmou');
+  exception when others then insert into r values ('confirmar só pela função segura (não por update direto)', true, sqlerrm); end;
+  insert into transactions (workspace_id,type,amount,description,account_id,date,competence_date,paid_at) values (wp,'expense',10,'Inbox teste',acc,current_date,current_date,current_date) returning id into t;
+  insert into attachments (workspace_id, path, file_name, uploaded_by, inbox_item_id) values (wp, wp::text || '/inbox-teste.png', 'x.png', auth.uid(), it) returning id into att;
+  ok := public.confirm_inbox_item(it, t, 1);
+  select count(*) into n from inbox_items where id = it and status = 'confirmed' and transaction_id = t;
+  insert into r values ('confirmação marca o item e vincula o lançamento', ok and n = 1, n::text);
+  select count(*) into n from attachments where id = att and transaction_id = t;
+  insert into r values ('confirmação vincula o documento ao lançamento', n = 1, n::text);
+  insert into r values ('item confirmado não é confirmado de novo', not public.confirm_inbox_item(it, t, 1), '');
+  -- lançamento de outro ambiente não pode ser usado na confirmação
+  insert into inbox_items (workspace_id, created_by, kind, status) values (wb, auth.uid(), 'text', 'ready') returning id into it2;
+  begin perform public.confirm_inbox_item(it2, t, 1); insert into r values ('confirmação com lançamento de outro ambiente bloqueada', false, 'aceitou');
+  exception when others then insert into r values ('confirmação com lançamento de outro ambiente bloqueada', true, sqlerrm); end;
+  -- regras: categoria precisa ser do mesmo ambiente; histórico registra
+  insert into category_rules (workspace_id, created_by, match_field, pattern, category_id) values (wp, auth.uid(), 'merchant', 'posto shell', cp);
+  begin insert into category_rules (workspace_id, created_by, match_field, pattern, category_id) values (wp, auth.uid(), 'merchant', 'outro', cb); insert into r values ('regra com categoria de outro ambiente bloqueada', false, 'aceitou');
+  exception when others then insert into r values ('regra com categoria de outro ambiente bloqueada', true, sqlerrm); end;
+  select count(*) into n from category_rules where workspace_id = wb; insert into r values ('regra do ambiente pessoal não aparece na empresa', n = 0, n::text);
+  select count(*) into n from audit_log where entity = 'category_rules' and action = 'insert'; insert into r values ('criação de regra vai para o histórico', n = 1, n::text);
+  update category_rules set hits = hits + 1 where workspace_id = wp;
+  select count(*) into n from audit_log where entity = 'category_rules' and action = 'update'; insert into r values ('contagem de uso não polui o histórico', n = 0, n::text);
+  insert into tmp_ids values ('it', it), ('t', t);
+end $$;
+reset role;
+-- funcionário de um ambiente empresarial novo (sem limite de plano)
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+do $$ declare w uuid := public.create_workspace('business','Func'); c uuid; begin
+  insert into categories (workspace_id, name, kind) values (w, 'Outros', 'expense') returning id into c;
+  insert into tmp_ids values ('wf', w), ('cf', c); end $$;
+reset role;
+insert into workspace_members select v, '00000000-0000-0000-0000-0000000000c1', 'employee' from tmp_ids where k = 'wf';
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', true);
+do $$
+declare wb uuid := (select v from tmp_ids where k = 'wf'); it uuid := (select v from tmp_ids where k = 'it'); t uuid := (select v from tmp_ids where k = 't');
+        cb uuid; it2 uuid; att uuid; n int;
+begin
+  cb := (select v from tmp_ids where k = 'cf');
+  -- funcionário: vê só os próprios itens e descarta o próprio documento pendente
+  select count(*) into n from inbox_items; insert into r values ('funcionário não vê itens de outras pessoas', n = 0, n::text);
+  insert into inbox_items (workspace_id, created_by, kind, status) values (wb, auth.uid(), 'document', 'ready') returning id into it2;
+  insert into attachments (workspace_id, path, file_name, uploaded_by, inbox_item_id) values (wb, wb::text || '/func.png', 'f.png', auth.uid(), it2) returning id into att;
+  delete from attachments where id = att; get diagnostics n = row_count;
+  insert into r values ('funcionário descarta o próprio documento pendente', n = 1, n::text);
+  begin insert into category_rules (workspace_id, created_by, match_field, pattern, category_id) values (wb, auth.uid(), 'merchant', 'func', cb); insert into r values ('funcionário não cria regras', false, 'criou');
+  exception when others then insert into r values ('funcionário não cria regras', true, sqlerrm); end;
+  -- outro usuário sem vínculo
+  perform set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
+  select count(*) into n from inbox_items; insert into r values ('B não vê a caixa de entrada de A', n = 0, n::text);
+  select count(*) into n from category_rules; insert into r values ('B não vê as regras de A', n = 0, n::text);
+  begin perform public.confirm_inbox_item(it, t, 1); insert into r values ('B não confirma item de A', false, 'confirmou');
+  exception when others then insert into r values ('B não confirma item de A', true, sqlerrm); end;
+  begin perform public.admin_intelligence_metrics(30); insert into r values ('métricas de IA só para admin da plataforma', false, 'leu');
+  exception when others then insert into r values ('métricas de IA só para admin da plataforma', true, sqlerrm); end;
+end $$;
+reset role;
 -- Innovai Radar: área exclusiva do administrador da plataforma
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
@@ -127,6 +203,7 @@ do $$ declare n int; begin
   begin insert into radar_ratings (competitor_id, criterion, score, justification, rater) select id, 'ux', 5, 'curta', 'teste' from radar_competitors limit 1; insert into r values ('nota sem justificativa bloqueada', false, 'aceitou');
   exception when others then insert into r values ('nota sem justificativa bloqueada', true, sqlerrm); end;
   select count(*) into n from radar_log where entity = 'radar_ratings'; insert into r values ('alteração no Radar vai para o histórico', n >= 1, n::text);
+  perform public.admin_intelligence_metrics(30); insert into r values ('admin lê métricas agregadas de IA', true, '');
 end $$;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
 do $$ declare n int; begin

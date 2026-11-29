@@ -98,15 +98,20 @@ function parseInstallments(t: string): number | null {
   return n && n >= 2 && n <= 72 ? n : null;
 }
 
+/** Palavra inteira com acentos (o \\b do JavaScript trata "ã", "ç" como separadores e cortava "cartão" → "cartã"). */
+const W = (alts: string) => new RegExp(`(?<![\\p{L}\\d])(?:${alts})(?![\\p{L}\\d])`, "giu");
+const NUMS = "um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|doze|\\d{1,2}";
+
 function buildDescription(original: string, category: string | null): string {
   let d = original
-    .replace(/\b(?:no\s+|em\s+)?dia\s+\d{1,2}(?:\/\d{1,2}(?:\/\d{2,4})?)?\b/gi, " ")
+    .replace(W("(?:no\\s+|em\\s+)?dia\\s+\\d{1,2}(?:/\\d{1,2}(?:/\\d{2,4})?)?"), " ")
     .replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, " ")
+    .replace(W(`(?:em\\s+)?(?:${NUMS})\\s*(?:x|vezes|parcelas)`), " ")
     .replace(/(?:r\$\s*)?\d[\d.,]*\s*(?:mil\b)?\s*(?:reais|real|conto|pila)?/gi, " ")
-    .replace(/\b(hoje|ontem|anteontem|amanhã|amanha)\b/gi, " ")
-    .replace(/\b(gastei|paguei|comprei|recebi|ganhei|vendi|entrou|faturei)\b/gi, " ")
-    .replace(/\b(no|na|com|de|do|da|em|um|uma|o|a|os|as|meu|minha|para|pra|pro|no pix|via)\b/gi, " ")
-    .replace(/\b\d{1,2}\s*(x|vezes|parcelas)\b/gi, " ")
+    .replace(W("hoje|ontem|anteontem|amanhã|amanha"), " ")
+    .replace(W("gastei|paguei|comprei|recebi|ganhei|vendi|entrou|faturei"), " ")
+    .replace(W("no|na|nos|nas|com|de|do|da|dos|das|em|um|uma|o|a|os|as|meu|minha|meus|minhas|para|pra|pro|por|pelo|pela|via"), " ")
+    .replace(/[.,;!?]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   if (/abastec/i.test(original)) {

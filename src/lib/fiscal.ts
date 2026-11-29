@@ -74,7 +74,16 @@ export interface RawExtraction {
   items: { description: string; quantity: number | null; unit_price: number | null; total: number | null }[];
   category: string | null;
   confidence: { total: Confidence; date: Confidence; merchant: Confidence };
+  /** o que o documento representa (opcional: leituras antigas não têm) */
+  movement?: Movement | null;
+  due_date?: string | null;
+  payer_name?: string | null;
+  payee_name?: string | null;
 }
+
+/** purchase = compra/despesa · bill = boleto/fatura a pagar · income = recebimento · transfer = comprovante de Pix/TED · statement = extrato · none = sem movimentação */
+export type Movement = "purchase" | "bill" | "income" | "transfer" | "statement" | "none";
+export const MOVEMENTS: Movement[] = ["purchase", "bill", "income", "transfer", "statement", "none"];
 
 export interface DocSuggestion {
   amountCents: number | null;
@@ -92,6 +101,10 @@ export interface DocSuggestion {
   taxesCents: number | null;
   items: { description: string; quantity: number | null; unitCents: number | null; totalCents: number | null }[];
   categoryName: string | null;
+  movement: Movement;
+  dueDate: string | null;
+  payer: string | null;
+  payee: string | null;
   low: string[];          // campos que o usuário deve conferir com atenção
   warnings: string[];     // avisos em linguagem simples
 }
@@ -155,11 +168,47 @@ export function normalizeExtraction(raw: RawExtraction, ctx: { today: string; ca
   const categoryName = raw.category && ctx.categoryNames.includes(raw.category) ? raw.category : null;
   if (!categoryName) low.add("category");
 
+  const movement: Movement = !raw.is_financial_document ? "none" : MOVEMENTS.includes(raw.movement as Movement) ? (raw.movement as Movement)
+    : raw.document_type === "boleto" || raw.document_type === "fatura" ? "bill" : "purchase";
+  // vencimento pode estar no futuro (boleto/fatura), mas não além de 2 anos
+  let dueDate = isISO(raw.due_date) ? raw.due_date! : null;
+  if (dueDate && (dueDate > addDays(ctx.today, 730) || dueDate < addDays(ctx.today, -365 * 2))) dueDate = null;
+  if (movement === "bill" && !dueDate) low.add("date");
+
   return {
     amountCents, date, time: /^\d{2}:\d{2}/.test(raw.time ?? "") ? raw.time!.slice(0, 5) : null, merchant, cnpj, number, series,
     accessKey: key?.key ?? null, documentType: tidy(raw.document_type, 20), paymentMethod: pm, installments, discountCents, taxesCents,
-    items, categoryName, low: [...low], warnings,
+    items, categoryName, movement, dueDate, payer: tidy(raw.payer_name, 80), payee: tidy(raw.payee_name, 80), low: [...low], warnings,
   };
+}
+
+export type Classification = "expense" | "income" | "payment" | "transfer" | "existing" | "none";
+const nameKey = (s: string | null | undefined) => (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter((w) => w.length > 2);
+/** O nome do titular aparece no outro nome? (compara palavras; nenhum dado sai do servidor) */
+export function sameOwner(name: string | null | undefined, owners: string[]): boolean {
+  const n = new Set(nameKey(name));
+  if (!n.size) return false;
+  return owners.some((o) => { const w = nameKey(o); return w.length > 0 && w.filter((x) => n.has(x)).length >= Math.min(2, w.length); });
+}
+
+/**
+ * O que o documento representa para ESTE usuário. Comprovante de Pix/TED: se o recebedor é o titular, é receita;
+ * se pagador e recebedor são o titular, é transferência entre contas; caso contrário, despesa (tipo incerto).
+ * “existing” = comprovante de algo que já está lançado (decidido pelo servidor ao achar a correspondência).
+ */
+export function classifyDocument(s: Pick<DocSuggestion, "movement" | "payer" | "payee">, ctx: { owners: string[]; matchesExisting: boolean }): { classification: Classification; typeLow: boolean } {
+  if (s.movement === "none" || s.movement === "statement") return { classification: "none", typeLow: false };
+  if (s.movement === "transfer") {
+    const payerMe = sameOwner(s.payer, ctx.owners), payeeMe = sameOwner(s.payee, ctx.owners);
+    if (payerMe && payeeMe) return { classification: "transfer", typeLow: false };
+    if (ctx.matchesExisting) return { classification: "existing", typeLow: false };
+    if (payeeMe && !payerMe) return { classification: "income", typeLow: false };
+    return { classification: "expense", typeLow: !payerMe };
+  }
+  if (ctx.matchesExisting) return { classification: "existing", typeLow: false };
+  if (s.movement === "income") return { classification: "income", typeLow: false };
+  if (s.movement === "bill") return { classification: "payment", typeLow: false };
+  return { classification: "expense", typeLow: false };
 }
 
 /** Resumo dos itens para as observações do lançamento (editável pelo usuário). */

@@ -13,6 +13,7 @@ const ENTITIES = [
   { key: "credit_cards", label: "Cartões" },
   { key: "cash_closings", label: "Caixa" },
   { key: "attachments", label: "Documentos" },
+  { key: "category_rules", label: "Regras inteligentes" },
 ];
 const ACTIONS = [{ key: "", label: "Todas" }, { key: "insert", label: "Criações" }, { key: "update", label: "Edições" }, { key: "delete", label: "Exclusões" }];
 

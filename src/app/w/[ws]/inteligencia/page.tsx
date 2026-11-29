@@ -1,64 +1,69 @@
+import Link from "next/link";
+import { ArrowRight, Inbox, ListChecks, MessageCircle, Wand2 } from "lucide-react";
 import { getWorkspace } from "@/lib/data/workspace";
 import { loadLedger } from "@/lib/data/ledger";
 import { loadInsights } from "@/lib/data/insights";
-import { Card, CardHeader, Empty, Notice, PageHeader, Tabs } from "@/components/ui";
+import { Card, CardHeader, Empty, PageHeader } from "@/components/ui";
 import { InsightCard } from "@/components/insight-card";
-import { Assistant } from "@/components/assistant";
-import { SUGGESTIONS } from "@/lib/ai/intents";
-import { aiEnabled } from "@/lib/ai/claude";
-import { hasFeature } from "@/lib/plans";
-import { periodSummary } from "@/lib/finance/summary";
+import { CapturePanel } from "@/components/capture-panel";
+import { inboxCounts, loadInbox, loadRules } from "@/lib/intelligence/data";
+import { loadRefs } from "../refs";
+import { IntelNav } from "./nav";
+import { InboxItemRow } from "./inbox-ui";
 
-export const metadata = { title: "Inteligência" };
+export const metadata = { title: "Innovai Intelligence" };
+const link = "inline-flex items-center gap-1 text-[13px] font-medium text-muted hover:text-fg";
 
-export default async function Page({ params, searchParams }: { params: Promise<{ ws: string }>; searchParams: Promise<{ nivel?: string; aba?: string }> }) {
-  const [{ ws }, sp] = await Promise.all([params, searchParams]);
+export default async function IntelligenceHome({ params }: { params: Promise<{ ws: string }> }) {
+  const { ws } = await params;
   const ctx = await getWorkspace(ws);
-  const L = await loadLedger(ws);
-  const all = await loadInsights(ctx, L);
-  const nivel = ["high", "attention", "recommendation", "info"].includes(sp.nivel ?? "") ? sp.nivel! : "all";
-  const insights = nivel === "all" ? all : all.filter((i) => i.level === nivel);
-  const kind = ctx.ws.kind === "business" ? "business" : "personal";
-  const mode = aiEnabled() && hasFeature(ctx.sub, "ai") ? "claude" : "local";
-  const week = periodSummary(kind, L.txs, L.categories, L.today, "week");
-  const month = periodSummary(kind, L.txs, L.categories, L.today, "month");
-  const count = (l: string) => all.filter((i) => i.level === l).length;
-  const aba = sp.aba === "assistente" ? "assistente" : "insights";
-  const q = (o: Record<string, string>) => "?" + new URLSearchParams({ ...(nivel !== "all" ? { nivel } : {}), ...o });
+  const [refs, L, counts, recent, rules] = await Promise.all([loadRefs(ctx), loadLedger(ws), inboxCounts(ws), loadInbox(ws, { status: "abertos", limit: 5 }), loadRules(ws)]);
+  const insights = await loadInsights(ctx, L);
+  const names = new Map<string, string>([...refs.categories.map((c) => [c.id, c.name] as const), ...refs.accounts.map((a) => [a.id, a.name] as const), ...refs.cards.map((c) => [c.id, c.name] as const)]);
+  const activeRules = rules.filter((r) => r.active);
+  const learned = rules.reduce((t, r) => t + (r.hits ?? 0), 0);
+
   return (
     <>
-      <PageHeader title="Inteligência Innovai" subtitle={<span className={aba === "assistente" ? "hidden lg:inline" : ""}>Análises calculadas a partir dos seus dados reais — com contexto e próximo passo.</span>} />
-      {/* Celular: alterna entre insights e assistente; desktop mostra os dois lado a lado */}
-      <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-surface p-1 lg:hidden">
-        {(["insights", "assistente"] as const).map((k) => (
-          <a key={k} href={q({ aba: k })} aria-current={aba === k ? "page" : undefined} className={`flex h-10 items-center justify-center gap-2 rounded-lg text-[14px] font-medium transition ${aba === k ? "bg-surface-2 text-fg" : "text-muted"}`}>
-            {k === "insights" ? <>Insights {all.length > 0 && <span className="num rounded-full bg-lime-soft px-1.5 text-[11px] text-lime">{all.length}</span>}</> : "Assistente"}
-          </a>
-        ))}
-      </div>
-      {mode === "local" && <div className={`mb-4 ${aba === "assistente" ? "hidden lg:block" : ""}`}><Notice>O assistente está usando o <b>motor de cálculo local</b> (perguntas frequentes sobre gastos, contas, caixa e metas). A IA generativa para perguntas abertas fica disponível quando a chave do provedor de IA for configurada na plataforma.</Notice></div>}
-      <div className="grid gap-4 lg:grid-cols-5">
-        <div className={`lg:col-span-3 ${aba === "assistente" ? "hidden lg:block" : ""}`}>
-          <Tabs active={nivel} items={[
-            { key: "all", label: "Todos", href: "?", count: all.length },
-            { key: "high", label: "Prioridade alta", href: "?nivel=high", count: count("high") },
-            { key: "attention", label: "Atenção", href: "?nivel=attention", count: count("attention") },
-            { key: "recommendation", label: "Recomendações", href: "?nivel=recommendation", count: count("recommendation") },
-            { key: "info", label: "Informativos", href: "?nivel=info", count: count("info") },
-          ]} />
-          <div className="space-y-3">
-            {insights.length ? insights.map((i) => <InsightCard key={i.key} i={i} ws={ws} />) : <Card><Empty title="Tudo em ordem por aqui" text="Nenhum alerta neste nível. Novos insights aparecem conforme seus dados mudam." /></Card>}
-          </div>
-          <div className="mt-6 grid gap-3 md:grid-cols-2 md:gap-4">
-            {[week, month].map((s) => (
-              <Card key={s.title} className="p-5"><div className="eyebrow mb-2">{s.title}</div><ul className="space-y-2 text-[14px] leading-relaxed text-muted">{s.lines.map((l, i) => <li key={i}>{l}</li>)}</ul></Card>
-            ))}
-          </div>
-        </div>
-        <Card className={`flex h-[calc(100dvh-16rem-env(safe-area-inset-bottom)-env(safe-area-inset-top))] min-h-[360px] flex-col lg:sticky lg:top-8 lg:col-span-2 lg:h-[min(78dvh,720px)] ${aba === "insights" ? "hidden lg:flex" : ""}`}>
-          <CardHeader title="Assistente financeiro" subtitle={<>Ambiente: {ctx.ws.name}{mode === "local" && <span className="text-faint"> · cálculo local</span>}</>} />
-          <Assistant ws={ws} suggestions={SUGGESTIONS[kind]} mode={mode} />
+      <PageHeader eyebrow="Innovai Intelligence" title="Sua vida financeira organizada com menos esforço" subtitle="Fotografe, envie, fale ou escreva. A Innovai interpreta, organiza e prepara o lançamento — você só confirma." />
+      <IntelNav base={ctx.base} active="inicio" counts={{ caixa: counts.open }} />
+
+      {ctx.canOperate ? (
+        <Card className="mb-4 p-4 sm:p-5">
+          <h2 className="mb-3 text-[15px] font-semibold">Adicionar informação financeira</h2>
+          {refs.accounts.length ? <CapturePanel ws={ws} base={ctx.base} accounts={refs.accounts} canImport={ctx.canWrite} /> : <p className="text-[14px] text-muted">Cadastre uma conta em <Link href={`${ctx.base}/contas`} className="underline">Contas</Link> para começar.</p>}
+          <p className="mt-3 text-[12px] text-faint">Nada é lançado sem a sua confirmação. Documentos ficam guardados na caixa de entrada até você revisar ou descartar.</p>
         </Card>
+      ) : null}
+
+      <div className="grid gap-4 lg:grid-cols-5">
+        <Card className="lg:col-span-3">
+          <CardHeader title={<span className="inline-flex items-center gap-2"><Inbox size={17} className="text-lime" /> Caixa de entrada</span>}
+            subtitle={counts.open ? `${counts.review} pronto${counts.review === 1 ? "" : "s"} para revisão${counts.error ? ` · ${counts.error} aguardando análise ou com erro` : ""}` : "Nada aguardando revisão"}
+            action={<Link href={`${ctx.base}/inteligencia/caixa`} className={link}>Abrir <ArrowRight size={14} /></Link>} />
+          {recent.length ? <ul className="mt-2 divide-y divide-line">{recent.map((it) => <InboxItemRow key={it.id} it={it} base={ctx.base} names={names} />)}</ul>
+            : <Empty icon={<Inbox size={20} />} title="Caixa de entrada vazia" text="Envie a foto de uma nota, um comprovante Pix, um PDF ou escreva “gastei 50 no mercado”. A sugestão aparece aqui para revisão." />}
+        </Card>
+
+        <div className="space-y-4 lg:col-span-2">
+          <Card>
+            <CardHeader title={<span className="inline-flex items-center gap-2"><Wand2 size={17} className="text-lime" /> Regras inteligentes</span>} subtitle="A Innovai aprende com as suas correções" action={<Link href={`${ctx.base}/inteligencia/regras`} className={link}>Gerenciar <ArrowRight size={14} /></Link>} />
+            <div className="grid grid-cols-2 gap-3 px-4 pb-4 pt-3 sm:px-5">
+              <div className="rounded-xl bg-surface-2 p-3"><div className="num text-[22px] font-semibold">{activeRules.length}</div><div className="text-[12px] text-muted">regra{activeRules.length === 1 ? "" : "s"} ativa{activeRules.length === 1 ? "" : "s"}</div></div>
+              <div className="rounded-xl bg-surface-2 p-3"><div className="num text-[22px] font-semibold">{learned}</div><div className="text-[12px] text-muted">sugestões aplicadas</div></div>
+            </div>
+            <p className="px-4 pb-4 text-[12.5px] text-faint sm:px-5">Ordem: suas regras → seu histórico neste ambiente → IA. Regras de um ambiente nunca valem em outro.</p>
+          </Card>
+          <Card>
+            <CardHeader title={<span className="inline-flex items-center gap-2"><ListChecks size={17} className="text-lime" /> Insights financeiros</span>} subtitle="Calculados com os seus dados, sem estimativas escondidas" action={<Link href={`${ctx.base}/inteligencia/insights`} className={link}>Ver todos <ArrowRight size={14} /></Link>} />
+            <div className="space-y-2 px-3 pb-3 pt-3 sm:px-4">
+              {insights.length ? insights.slice(0, 3).map((i) => <InsightCard key={i.key} i={i} ws={ws} compact />) : <p className="px-1 pb-2 text-[13.5px] text-muted">Tudo em ordem por aqui. Novos insights aparecem conforme seus dados mudam.</p>}
+            </div>
+          </Card>
+          <Link href={`${ctx.base}/inteligencia/insights?aba=assistente`} className="card flex items-center gap-3 p-4 transition hover:border-line-strong">
+            <MessageCircle size={18} className="text-lime" /><div className="min-w-0 flex-1"><div className="text-[14px] font-medium">Assistente financeiro</div><div className="text-[12.5px] text-muted">Pergunte sobre gastos, contas, caixa e metas</div></div><ArrowRight size={16} className="text-faint" />
+          </Link>
+        </div>
       </div>
     </>
   );

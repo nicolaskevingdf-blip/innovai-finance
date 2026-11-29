@@ -3,11 +3,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { Loader2, Mic, MicOff, Sparkles, Wand2 } from "lucide-react";
 import { ActionForm, Submit } from "./client";
-import { createTransaction } from "@/app/actions/transactions";
+import { createTransaction, type RuleOfferData } from "@/app/actions/transactions";
+import type { EntryDraft } from "@/lib/intelligence/types";
+import { RuleOffer } from "./rule-offer";
+import { useSheet } from "./client";
 import { interpretEntry, type EntrySuggestion } from "@/app/actions/ai";
 import type { DocumentReadResult } from "@/app/actions/document-entry";
 import { DocumentCapture } from "./document-capture";
-import { itemsNote, formatCnpj } from "@/lib/fiscal";
 import { formatBRL } from "@/lib/finance/money";
 import { fmtDate } from "@/lib/finance/dates";
 import { PAYMENT_METHODS } from "@/lib/templates";
@@ -46,7 +48,7 @@ export function CategorySelect({ categories, kind, value, onChange, name = "cate
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export function TransactionForm({ refs, defaultType = "expense", defaultStatus = "paid", allowAI = true, onlyType }: { refs: FormRefs; defaultType?: T; defaultStatus?: "paid" | "pending"; allowAI?: boolean; onlyType?: boolean }) {
+export function TransactionForm({ refs, defaultType = "expense", defaultStatus = "paid", allowAI = true, onlyType, initial, inboxId: initialInbox, onSaved, origin }: { origin?: "document" | "text" | "voice"; refs: FormRefs; defaultType?: T; defaultStatus?: "paid" | "pending"; allowAI?: boolean; onlyType?: boolean; initial?: EntryDraft | null; inboxId?: string; onSaved?: () => void }) {
   const [type, setType] = useState<T>(defaultType);
   const [amount, setAmount] = useState("");
   const [desc, setDesc] = useState("");
@@ -64,6 +66,17 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
   const [notes, setNotes] = useState("");
   const [docIds, setDocIds] = useState<string[]>([]);
   const [docLow, setDocLow] = useState<string[]>([]);
+  const [inboxId, setInboxId] = useState(initialInbox ?? "");
+  const [draft, setDraft] = useState<EntryDraft | null>(null);
+  const [dueDate, setDueDate] = useState("");
+  const [contact, setContact] = useState("");
+  const [offer, setOffer] = useState<RuleOfferData | null>(null);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const sheet = useSheet();
+  // fecha o sheet um instante após salvar; o timer é cancelado se o formulário sair da tela antes
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
+  const finish = (ms: number) => { if (sheet) closeTimer.current = setTimeout(sheet.close, ms); else onSaved?.(); };
   const rec = useRef<any>(null);
   const isCard = source.startsWith("card:");
   // Detectado após montar para não divergir do HTML do servidor (hidratação).
@@ -84,31 +97,45 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
     setDate(s.date);
     if (s.paymentMethod) setMethod(s.paymentMethod);
     if (s.installments) { setInst(String(s.installments)); setMore(true); }
-    if (s.paymentMethod === "credit" && refs.cards[0]) setSource(`card:${refs.cards[0].id}`);
+    if (s.cardId && s.type !== "income") setSource(`card:${s.cardId}`);
+    else if (s.accountId) setSource(`acc:${s.accountId}`);
+    else if (s.paymentMethod === "credit" && refs.cards[0]) setSource(`card:${refs.cards[0].id}`);
+    if (s.contactId) { setContact(s.contactId); setMore(true); }
+    setDraft({ type: s.type, amountCents: s.amount, date: s.date, description: s.description, categoryId: s.categoryId, category: s.categorySource ? { source: s.categorySource as never, reason: s.categoryReason, confidence: "medium", ruleId: null, historyCount: 0 } : null,
+      accountId: s.accountId, cardId: s.cardId, contactId: s.contactId, paymentMethod: s.paymentMethod, installments: s.installments, status: "paid", dueDate: null, notes: "", low: [], missing: s.missing, warnings: [], classification: s.type === "income" ? "income" : "expense", ruleText: s.description, ruleCnpj: null, doc: null, duplicates: [], engine: s.engine });
     if (s.date > refs.today) setStatus("pending");
     setHint({ s });
   };
 
-  // Documento lido (foto/PDF): preenche o MESMO formulário para revisão; nada é salvo sem o usuário confirmar
+  /** Preenche o MESMO formulário com um lançamento preparado (documento, texto, áudio). Nada é salvo sem confirmação. */
+  const applyDraft = (d: EntryDraft) => {
+    setDraft(d);
+    const t: T = d.type ?? "expense";
+    setType(t);
+    if (d.amountCents) setAmount((d.amountCents / 100).toFixed(2).replace(".", ","));
+    if (d.description) setDesc(d.description);
+    setCat(d.categoryId ?? "");
+    if (d.date) setDate(d.date);
+    setStatus(d.status === "pending" || (d.date && d.date > refs.today) ? "pending" : "paid");
+    setDueDate(d.dueDate ?? "");
+    const card = t === "expense" && d.cardId && refs.cards.some((c) => c.id === d.cardId) ? d.cardId : null;
+    const acc = d.accountId && refs.accounts.some((a) => a.id === d.accountId) ? d.accountId : null;
+    if (card) setSource(`card:${card}`); else if (acc) setSource(`acc:${acc}`);
+    if (d.paymentMethod && d.paymentMethod !== "credit") setMethod(d.paymentMethod);
+    if (d.installments) setInst(String(d.installments));
+    if (d.contactId) setContact(d.contactId);
+    if (d.notes) setNotes(d.notes);
+    if (d.installments || d.notes || d.contactId) setMore(true);
+    setDocLow([...new Set([...d.low, ...d.missing])]);
+  };
+  useEffect(() => { if (initial) applyDraft(initial); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Documento lido (foto/PDF): vira item da caixa de entrada e preenche este formulário para revisão
   const onDocument = (r: DocumentReadResult) => {
     setDocIds(r.attachments.map((a) => a.id));
+    setInboxId(r.inboxId);
     setHint(null);
-    const s = r.suggestion;
-    if (!s) { setDocLow(["amount", "date", "description", "category"]); return; }
-    const low = new Set(s.low);
-    setType("expense");
-    if (s.amountCents) setAmount((s.amountCents / 100).toFixed(2).replace(".", ","));
-    if (s.merchant) setDesc(s.merchant);
-    setCat(r.categoryId ?? "");
-    if (r.categoryId) low.delete("category");
-    if (s.date) { setDate(s.date); if (s.date > refs.today) setStatus("pending"); }
-    if (s.paymentMethod === "credit" && refs.cards.length) { setSource(`card:${refs.cards[0].id}`); if (refs.cards.length > 1) low.add("payment"); }
-    else if (s.paymentMethod) setMethod(s.paymentMethod);
-    if (s.installments) setInst(String(s.installments));
-    const extra = [s.cnpj && `CNPJ ${formatCnpj(s.cnpj)}`, s.number && `Nota nº ${s.number}${s.series ? `/${s.series}` : ""}`].filter(Boolean).join(" · ");
-    setNotes([itemsNote(s.items), extra].filter(Boolean).join("\n"));
-    if (s.installments || s.items.length) setMore(true);
-    setDocLow([...low]);
+    if (r.draft) applyDraft(r.draft); else setDocLow(["amount", "date", "description", "category"]);
   };
   const warn = (k: string) => docLow.includes(k) && "ring-2 ring-warn/60";
 
@@ -142,7 +169,7 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
             <button type="button" onClick={() => interpret()} disabled={busy || text.trim().length < 3} className="btn-secondary w-11 px-0" aria-label="Interpretar">{busy ? <Loader2 size={18} className="animate-spin" /> : <Wand2 size={18} />}</button>
           </div>
           {hint && "error" in hint && <p className="mt-2 text-[12.5px] text-neg">{hint.error}</p>}
-          <DocumentCapture ws={refs.ws} onRead={onDocument} onDiscard={() => { setDocIds([]); setDocLow([]); }} />
+          <DocumentCapture ws={refs.ws} onRead={onDocument} onDiscard={() => { setDocIds([]); setDocLow([]); setInboxId(""); setDraft(null); }} onAttached={(m) => { setSavedMsg(m); finish(900); }} />
           {hint && "s" in hint && (
             <p className="mt-2 text-[12.5px] text-muted">
               Sugestão preenchida abaixo — <b className="text-fg">confira antes de salvar</b>.
@@ -155,14 +182,39 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
         </div>
       )}
 
-      <ActionForm action={createTransaction}>
+      {offer || savedMsg ? (
+        <div className="space-y-3">
+          {savedMsg && <p role="status" className="rounded-xl border border-lime/25 bg-lime-soft px-3.5 py-2.5 text-[13.5px] text-lime">{savedMsg}</p>}
+          {offer && <RuleOffer ws={refs.ws} offer={offer} onDone={() => { setOffer(null); finish(600); }} />}
+        </div>
+      ) : (
+      <ActionForm action={createTransaction} keepOpen onDone={(st) => {
+        if (!sheet) { onSaved?.(); return; } // fora de um sheet (tela de revisão), a própria página mostra o resultado e a oferta de regra
+        const o = (st?.data as { ruleOffer?: RuleOfferData | null } | undefined)?.ruleOffer ?? null;
+        if (o) { setOffer(o); setSavedMsg(st?.message ?? "Lançamento registrado."); return; }
+        finish(450);
+      }}>
         <input type="hidden" name="ws" value={refs.ws} />
         <input type="hidden" name="type" value={type} />
         <input type="hidden" name="status" value={type === "transfer" || isCard ? "paid" : status} />
         <input type="hidden" name="account_id" value={accountId} />
         <input type="hidden" name="card_id" value={type === "expense" ? cardId : ""} />
-        <input type="hidden" name="source" value={docIds.length ? "document" : hint && "s" in hint ? (listening ? "voice" : "ai_text") : "manual"} />
+        <input type="hidden" name="source" value={docIds.length || origin === "document" ? "document" : origin === "voice" ? "voice" : origin === "text" || (hint && "s" in hint) ? (listening ? "voice" : "ai_text") : "manual"} />
         <input type="hidden" name="attachment_ids" value={docIds.join(",")} />
+        <input type="hidden" name="inbox_id" value={inboxId} />
+        <input type="hidden" name="suggested_category_id" value={draft?.categoryId ?? ""} />
+        <input type="hidden" name="suggested_source" value={draft?.category?.source ?? ""} />
+        <input type="hidden" name="suggested_rule_id" value={draft?.category?.ruleId ?? ""} />
+        <input type="hidden" name="history_count" value={draft?.category?.historyCount ?? 0} />
+        <input type="hidden" name="rule_text" value={(draft?.ruleText ?? "").slice(0, 140)} />
+        <input type="hidden" name="rule_cnpj" value={draft?.ruleCnpj ?? ""} />
+        <input type="hidden" name="low_desc" value={draft && (draft.low.includes("description") || draft.doc?.low.includes("description")) ? "1" : ""} />
+
+        {draft && draft.missing.length > 0 && (
+          <p className="rounded-xl border border-warn/30 bg-warn-soft px-3 py-2 text-[13px] text-warn">
+            Só falta: {draft.missing.map((m) => ({ amount: "o valor", type: "se é receita ou despesa", date: "a data", card: "qual cartão foi usado" } as Record<string, string>)[m] ?? m).join(", ")}.
+          </p>
+        )}
 
         {!onlyType && (
           <div className="grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1">
@@ -180,7 +232,9 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
 
         {type !== "transfer" ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className={clsx("block rounded-xl", warn("category"))}><span className="label">Categoria</span><CategorySelect categories={refs.categories} kind={type} value={cat} onChange={setCat} /></label>
+            <label className={clsx("block rounded-xl", warn("category"))}><span className="label">Categoria</span><CategorySelect categories={refs.categories} kind={type} value={cat} onChange={setCat} />
+              {draft?.category?.reason && cat && cat === draft.categoryId && <span className="mt-1 block text-[12px] text-faint" data-testid="category-reason">{draft.category.reason}</span>}
+            </label>
             <label className="block"><span className="label">{type === "income" ? "Recebido em" : "Pago com"}</span>
               <select className={clsx("input", warn("payment"))} value={source} onChange={(e) => setSource(e.target.value)}>
                 <optgroup label="Contas">{refs.accounts.map((a) => <option key={a.id} value={`acc:${a.id}`}>{a.name}</option>)}</optgroup>
@@ -206,7 +260,7 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
             </div>
           )}
         </div>
-        {status === "pending" && type !== "transfer" && !isCard && <label className="block"><span className="label">Vencimento</span><input type="date" name="due_date" defaultValue={date} className="input" /></label>}
+        {status === "pending" && type !== "transfer" && !isCard && <label className="block"><span className="label">Vencimento</span><input type="date" name="due_date" value={dueDate || date} onChange={(e) => setDueDate(e.target.value)} className="input" /></label>}
 
         {type !== "transfer" && (
           <button type="button" onClick={() => setMore((m) => !m)} className="text-[13.5px] text-muted hover:text-fg">{more ? "− Menos opções" : "+ Parcelas, recorrência, forma de pagamento, observações"}</button>
@@ -224,14 +278,15 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {!isCard && <label className="block"><span className="label">Forma de pagamento</span><select name="payment_method" className="input" value={method} onChange={(e) => setMethod(e.target.value)}><option value="">—</option>{PAYMENT_METHODS.filter((p) => p.value !== "credit").map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></label>}
-            {refs.kind === "business" && contacts.length > 0 && <label className="block"><span className="label">{type === "income" ? "Cliente" : "Fornecedor"}</span><select name="contact_id" className="input" defaultValue=""><option value="">—</option>{contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
+            {refs.kind === "business" && contacts.length > 0 && <label className="block"><span className="label">{type === "income" ? "Cliente" : "Fornecedor"}</span><select name="contact_id" className="input" value={contact} onChange={(e) => setContact(e.target.value)}><option value="">—</option>{contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
           </div>
           <label className="block"><span className="label">Tags <span className="text-faint">(separadas por vírgula)</span></span><input name="tags" className="input" placeholder="viagem, trabalho" /></label>
           <label className="block"><span className="label">Observações</span><textarea name="notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} className="input" /></label>
         </div>
 
-        <Submit className="w-full h-12">Salvar lançamento</Submit>
+        <Submit className="w-full h-12">{inboxId ? "Confirmar lançamento" : "Salvar lançamento"}</Submit>
       </ActionForm>
+      )}
     </div>
   );
 }

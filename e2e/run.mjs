@@ -113,7 +113,7 @@ await step("foto da nota vira lançamento revisado, com documento anexado", asyn
   } else {
     await p.fill(`${dialog} input[name=amount]`, "187,42"); await p.fill(`${dialog} input[name=description]`, "Supermercado XYZ");
   }
-  await p.click(`${dialog} button:has-text("Salvar lançamento")`);
+  await p.click(`${dialog} button:has-text("Confirmar lançamento")`);
   await p.waitForSelector(`${dialog} >> text=documento anexado`, { timeout: 15000 });
   await p.keyboard.press("Escape");
   await p.goto(wsP + "/movimentacoes"); await p.getByText("Supermercado XYZ", { exact: true }).first().click(); await p.waitForSelector(dialog);
@@ -129,6 +129,176 @@ await step("mesma nota enviada de novo é avisada e pode ser descartada", async 
   expect((await text(dialog)).includes("Este mesmo arquivo já foi enviado"), "duplicata do arquivo não detectada");
   await p.click(`${dialog} button:has-text("Descartar documento")`);
   await p.waitForSelector(`${dialog} >> text=Foto da nota`);
+  await p.keyboard.press("Escape");
+});
+
+console.log("Innovai Intelligence");
+const mark = (m) => Buffer.concat([PNG, Buffer.from(`MOCK:${m}:${Date.now()}${Math.random()}`)]);
+const sbUser = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
+let signed = false;
+const countTx = async () => {
+  if (!signed) { await sbUser.auth.signInWithPassword({ email, password }); signed = true; }
+  const { count } = await sbUser.from("transactions").select("id", { count: "exact", head: true }).eq("workspace_id", wsP.split("/w/")[1]);
+  return count ?? 0;
+};
+p.on("dialog", (d) => d.accept());
+const capture = async (buffer, name = "doc.png") => {
+  await p.goto(wsP + "/inteligencia", { waitUntil: "networkidle" });
+  await p.setInputFiles("[data-testid=capture-file]", { name, mimeType: "image/png", buffer });
+  await p.waitForURL(/\/inteligencia\/caixa\/[0-9a-f-]{36}$/, { timeout: 30000 });
+  await p.waitForSelector("main >> text=Original");
+};
+const ai = !!process.env.E2E_AI;
+const reviewUrls = [];
+await step("documento abandonado fica na caixa de entrada e é confirmado depois (boleto → conta a pagar)", async () => {
+  const before = await countTx();
+  await p.goto(wsP + "/movimentacoes");
+  await p.getByRole("button", { name: "Adicionar com documento" }).first().click(); await p.waitForSelector(dialog);
+  await p.setInputFiles(`${dialog} input[type=file][multiple]`, { name: "boleto.png", mimeType: "image/png", buffer: mark("BOLETO") });
+  await p.waitForSelector(`${dialog} >> text=Descartar documento`, { timeout: 30000 });
+  await p.keyboard.press("Escape"); // usuário desiste sem salvar nem descartar
+  expect((await countTx()) === before, "lançamento criado sem confirmação");
+  await p.goto(wsP + "/inteligencia/caixa"); await p.waitForSelector("[data-testid=inbox-row]");
+  const row = p.locator("[data-testid=inbox-row]").first();
+  expect((await row.textContent()).includes("Pronto para revisão"), "documento abandonado não ficou para revisão");
+  await row.click(); await p.waitForSelector("main >> text=Original");
+  if (ai) {
+    expect((await text("main")).includes("Conta a pagar"), "boleto deveria ser conta a pagar");
+    expect(await p.$("button.bg-surface-3:has-text('A pagar')"), "boleto deveria vir como pendente");
+  } else { // sem IA: o usuário preenche à mão (o documento continua anexado)
+    await p.fill("input[name=amount]", "210,55"); await p.fill("input[name=description]", "Energia Elétrica SA");
+    await p.click("button:has-text('A pagar')");
+  }
+  await p.click("button:has-text('Confirmar lançamento')");
+  await p.waitForSelector("text=Confirmado em", { timeout: 15000 });
+  expect((await countTx()) === before + 1, "confirmação deveria criar 1 lançamento");
+  await p.goto(wsP + "/inteligencia/caixa?status=confirmados");
+  expect((await text("main")).includes("Energia Elétrica SA"), "item confirmado não aparece em Confirmados");
+});
+await step("categoria corrigida vira regra só com confirmação e vale na próxima nota", async () => {
+  if (!ai) return;
+  await capture(mark("POSTO"));
+  expect(await p.$("[data-testid=category-reason]"), "sem motivo da sugestão");
+  await p.selectOption("label:has-text('Categoria') select", { label: "Combustível" });
+  await p.click("button:has-text('Confirmar lançamento')");
+  await p.waitForSelector("text=Confirmado em", { timeout: 15000 });
+  await p.waitForSelector("[data-testid=rule-offer]", { timeout: 15000 });
+  expect((await text("[data-testid=rule-offer]")).includes("Combustível"), "oferta de regra sem a categoria escolhida");
+  await p.click("button:has-text('Manter preferência')");
+  await p.waitForSelector("text=Preferência salva");
+  const before = await countTx();
+  await capture(mark("POSTO"));
+  const sel = await p.$eval("label:has-text('Categoria') select", (e) => e.options[e.selectedIndex].text);
+  expect(sel === "Combustível", "regra não aplicada (veio " + sel + ")");
+  expect((await text("[data-testid=category-reason]")).includes("Sua regra"), "motivo deveria citar a regra");
+  // mesma compra (mesmo valor e data): avisa e permite só anexar ao lançamento existente
+  await p.waitForSelector("text=Encontramos uma movimentação parecida");
+  await p.click("button:has-text('É este: só anexar')");
+  await p.waitForSelector("text=anexado ao lançamento existente");
+  expect((await countTx()) === before, "anexar a existente não pode criar lançamento");
+});
+await step("minhas regras: pausar, excluir e histórico", async () => {
+  if (!ai) return;
+  await p.goto(wsP + "/inteligencia/regras"); await p.waitForSelector("[data-testid=rule-row]");
+  expect((await text("[data-testid=rule-row]")).includes("Combustível"), "regra não listada");
+  await p.click("[data-testid=rule-row] button:has-text('Pausar')"); await p.waitForSelector("[data-testid=rule-row] >> text=pausada");
+  await p.click("[data-testid=rule-row] button:has-text('Excluir')"); await p.waitForSelector("text=Nenhuma regra ainda");
+  await p.goto(wsP + "/historico?tipo=category_rules"); await p.waitForSelector("text=Histórico de alterações");
+  const h = await text("main");
+  expect(h.includes("Criou regra inteligente") && h.includes("Excluiu regra inteligente"), "histórico das regras incompleto");
+});
+await step("comprovante Pix enviado pelo titular é despesa; descartar não cria nada", async () => {
+  if (!ai) return;
+  const before = await countTx();
+  await capture(mark("PIX"));
+  const body = await text("main");
+  expect(body.includes("Despesa") && body.includes("Teste E2E → Oficina do Zé"), "Pix mal classificado");
+  expect((await p.inputValue("input[name=amount]")) === "350,00", "valor do Pix");
+  await p.click("button:has-text('Descartar')");
+  await p.waitForURL(/\/inteligencia\/caixa$/);
+  await p.goto(wsP + "/inteligencia/caixa?status=descartados");
+  expect((await text("main")).includes("Oficina do Zé"), "item descartado não listado");
+  expect((await countTx()) === before, "descartar não pode criar lançamento");
+});
+await step("falha da IA deixa o item com erro e permite ler de novo", async () => {
+  if (!ai) return;
+  await capture(mark("FALHA"));
+  await p.waitForSelector("text=Ler novamente");
+  expect((await text("main")).includes("Erro no processamento"), "status de erro ausente");
+  await p.click("button:has-text('Descartar')"); await p.waitForURL(/\/inteligencia\/caixa$/);
+});
+await step("arquivo inválido é recusado", async () => {
+  await p.goto(wsP + "/inteligencia", { waitUntil: "networkidle" });
+  await p.setInputFiles("[data-testid=capture-file]", { name: "virus.png", mimeType: "image/png", buffer: Buffer.from("isto não é imagem") });
+  await p.waitForSelector("text=não é uma imagem ou PDF válido", { timeout: 15000 });
+});
+await step("lançamento por texto: cartão citado, revisão e confirmação", async () => {
+  const before = await countTx();
+  await p.goto(wsP + "/inteligencia");
+  await p.click("button:has-text('Escrever')");
+  await p.fill("input[aria-label='Mensagem do lançamento']", "Hoje gastei 42 reais na padaria no cartão Visa");
+  await p.click("button[aria-label=Enviar]");
+  await p.waitForURL(/\/inteligencia\/caixa\/[0-9a-f-]{36}$/, { timeout: 30000 });
+  reviewUrls.push(p.url());
+  await p.waitForSelector("input[name=amount]");
+  expect((await p.inputValue("input[name=amount]")) === "42,00", "valor do texto");
+  expect((await p.inputValue("input[name=description]")) === "Padaria", "descrição limpa: " + (await p.inputValue("input[name=description]")));
+  const src = await p.$eval("label:has-text('Pago com') select", (e) => e.options[e.selectedIndex].text);
+  expect(src === "Visa", "cartão citado não selecionado: " + src);
+  expect((await text("main")).includes("“Hoje gastei 42 reais na padaria no cartão Visa”"), "original não preservado");
+  expect((await countTx()) === before, "texto não pode lançar antes da confirmação");
+  await p.click("button:has-text('Confirmar lançamento')");
+  await p.waitForSelector("text=Confirmado em", { timeout: 15000 });
+  expect((await countTx()) === before + 1, "confirmação do texto");
+});
+const today = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10).replace(/-/g, "");
+const OFX = `OFXHEADER:100\nDATA:OFXSGML\n<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><BANKTRANLIST>
+<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>${today}<TRNAMT>-85.00<FITID>E2E-1<MEMO>POSTO ABASTECIMENTO</STMTTRN>
+<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>${today}<TRNAMT>-15.90<FITID>E2E-2<MEMO>PADARIA REAL</STMTTRN>
+<STMTTRN><TRNTYPE>XFER<DTPOSTED>${today}<TRNAMT>-100.00<FITID>E2E-3<MEMO>TRANSF POUPANCA</STMTTRN>
+<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>${today}<TRNAMT>-210.55<FITID>E2E-4<MEMO>PAGTO ENERGIA</STMTTRN>
+</BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>`;
+const importStatement = async (name, content) => {
+  await p.goto(wsP + "/inteligencia", { waitUntil: "networkidle" });
+  await p.click("button:has-text('Importar extrato')"); await p.waitForSelector(dialog);
+  await p.setInputFiles(`${dialog} input[name=file]`, { name, mimeType: "text/plain", buffer: Buffer.from(content) });
+  await p.click(`${dialog} button:has-text("Ler e conciliar")`);
+};
+await step("extrato OFX: existente, nova, conta em aberto e transferência; nada entra sem confirmar", async () => {
+  const before = await countTx();
+  await importStatement("extrato.ofx", OFX);
+  await p.waitForURL(/\/inteligencia\/caixa\/[0-9a-f-]{36}$/, { timeout: 30000 });
+  reviewUrls.push(p.url());
+  await p.waitForSelector("[data-testid=statement-line]");
+  const body = await text("main");
+  for (const k of ["Já existe", "Nova", "Conta em aberto", "não é receita nem despesa"]) expect(body.includes(k), `conciliação sem “${k}”`);
+  expect((await countTx()) === before, "extrato não pode importar antes da confirmação");
+  await p.click("button:has-text('Confirmar importação')");
+  await p.waitForSelector("text=Extrato conciliado", { timeout: 20000 });
+  const msg = await text("main");
+  expect(msg.includes("1 nova") && msg.includes("1 baixa") && msg.includes("1 já existente"), "resumo da conciliação: " + msg.match(/Extrato conciliado[^.]*/)?.[0]);
+  expect((await countTx()) === before + 1, "deveria criar só a linha nova");
+});
+await step("reenviar o mesmo extrato não duplica nada", async () => {
+  const before = await countTx();
+  await importStatement("extrato.ofx", OFX);
+  await p.waitForURL(/\/inteligencia\/caixa\/[0-9a-f-]{36}$/, { timeout: 30000 });
+  await p.waitForSelector("[data-testid=statement-line]");
+  expect((await p.locator("[data-testid=statement-line]:has-text('Já importada')").count()) === 3, "linhas já importadas não reconhecidas");
+  await p.click("button:has-text('Confirmar importação')");
+  await p.waitForSelector("text=Nada foi importado", { timeout: 20000 });
+  expect((await countTx()) === before, "reimportação duplicou lançamentos");
+});
+await step("extrato CSV é lido; PDF e arquivo inválido são recusados com orientação", async () => {
+  await importStatement("extrato.csv", "Data;Descrição;Valor\n01/11/2026;Farmácia Popular;-32,40\n02/11/2026;Reembolso;50,00\n");
+  await p.waitForURL(/\/inteligencia\/caixa\/[0-9a-f-]{36}$/, { timeout: 30000 });
+  expect((await p.locator("[data-testid=statement-line]").count()) === 2, "CSV não lido");
+  await p.click("button:has-text('Descartar')"); await p.waitForURL(/\/inteligencia\/caixa$/);
+  await importStatement("extrato.pdf", "%PDF-1.4 teste");
+  await p.waitForSelector(`${dialog} >> text=Extrato em PDF ainda não é importado`, { timeout: 15000 });
+  await p.keyboard.press("Escape");
+  await importStatement("x.txt", "olá mundo");
+  await p.waitForSelector(`${dialog} >> text=Formato não reconhecido`, { timeout: 15000 });
   await p.keyboard.press("Escape");
 });
 
@@ -183,7 +353,7 @@ await step("outro usuário não acessa dados de nenhum ambiente alheio", async (
   const wsId = wsP.split("/w/")[1];
   const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
   await sb.auth.signUp({ email: `intruso${Date.now()}@teste.dev`, password });
-  const reads = await Promise.all(["transactions", "financial_accounts", "credit_cards", "attachments", "cash_closings"].map((t) => sb.from(t).select("id").eq("workspace_id", wsId)));
+  const reads = await Promise.all(["transactions", "financial_accounts", "credit_cards", "attachments", "cash_closings", "inbox_items", "category_rules"].map((t) => sb.from(t).select("id").eq("workspace_id", wsId)));
   expect(reads.every((r) => (r.data ?? []).length === 0), "leitura indevida");
   const ins = await sb.from("transactions").insert({ workspace_id: wsId, type: "income", amount: 1, description: "x", date: "2026-01-01", competence_date: "2026-01-01", paid_at: "2026-01-01" });
   expect(ins.error, "inserção indevida");
@@ -195,7 +365,7 @@ console.log("Responsividade (320–430px)");
 await step("sem rolagem horizontal e sem valores cortados", async () => {
   const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, storageState: await ctx.storageState() });
   const mp = await m.newPage();
-  const paths = ["", "/movimentacoes", "/planejamento", "/metas", "/inteligencia", "/cartoes", "/relatorios", "/configuracoes", "/historico"];
+  const paths = ["", "/movimentacoes", "/planejamento", "/metas", "/inteligencia", "/inteligencia/caixa", "/inteligencia/caixa?status=todos", "/inteligencia/insights", "/inteligencia/regras", "/cartoes", "/relatorios", "/configuracoes", "/historico"];
   const bad = [];
   for (const w of [320, 360, 375, 390, 414, 430]) {
     await mp.setViewportSize({ width: w, height: 800 });
@@ -206,6 +376,11 @@ await step("sem rolagem horizontal e sem valores cortados", async () => {
         cut: [...document.querySelectorAll(".num")].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).length,
       }));
       if (r.over || r.cut) bad.push(`${w}px ${path || "/"}`);
+    }
+    for (const u of reviewUrls) {
+      await mp.goto(u, { waitUntil: "networkidle" });
+      const over = await mp.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      if (over) bad.push(`${w}px revisão ${u.slice(-8)}`);
     }
   }
   await m.close();

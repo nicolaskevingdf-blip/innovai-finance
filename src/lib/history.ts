@@ -23,7 +23,7 @@ export interface HistoryChange { field: string; label: string; from: string; to:
 export interface HistoryEntry { id: number; at: string; who: string; title: string; entity: string; changes: HistoryChange[] }
 
 export const ENTITY_LABEL: Record<string, string> = {
-  transactions: "lançamento", financial_accounts: "conta", credit_cards: "cartão", cash_closings: "fechamento de caixa", attachments: "documento",
+  transactions: "lançamento", financial_accounts: "conta", credit_cards: "cartão", cash_closings: "fechamento de caixa", attachments: "documento", category_rules: "regra inteligente",
 };
 
 const FIELD_LABEL: Record<string, string> = {
@@ -33,6 +33,7 @@ const FIELD_LABEL: Record<string, string> = {
   tags: "Tags", installment_number: "Parcela", installment_total: "Total de parcelas", parent_id: "Lançamento de origem",
   name: "Nome", opening_balance: "Saldo inicial", limit_amount: "Limite", closing_day: "Dia de fechamento", due_day: "Dia de vencimento",
   archived: "Arquivado", expected_cash: "Caixa esperado", counted_cash: "Caixa contado", file_name: "Arquivo",
+  pattern: "Estabelecimento/padrão", match_field: "Critério", tx_type: "Tipo da regra", active: "Ativa",
 };
 /** Ordem de leitura natural (a ordem do objeto é a do banco). */
 const ORDER = Object.keys(FIELD_LABEL);
@@ -50,6 +51,8 @@ function fmt(field: string, v: unknown, names: Map<string, string>): string {
   if (field === "invoice_month") { const s = String(v); return `${s.slice(5, 7)}/${s.slice(0, 4)}`; }
   if (field === "type") return TYPE[String(v)] ?? String(v);
   if (field === "status") return STATUS[String(v)] ?? String(v);
+  if (field === "match_field") return ({ merchant: "Estabelecimento", cnpj: "CNPJ", contains: "Descrição contém" } as Record<string, string>)[String(v)] ?? String(v);
+  if (field === "tx_type") return TYPE[String(v)] ?? String(v);
   if (field === "payment_method") return PAYMENT_METHODS.find((p) => p.value === v)?.label ?? String(v);
   if (field.endsWith("_id")) return names.get(String(v)) ?? "(removido)";
   if (typeof v === "boolean") return v ? "Sim" : "Não";

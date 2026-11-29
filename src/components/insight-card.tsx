@@ -22,6 +22,7 @@ export function InsightCard({ i, ws, compact }: { i: Insight; ws: string; compac
           <h3 className="text-[14.5px] font-semibold leading-snug">{i.title}</h3>
           <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{i.description}</p>
           {i.recommendation && !compact && <p className="mt-2 text-[13.5px] text-fg/90">→ {i.recommendation}</p>}
+          {i.basis && !compact && <p className="mt-2 text-[12px] text-faint">{i.estimate && <span className="mr-1 rounded bg-surface-2 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide">estimativa</span>}{i.basis}</p>}
           {i.action && <Link href={i.action.href} className="mt-2.5 inline-flex items-center gap-1 text-[13px] font-medium text-lime">{i.action.label} <ArrowRight size={14} /></Link>}
         </div>
       </div>

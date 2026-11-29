@@ -1,7 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
-import { Camera, FileText, Loader2, Paperclip, ShieldAlert, X } from "lucide-react";
+import { Camera, FileText, Loader2, Paperclip, X } from "lucide-react";
 import { discardPendingDocument, readDocument, type DocumentReadResult } from "@/app/actions/document-entry";
+import { DuplicateList } from "./duplicate-list";
 import { formatBRL } from "@/lib/finance/money";
 import { fmtDate } from "@/lib/finance/dates";
 import { formatCnpj } from "@/lib/fiscal";
@@ -9,7 +10,7 @@ import { formatCnpj } from "@/lib/fiscal";
 const MAX_SIDE = 2000;
 
 /** Reduz fotos no navegador (envio rápido e dentro do limite). Também converte HEIC quando o navegador sabe abrir (iPhone). */
-async function compress(file: File): Promise<File> {
+export async function compress(file: File): Promise<File> {
   if (file.type === "application/pdf" || !file.type.startsWith("image/") || file.size < 350_000) return file;
   try {
     const url = URL.createObjectURL(file);
@@ -25,7 +26,7 @@ async function compress(file: File): Promise<File> {
 }
 
 /** Lê o QR Code da NFC-e quando o navegador oferece o detector nativo (Chrome/Android). Opcional. */
-async function readQr(file: File): Promise<string> {
+export async function readQr(file: File): Promise<string> {
   try {
     const BD = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => { detect: (s: ImageBitmap) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
     if (!BD || !file.type.startsWith("image/")) return "";
@@ -34,9 +35,7 @@ async function readQr(file: File): Promise<string> {
   } catch { return ""; }
 }
 
-const DUP: Record<string, string> = { arquivo: "Este mesmo arquivo já foi enviado", chave: "Esta nota fiscal (mesma chave de acesso) já foi registrada", valor: "Já existe um lançamento com o mesmo valor nesta data" };
-
-export function DocumentCapture({ ws, onRead, onDiscard }: { ws: string; onRead: (r: DocumentReadResult) => void; onDiscard: () => void }) {
+export function DocumentCapture({ ws, onRead, onDiscard, onAttached }: { ws: string; onRead: (r: DocumentReadResult) => void; onDiscard: () => void; onAttached?: (msg: string) => void }) {
   const cam = useRef<HTMLInputElement>(null), pick = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +63,7 @@ export function DocumentCapture({ ws, onRead, onDiscard }: { ws: string; onRead:
     }
   };
   const discard = async () => {
-    if (res) await discardPendingDocument(ws, res.attachments.map((a) => a.id)).catch(() => {});
+    if (res) await discardPendingDocument(ws, res.attachments.map((a) => a.id), res.inboxId).catch(() => {});
     setRes(null); onDiscard();
   };
 
@@ -85,13 +84,7 @@ export function DocumentCapture({ ws, onRead, onDiscard }: { ws: string; onRead:
 
       {res && (
         <div className="space-y-2.5">
-          {res.duplicates.length > 0 && (
-            <div className="rounded-xl border border-neg/30 bg-neg-soft px-3 py-2.5 text-[12.5px] text-neg">
-              <div className="flex items-center gap-1.5 font-medium"><ShieldAlert size={14} /> Possível duplicidade</div>
-              <ul className="mt-1 space-y-0.5">{res.duplicates.map((d, i) => <li key={i}>{DUP[d.kind]}{d.description ? `: “${d.description}”` : ""} ({fmtDate(d.when.slice(0, 10))}).</li>)}</ul>
-              <div className="mt-1 text-neg/80">Se for a mesma compra, descarte para não lançar duas vezes.</div>
-            </div>
-          )}
+          {res.duplicates.length > 0 && <DuplicateList ws={ws} inboxId={res.inboxId} duplicates={res.duplicates} onAttached={() => { setRes(null); onAttached?.("Documento anexado ao lançamento existente. Nada novo foi lançado."); }} />}
           {s ? (
             <div className="rounded-xl border border-line bg-surface px-3 py-2.5 text-[12.5px]">
               <div className="font-medium text-fg">{s.merchant ?? "Estabelecimento não identificado"}{s.amountCents ? <span className="num ml-1.5 text-lime">{formatBRL(s.amountCents)}</span> : null}</div>
@@ -104,7 +97,7 @@ export function DocumentCapture({ ws, onRead, onDiscard }: { ws: string; onRead:
                 </details>
               )}
               {s.warnings.length > 0 && <ul className="mt-1.5 space-y-0.5 text-warn">{s.warnings.map((w) => <li key={w}>• {w}</li>)}</ul>}
-              <p className="mt-1.5 text-muted">Dados preenchidos abaixo. <b className="text-fg">Confira antes de salvar</b>; campos destacados em amarelo têm leitura incerta.{res.categorySource === "historico" && " Categoria sugerida pelo seu histórico com este estabelecimento."}</p>
+              <p className="mt-1.5 text-muted">Dados preenchidos abaixo. <b className="text-fg">Confira antes de salvar</b>; campos destacados em amarelo têm leitura incerta.{res.draft?.category?.reason && <> Categoria: {res.draft.category.reason}</>}</p>
             </div>
           ) : res.notice && <p className="rounded-xl border border-warn/25 bg-warn-soft px-3 py-2 text-[12.5px] text-warn">{res.notice}</p>}
           <div className="flex flex-wrap items-center gap-1.5">

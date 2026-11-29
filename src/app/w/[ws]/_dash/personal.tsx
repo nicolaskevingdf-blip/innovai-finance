@@ -166,7 +166,7 @@ export async function PersonalDashboard({ ctx }: { ctx: WorkspaceCtx }) {
       {/* 9. Insights */}
       {insights.length > 0 && (
         <section>
-          <SectionTitle title="Inteligência Innovai" action={<Link href={`${base}/inteligencia`} className={link}>Ver tudo</Link>} />
+          <SectionTitle title="Inteligência Innovai" action={<Link href={`${base}/inteligencia/insights`} className={link}>Ver tudo</Link>} />
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">{insights.slice(0, 3).map((i) => <InsightCard key={i.key} i={i} ws={ctx.ws.id} compact />)}</div>
         </section>
       )}

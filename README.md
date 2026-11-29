@@ -102,11 +102,11 @@ npm run dev                   # http://localhost:3000
 ```
 
 ```bash
-npm test                      # motor financeiro, histórico, Radar e notas fiscais (55 testes)
+npm test                      # motor financeiro, histórico, Radar, notas fiscais e Intelligence (97 testes)
 npm run typecheck && npm run lint
-npm run test:db               # regras, segurança, histórico, Radar e documentos (37 verificações)
+npm run test:db               # regras, segurança, histórico, Radar, documentos e caixa de entrada (55 verificações)
 npm run build && npm start &  # depois:
-npm run test:e2e              # 16 cenários ponta a ponta no navegador
+npm run test:e2e              # 26 cenários ponta a ponta (E2E_AI=1 + mock para testar a leitura por IA)
 npm run test:e2e:radar        # 7 cenários do Innovai Radar (local)
 node e2e/mock-anthropic.mjs   # IA simulada para testar a leitura de notas sem custo
 ```
@@ -121,13 +121,14 @@ psql -d banco_vazio -f supabase/tests/rls_test.sql
 ## Produção
 
 - App: https://innovai-finance.vercel.app (Vercel, funções em `gru1` — São Paulo)
-- Banco: Supabase `innovai-finance` (`iuxqxkyjbrekxhrodybv`, `sa-east-1`), migrações 0001–0010 aplicadas
+- Banco: Supabase `innovai-finance` (`iuxqxkyjbrekxhrodybv`, `sa-east-1`), migrações 0001–0011 aplicadas
 - Saúde: `GET /api/health`
 - Auditoria técnica: veja [AUDITORIA.md](AUDITORIA.md)
 - Operação (monitoramento, backup, custos da IA): [docs/OPERACAO.md](docs/OPERACAO.md)
 - Assinaturas (proposta Asaas): [docs/ASSINATURAS.md](docs/ASSINATURAS.md)
 - Beta: checklists e critérios em [docs/LANCAMENTO-BETA.md](docs/LANCAMENTO-BETA.md)
 - Innovai Radar (inteligência competitiva, área admin em `/radar`) e leitura de notas fiscais: [docs/RADAR.md](docs/RADAR.md)
+- Innovai Intelligence (caixa de entrada, regras que aprendem, extratos e conciliação, insights): [docs/INTELLIGENCE.md](docs/INTELLIGENCE.md)
 - Deploy automático a cada push na `main`
 
 ## Publicar (do zero)
