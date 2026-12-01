@@ -1,6 +1,6 @@
 "use client";
 import { ActionForm, MoneyInput, Submit } from "@/components/client";
-import { payInvoice, saveCard } from "@/app/actions/cards";
+import { adjustCardLimit, payInvoice, saveCard } from "@/app/actions/cards";
 
 export function CardForm({ ws, c }: { ws: string; c?: { id: string; name: string; bank: string | null; limit: number; closingDay: number; dueDay: number } }) {
   return (
@@ -33,5 +33,27 @@ export function PayInvoiceForm({ ws, cardId, month, remaining, accounts, today }
       </div>
       <Submit className="w-full">Registrar pagamento</Submit>
     </ActionForm>
+  );
+}
+
+/** Calibrar o limite disponível com o valor que o app do banco mostra. */
+export function LimitAdjustForm({ ws, cardId, available, adjustment }: { ws: string; cardId: string; available: number; adjustment: number }) {
+  return (
+    <div className="space-y-3">
+      <ActionForm action={adjustCardLimit}>
+        <input type="hidden" name="ws" value={ws} /><input type="hidden" name="card_id" value={cardId} /><input type="hidden" name="mode" value="set" />
+        <input type="hidden" name="computed_available" value={available} /><input type="hidden" name="current_adjustment" value={adjustment} />
+        <p className="text-[13.5px] text-muted">Se o disponível aqui não bate com o app do banco (compras ainda não lançadas, limite extra, bloqueios), informe o valor que o banco mostra. A diferença vira um <b className="text-fg">ajuste manual</b>; nenhum lançamento é alterado.</p>
+        <label className="block"><span className="label">Disponível no app do banco</span><MoneyInput name="available" /></label>
+        <Submit className="w-full">Ajustar limite</Submit>
+      </ActionForm>
+      {adjustment !== 0 && (
+        <ActionForm action={adjustCardLimit}>
+          <input type="hidden" name="ws" value={ws} /><input type="hidden" name="card_id" value={cardId} /><input type="hidden" name="mode" value="reset" />
+          <input type="hidden" name="computed_available" value={available} /><input type="hidden" name="current_adjustment" value={adjustment} />
+          <Submit className="btn-secondary w-full">Remover ajuste manual</Submit>
+        </ActionForm>
+      )}
+    </div>
   );
 }

@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { addMonths, addDays } from "@/lib/finance/dates";
-import { installmentAmounts, invoiceMonthFor, planCardPurchase } from "@/lib/finance/cards";
+import { installmentAmounts, invoiceMonthFor, NO_LIMIT_TAG, planCardPurchase } from "@/lib/finance/cards";
 import { planSettlement } from "@/lib/finance/obligations";
 import { toCents } from "@/lib/finance/money";
 import { cleanCnpj, merchantKey, ruleMatches, ruleOffer, type CategoryRule } from "@/lib/intelligence/categorize";
@@ -26,6 +26,7 @@ const TxForm = z.object({
   installments: z.coerce.number().int().min(1).max(72).default(1),
   // o valor digitado é o total da compra ou o valor de cada parcela
   amount_mode: z.enum(["total", "parcela"]).default("total"),
+  outside_limit: z.literal("1").optional(),
   recurrence: z.enum(["", "weekly", "monthly", "yearly"]).default(""),
   recurrence_count: z.coerce.number().int().min(2).max(60).default(12),
   notes: optText(1000),
@@ -54,6 +55,7 @@ export async function createTransaction(_: ActionState, fd: FormData): Promise<A
     const sb = await createClient();
     const { data: u } = await sb.auth.getUser();
     const tags = (f.tags ?? "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 10);
+    if (f.outside_limit && f.card_id && f.type === "expense" && !tags.includes(NO_LIMIT_TAG)) tags.push(NO_LIMIT_TAG);
     const base = { workspace_id: f.ws, description: f.description, category_id: f.category_id ?? null, contact_id: f.contact_id ?? null, payment_method: f.payment_method ?? null, notes: f.notes, tags, source: f.source, created_by: u.user!.id };
     const rows: Record<string, unknown>[] = [];
 
@@ -134,9 +136,9 @@ const monthsBetween = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(
 export async function updateTransaction(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
     const f = z.object({ ws: z.string().uuid(), id: z.string().uuid(), description: z.string().trim().min(1).max(140), amount: positiveMoney, date: isoDate, due_date: isoDate.optional().or(z.literal("").transform(() => undefined)), category_id: optUuid, account_id: optUuid, contact_id: optUuid, payment_method: PM, notes: optText(1000), tags: z.string().max(300).optional(),
-      invoice_month: z.string().regex(/^\d{4}-\d{2}-01$/).optional().or(z.literal("").transform(() => undefined)), shift_following: z.literal("1").optional() }).parse(formObject(fd));
+      invoice_month: z.string().regex(/^\d{4}-\d{2}-01$/).optional().or(z.literal("").transform(() => undefined)), shift_following: z.literal("1").optional(), limit_flag: z.enum(["0", "1"]).optional(), outside_limit: z.literal("1").optional() }).parse(formObject(fd));
     const sb = await createClient();
-    const cur = check(await sb.from("transactions").select("type, card_id, status, invoice_month, installment_group, installment_number").eq("id", f.id).eq("workspace_id", f.ws).single());
+    const cur = check(await sb.from("transactions").select("type, card_id, status, invoice_month, installment_group, installment_number, tags").eq("id", f.id).eq("workspace_id", f.ws).single());
     const patch: Record<string, unknown> = { description: f.description, amount: db(f.amount), category_id: f.category_id ?? null, notes: f.notes, tags: (f.tags ?? "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean) };
     // Só altera campos presentes no formulário (evita apagar dados que a tela não exibe)
     if (fd.has("contact_id")) patch.contact_id = f.contact_id ?? null;
@@ -152,6 +154,19 @@ export async function updateTransaction(_: ActionState, fd: FormData): Promise<A
     const delta = cur.card_id && f.invoice_month && cur.invoice_month ? monthsBetween(cur.invoice_month, f.invoice_month) : 0;
     if (delta) { patch.invoice_month = f.invoice_month; patch.competence_date = f.invoice_month; }
     check(await sb.from("transactions").update(patch).eq("id", f.id).eq("workspace_id", f.ws).select("id").single());
+    // Compra no cartão que não consome o limite: marca/desmarca a compra inteira (todas as parcelas)
+    if (cur.card_id && f.limit_flag === "1" && !!f.outside_limit !== ((cur.tags as string[] | null) ?? []).includes(NO_LIMIT_TAG)) {
+      const ids = cur.installment_group
+        ? ((await sb.from("transactions").select("id, tags").eq("workspace_id", f.ws).eq("installment_group", cur.installment_group)).data ?? [])
+        : [{ id: f.id, tags: patch.tags as string[] }];
+      for (const t of ids) {
+        const base = (t.id === f.id ? (patch.tags as string[]) : (t.tags as string[] | null) ?? []).filter((x) => x !== NO_LIMIT_TAG);
+        const tags = f.outside_limit ? [...base, NO_LIMIT_TAG] : base;
+        if (t.id === f.id) { patch.tags = tags; continue; }
+        await sb.from("transactions").update({ tags }).eq("id", t.id).eq("workspace_id", f.ws);
+      }
+      check(await sb.from("transactions").update({ tags: patch.tags }).eq("id", f.id).eq("workspace_id", f.ws).select("id").single());
+    }
     if (delta && f.shift_following && cur.installment_group) {
       const { data: next } = await sb.from("transactions").select("id, invoice_month").eq("workspace_id", f.ws).eq("installment_group", cur.installment_group).gt("installment_number", cur.installment_number ?? 0);
       for (const t of next ?? []) {

@@ -28,3 +28,23 @@ export async function payInvoice(_: ActionState, fd: FormData): Promise<ActionSt
     return { ok: true, message: "Pagamento da fatura registrado." };
   } catch (e) { return fail(e); }
 }
+
+/**
+ * Calibra o limite com o que o banco mostra: guarda a diferença como ajuste manual.
+ * "reset" remove o ajuste. Nada nos lançamentos é alterado.
+ */
+export async function adjustCardLimit(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const f = z.object({ ws: z.string().uuid(), card_id: z.string().uuid(), mode: z.enum(["set", "reset"]), available: money.optional(), computed_available: z.coerce.number().int(), current_adjustment: z.coerce.number().int() }).parse(formObject(fd));
+    const sb = await createClient();
+    let adj = 0;
+    if (f.mode === "set") {
+      if (f.available === undefined) return { error: "Informe o disponível que aparece no app do banco." };
+      // disponível sem ajuste = computed_available + current_adjustment
+      adj = f.computed_available + f.current_adjustment - f.available;
+    }
+    check(await sb.from("credit_cards").update({ limit_adjustment: db(adj) }).eq("id", f.card_id).eq("workspace_id", f.ws).select("id").single());
+    refresh(f.ws);
+    return { ok: true, message: f.mode === "reset" ? "Ajuste removido. O limite volta a ser calculado só pelos lançamentos." : "Limite ajustado. O disponível agora bate com o banco." };
+  } catch (e) { return fail(e); }
+}

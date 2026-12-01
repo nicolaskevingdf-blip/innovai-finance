@@ -7,7 +7,7 @@ import { Sheet } from "@/components/client";
 import { buildInvoices, cardLimit, currentInvoiceMonth, type InvoiceStatus } from "@/lib/finance/cards";
 import { fmtDate, fmtMonth } from "@/lib/finance/dates";
 import { loadRefs } from "../refs";
-import { CardForm, PayInvoiceForm } from "./forms";
+import { CardForm, LimitAdjustForm, PayInvoiceForm } from "./forms";
 
 export const metadata = { title: "Cartões" };
 const ST: Record<InvoiceStatus, [string, "lime" | "neg" | "warn" | "info" | "neutral"]> = { open: ["Aberta", "info"], closed: ["Fechada", "warn"], paid: ["Paga", "lime"], partial: ["Parcialmente paga", "warn"], overdue: ["Vencida", "neg"], future: ["Futura", "neutral"] };
@@ -38,6 +38,15 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <Stat label="Parcelas futuras" value={future} help="Soma das faturas seguintes à atual, já comprometidas por compras parceladas." />
           </div>
           <Progress className="mt-5" pct={lim.usagePct} tone={lim.usagePct >= 80 ? "warn" : "lime"} />
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[12.5px] text-muted" data-testid="limit-adjust">
+            <span>
+              {lim.outside > 0 && <>Fora do limite: <Money c={lim.outside} /> (continuam na fatura). </>}
+              {lim.adjustment !== 0 && <>Ajuste manual: <Money c={lim.adjustment} signed />. </>}
+              {lim.outside === 0 && lim.adjustment === 0 && "O disponível é calculado pelos lançamentos."}
+            </span>
+            {ctx.canWrite && <Sheet title={`Ajustar limite · ${card.name}`} trigger={<button className="btn-secondary btn-sm">Ajustar limite</button>}><LimitAdjustForm ws={ws} cardId={card.id} available={lim.available} adjustment={lim.adjustment} />
+              <p className="mt-4 text-[12.5px] text-faint">Para uma compra específica que não ocupa limite: abra a compra, toque em <b>Editar</b> e marque <b>“Não consome o limite do cartão”</b>.</p></Sheet>}
+          </div>
         </Card>
         <Card className="p-5">
           <div className="eyebrow">Fatura {selected ? fmtMonth(selected.month, true) : ""}</div>

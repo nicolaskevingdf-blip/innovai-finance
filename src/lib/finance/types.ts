@@ -57,4 +57,6 @@ export interface Card {
   limit: number;
   closingDay: number;
   dueDay: number;
+  /** ajuste manual do limite comprometido (centavos; positivo ocupa mais limite) */
+  limitAdjustment?: number;
 }

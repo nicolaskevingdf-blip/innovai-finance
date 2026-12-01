@@ -109,17 +109,37 @@ export function buildInvoices(card: Card, txs: Tx[], today: ISODate): Invoice[] 
   return [...byMonth.values()].sort((a, b) => a.month.localeCompare(b.month));
 }
 
-/** Limite: comprometido = todas as compras não canceladas − pagamentos realizados. */
+/** Tag das compras no cartão que o banco não desconta do limite (continuam na fatura). */
+export const NO_LIMIT_TAG = "fora-do-limite";
+export const consumesLimit = (t: Pick<Tx, "tags">) => !t.tags?.includes(NO_LIMIT_TAG);
+
+/**
+ * Limite do cartão, fatura a fatura:
+ *  - dívida = compras − estornos − pagamentos (tudo o que ainda será pago);
+ *  - comprometido = só o que ocupa limite. O pagamento cobre primeiro as compras “fora do limite”
+ *    (que não ocupavam limite) e o restante libera limite;
+ *  - ajuste manual (calibrar com o banco) soma ao comprometido.
+ */
 export function cardLimit(card: Card, txs: Tx[]) {
-  let purchases = 0, payments = 0;
+  const inv = new Map<string, { lim: number; out: number; paid: number }>();
+  const get = (m: string) => inv.get(m) ?? inv.set(m, { lim: 0, out: 0, paid: 0 }).get(m)!;
   for (const t of txs) {
     if (t.cardId !== card.id || t.status === "canceled") continue;
-    if (t.type === "expense") purchases += t.amount;
-    if (t.type === "refund") purchases -= t.amount; // estorno libera limite
-    if (t.type === "card_payment" && t.status === "paid") payments += t.amount;
+    const i = get(t.invoiceMonth ?? t.competenceDate);
+    if (t.type === "expense") { if (consumesLimit(t)) i.lim += t.amount; else i.out += t.amount; }
+    if (t.type === "refund") i.lim -= t.amount; // estorno libera limite
+    if (t.type === "card_payment" && t.status === "paid") i.paid += t.amount;
   }
-  const used = Math.max(0, purchases - payments);
-  return { limit: card.limit, used, available: card.limit - used, usagePct: card.limit ? (used / card.limit) * 100 : 0 };
+  let usedRaw = 0, debt = 0, outside = 0;
+  for (const i of inv.values()) {
+    const freed = Math.max(0, i.paid - i.out);
+    usedRaw += Math.max(0, i.lim - freed);
+    debt += Math.max(0, i.lim + i.out - i.paid);
+    outside += Math.max(0, i.out - i.paid);
+  }
+  const adjustment = card.limitAdjustment ?? 0;
+  const used = Math.max(0, usedRaw + adjustment);
+  return { limit: card.limit, used, usedRaw, adjustment, debt, outside, available: card.limit - used, usagePct: card.limit ? (used / card.limit) * 100 : 0 };
 }
 
 export const currentInvoiceMonth = (card: Card, today: ISODate) => invoiceMonthFor(today, card.closingDay);

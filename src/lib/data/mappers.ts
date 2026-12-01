@@ -11,4 +11,4 @@ export const mapTx = (r: any): Tx => ({
 });
 export const mapAccount = (r: any): Account => ({ id: r.id, name: r.name, type: r.type, openingBalance: toCents(r.opening_balance), archived: r.archived, institution: r.institution ?? null });
 export const mapCategory = (r: any): Category => ({ id: r.id, name: r.name, kind: r.kind, grp: r.grp, parentId: r.parent_id, icon: r.icon, color: r.color });
-export const mapCard = (r: any): Card => ({ id: r.id, name: r.name, bank: r.bank, limit: toCents(r.limit_amount), closingDay: r.closing_day, dueDay: r.due_day });
+export const mapCard = (r: any): Card => ({ id: r.id, name: r.name, bank: r.bank, limit: toCents(r.limit_amount), closingDay: r.closing_day, dueDay: r.due_day, limitAdjustment: toCents(r.limit_adjustment ?? 0) });

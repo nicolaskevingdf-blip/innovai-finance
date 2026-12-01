@@ -5,7 +5,7 @@ import { detectMentions } from "../mentions";
 import { cleanDescription } from "../clean";
 import { parseEntryText } from "../../finance/parser";
 import { generateInsights } from "../../finance/insights";
-import { installmentAmounts } from "../../finance/cards";
+import { cardLimit, installmentAmounts, NO_LIMIT_TAG } from "../../finance/cards";
 import type { Tx } from "../../finance/types";
 import { classifyDocument, normalizeExtraction, sameOwner, type RawExtraction } from "../../fiscal";
 
@@ -232,5 +232,23 @@ describe("parcelamento: total ou valor da parcela", () => {
     expect(a).toMatchObject({ amount: 6000, installments: 3, amountIsInstallment: true });
     const b = parseEntryText("Comprei uma peça por 180 reais em três vezes", "2026-12-01");
     expect(b).toMatchObject({ amount: 18000, installments: 3, amountIsInstallment: false });
+  });
+});
+
+describe("limite do cartão: compras fora do limite e ajuste manual", () => {
+  let n = 0;
+  const card = { id: "k", name: "Visa", bank: null, limit: 100000, closingDay: 5, dueDay: 12 };
+  const tx = (p: Partial<Tx>): Tx => ({ id: `c${++n}`, type: "expense", status: "paid", amount: 10000, description: "x", categoryId: null, accountId: null, toAccountId: null, cardId: "k", invoiceMonth: "2026-12-01", contactId: null, date: "2026-11-20", competenceDate: "2026-12-01", dueDate: null, paidAt: null, paymentMethod: "credit", installmentGroup: null, installmentNumber: null, installmentTotal: null, parentId: null, tags: [], ...p });
+  it("compra marcada não ocupa limite, mas continua como dívida da fatura", () => {
+    const l = cardLimit(card, [tx({}), tx({ amount: 5000, tags: [NO_LIMIT_TAG] })]);
+    expect(l).toMatchObject({ used: 10000, debt: 15000, outside: 5000, available: 90000 });
+  });
+  it("pagamento cobre primeiro o que está fora do limite", () => {
+    const l = cardLimit(card, [tx({}), tx({ amount: 5000, tags: [NO_LIMIT_TAG] }), tx({ type: "card_payment", amount: 8000, accountId: "a" })]);
+    expect(l).toMatchObject({ used: 7000, debt: 7000, outside: 0 });
+  });
+  it("ajuste manual soma ao comprometido (calibrar com o banco)", () => {
+    expect(cardLimit({ ...card, limitAdjustment: 2500 }, [tx({})])).toMatchObject({ used: 12500, available: 87500, usedRaw: 10000 });
+    expect(cardLimit({ ...card, limitAdjustment: -2500 }, [tx({})]).available).toBe(92500);
   });
 });

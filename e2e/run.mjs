@@ -194,7 +194,7 @@ await step("categoria corrigida vira regra só com confirmação e vale na próx
   // mesma compra (mesmo valor e data): avisa e permite só anexar ao lançamento existente
   await p.waitForSelector("text=Encontramos uma movimentação parecida");
   await p.click("button:has-text('É este: só anexar')");
-  await p.waitForSelector("text=anexado ao lançamento existente");
+  await p.waitForSelector("text=Nada novo foi lançado");
   expect((await countTx()) === before, "anexar a existente não pode criar lançamento");
 });
 await step("minhas regras: pausar, excluir e histórico", async () => {
@@ -275,8 +275,7 @@ await step("extrato OFX: existente, nova, conta em aberto e transferência; nada
   expect((await countTx()) === before, "extrato não pode importar antes da confirmação");
   await p.click("button:has-text('Confirmar importação')");
   await p.waitForSelector("text=Extrato conciliado", { timeout: 20000 });
-  const msg = await text("main");
-  expect(msg.includes("1 nova") && msg.includes("1 baixa") && msg.includes("1 já existente"), "resumo da conciliação: " + msg.match(/Extrato conciliado[^.]*/)?.[0]);
+  await p.waitForSelector("text=2 lançamento(s) criados ou baixados", { timeout: 20000 }); // 1 nova + 1 baixa
   expect((await countTx()) === before + 1, "deveria criar só a linha nova");
 });
 await step("reenviar o mesmo extrato não duplica nada", async () => {
@@ -363,6 +362,31 @@ await step("mudar a fatura de uma compra no cartão (e das próximas parcelas)",
   const { data } = await sbUser.from("transactions").select("invoice_month, installment_number").eq("workspace_id", wsP.split("/w/")[1]).like("description", "Assinatura anual%").order("installment_number");
   expect(data[0].invoice_month === next && data[0].invoice_month !== cur, "fatura da 1ª parcela não mudou");
   expect(new Set(data.map((t) => t.invoice_month)).size === 24, "parcelas deveriam continuar em meses diferentes");
+});
+
+await step("compra fora do limite e ajuste manual do limite do cartão", async () => {
+  await p.goto(wsP + "/cartoes", { waitUntil: "networkidle" }); await p.waitForSelector("[data-testid=limit-adjust]");
+  const disp = async () => (await text("main")).match(/Disponível\s*R\$\s*([\d.]+,\d{2})/)?.[1];
+  const before = await disp();
+  await p.goto(wsP + "/movimentacoes?q=" + encodeURIComponent("Assinatura anual"));
+  await p.getByText("Assinatura anual (1/24)", { exact: true }).first().click(); await p.waitForSelector(dialog);
+  await p.click(`${dialog} button.chip:has-text("Editar")`);
+  await p.check(`${dialog} [data-testid=outside-limit]`);
+  await p.click(`${dialog} button:has-text("Salvar alterações")`);
+  await p.waitForSelector(`${dialog} >> text=Lançamento atualizado`, { timeout: 15000 });
+  await p.keyboard.press("Escape");
+  await p.goto(wsP + "/cartoes", { waitUntil: "networkidle" }); await p.waitForSelector("[data-testid=limit-adjust]");
+  expect((await text("[data-testid=limit-adjust]")).includes("Fora do limite: R$ 717,60"), "compra fora do limite não reconhecida (todas as 24 parcelas)");
+  expect((await disp()) !== before, "disponível deveria aumentar");
+  await openSheet("Ajustar limite");
+  await p.fill(`${dialog} input[name=available]`, "1.234,56");
+  await p.click(`${dialog} button:has-text("Ajustar limite")`);
+  await p.waitForSelector("[data-testid=limit-adjust] >> text=Ajuste manual", { timeout: 20000 });
+  await p.goto(wsP + "/cartoes", { waitUntil: "networkidle" }); await p.waitForSelector("[data-testid=limit-adjust]");
+  expect((await disp()) === "1.234,56", "disponível deveria ficar igual ao do banco: " + (await disp()));
+  await openSheet("Ajustar limite");
+  await p.click(`${dialog} button:has-text("Remover ajuste manual")`);
+  await p.waitForFunction(() => !document.querySelector("[data-testid=limit-adjust]")?.textContent?.includes("Ajuste manual"), null, { timeout: 20000 });
 });
 
 console.log("Fluxo empresarial");

@@ -27,7 +27,7 @@ export default async function Page({ params }: { params: Promise<{ ws: string }>
   const valueAt = (id: string, until?: string) => { const v = (values ?? []).find((x) => x.asset_id === id && (!until || x.date <= until)); return v ? { value: toCents(v.value), date: v.date as string } : null; };
   const list = (assets ?? []).map((a) => ({ ...a, current: valueAt(a.id) }));
   const accountsTotal = [...L.balances.entries()].filter(([id]) => !L.accounts.find((a) => a.id === id)?.archived).reduce((t, [, b]) => t + Math.max(0, b), 0);
-  const cardDebt = L.cards.reduce((t, c) => t + cardLimit(c, L.txs).used, 0);
+  const cardDebt = L.cards.reduce((t, c) => t + cardLimit(c, L.txs).debt, 0);
   const debtTotal = (debts ?? []).reduce((t, d) => t + Math.max(0, toCents(d.total_amount) - (dpays ?? []).filter((p) => p.debt_id === d.id).reduce((s, p) => s + toCents(p.amount), 0)), 0);
   const assetsTotal = list.filter((a) => a.side === "asset").reduce((t, a) => t + (a.current?.value ?? 0), 0) + accountsTotal;
   const liabTotal = list.filter((a) => a.side === "liability").reduce((t, a) => t + (a.current?.value ?? 0), 0) + cardDebt + debtTotal;

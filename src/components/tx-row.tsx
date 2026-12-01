@@ -193,6 +193,14 @@ function InvoiceField({ r }: { r: TxRow }) {
         <label className="flex items-center gap-2 text-[13.5px] text-muted"><input type="checkbox" name="shift_following" value="1" defaultChecked className="size-4 accent-lime" /> Mover também as próximas parcelas desta compra</label>
       )}
       <p className="text-[12.5px] text-faint">A data da compra não muda; só a fatura em que ela é cobrada. Use para ajustar quando o banco lançar em outro mês.</p>
+      {r.type === "expense" && (
+        <>
+          <input type="hidden" name="limit_flag" value="1" />
+          <label className="flex items-start gap-2 text-[13.5px] text-muted"><input type="checkbox" name="outside_limit" value="1" defaultChecked={r.tags.includes("fora-do-limite")} className="mt-0.5 size-4 accent-lime" data-testid="outside-limit" />
+            <span>Não consome o limite do cartão <span className="block text-[12px] text-faint">Continua na fatura, mas não ocupa o limite (ex.: compras que o banco não desconta do limite).{r.installmentGroup ? " Vale para todas as parcelas." : ""}</span></span>
+          </label>
+        </>
+      )}
     </div>
   );
 }

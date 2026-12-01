@@ -22,7 +22,7 @@ export function ReviewForm({ refs, draft, inboxId, origin }: { refs: FormRefs; d
   return (
     <div className="space-y-4">
       {draft.duplicates.length > 0 && <DuplicateList ws={refs.ws} inboxId={inboxId} duplicates={draft.duplicates} onAttached={() => { setAttached(true); router.refresh(); }} />}
-      <TransactionForm refs={refs} initial={draft} inboxId={inboxId} origin={origin} allowAI={false} onSaved={() => router.replace(`${window.location.pathname}?confirmado=${Date.now()}`)} />
+      <TransactionForm refs={refs} initial={draft} inboxId={inboxId} origin={origin} allowAI={false} onSaved={() => window.location.replace(`${window.location.pathname}?confirmado=${Date.now()}`)} />
     </div>
   );
 }
@@ -73,7 +73,6 @@ const ACTION_LABEL: Record<Action, string> = { create: "Lançar como nova", link
 
 /** Conciliação: o usuário decide linha a linha. O servidor revalida tudo antes de gravar. */
 export function StatementReview({ ws, id, rows, refs, suggestions, accountId, done }: { ws: string; id: string; rows: ReconciledLine[]; refs: FormRefs; suggestions: Record<string, string | null>; accountId: string; done: boolean }) {
-  const router = useRouter();
   const [filter, setFilter] = useState<"todas" | "novas" | "conferir">("todas");
   const [dec, setDec] = useState<Record<string, { action: Action; category_id: string | null; to_account_id: string | null }>>(() =>
     Object.fromEntries(rows.map((r) => [r.id, { action: r.decision as Action, category_id: suggestions[r.id] ?? null, to_account_id: null }])));
@@ -141,7 +140,7 @@ export function StatementReview({ ws, id, rows, refs, suggestions, accountId, do
         {!shown.length && <li className="px-4 py-6 text-center text-[13.5px] text-muted">Nenhuma linha neste filtro.</li>}
       </ul>
       {!done && (
-        <ActionForm action={confirmStatement} className="mt-4" keepOpen onDone={() => router.refresh()}>
+        <ActionForm action={confirmStatement} className="mt-4" keepOpen onDone={(st) => { if (st?.ok) setTimeout(() => window.location.reload(), 600); }}>
           <input type="hidden" name="ws" value={ws} /><input type="hidden" name="id" value={id} /><input type="hidden" name="decisions" value={payload} />
           <p className="text-[12.5px] text-faint">Transferências não contam como receita nem despesa. Linhas “Já registrada” e “Ignorar” não criam lançamentos.</p>
           <Submit className="h-12 w-full" pendingText="Conciliando…">Confirmar importação ({count("create") + count("transfer")} nova{count("create") + count("transfer") === 1 ? "" : "s"}, {count("settle")} baixa{count("settle") === 1 ? "" : "s"})</Submit>

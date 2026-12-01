@@ -1,6 +1,5 @@
 "use server";
 import { z } from "zod";
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/data/workspace";
 import { sniffType } from "@/lib/files";
@@ -66,9 +65,8 @@ export async function captureStatement(_: ActionState, fd: FormData): Promise<Ac
     }).select("id").single();
     if (ins.error) return { error: "Não foi possível registrar o extrato." };
     logEvent("info", "statement.read", { format: parsed.format, lines: parsed.lines.length, skipped: parsed.skipped });
-    redirect(`${ctx.base}/inteligencia/caixa/${ins.data.id}`);
+    return { ok: true, message: "Extrato lido. Abrindo a conciliação…", data: { id: ins.data.id, href: `${ctx.base}/inteligencia/caixa/${ins.data.id}` } };
   } catch (e) {
-    if ((e as { digest?: string })?.digest?.startsWith("NEXT_REDIRECT")) throw e;
     return fail(e);
   }
 }

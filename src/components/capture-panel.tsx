@@ -86,7 +86,7 @@ export function CapturePanel({ ws, base, accounts, canImport, compact }: { ws: s
       </div>
       {canImport && (
         <Sheet title="Importar extrato bancário" trigger={<button type="button" disabled={!!busy} className="btn-secondary mt-2 h-11 w-full"><FileSpreadsheet size={18} className="text-lime" /> Importar extrato (OFX ou CSV)</button>}>
-          <ActionForm action={captureStatement} keepOpen>
+          <ActionForm action={captureStatement} keepOpen onDone={(st) => { const href = (st?.data as { href?: string } | undefined)?.href; if (href) window.location.assign(href); }}>
             <input type="hidden" name="ws" value={ws} />
             <p className="text-[13.5px] text-muted">No app ou site do banco, exporte o extrato em <b className="text-fg">OFX</b> (Money/Quicken) ou <b className="text-fg">CSV</b>. A Innovai compara cada linha com o que já está lançado e você confirma o que entra. Nada é importado automaticamente.</p>
             <label className="block"><span className="label">Conta do extrato</span>

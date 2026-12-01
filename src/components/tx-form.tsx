@@ -298,6 +298,11 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
               })() : null}
             </div>
           )}
+          {isCard && type === "expense" && (
+            <label className="flex items-start gap-2 text-[13.5px] text-muted"><input type="checkbox" name="outside_limit" value="1" className="mt-0.5 size-4 accent-lime" />
+              <span>Não consome o limite do cartão <span className="block text-[12px] text-faint">Entra na fatura, mas não ocupa o limite.</span></span>
+            </label>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             {!isCard && <label className="block"><span className="label">Forma de pagamento</span><select name="payment_method" className="input" value={method} onChange={(e) => setMethod(e.target.value)}><option value="">—</option>{PAYMENT_METHODS.filter((p) => p.value !== "credit").map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></label>}
             {refs.kind === "business" && contacts.length > 0 && <label className="block"><span className="label">{type === "income" ? "Cliente" : "Fornecedor"}</span><select name="contact_id" className="input" value={contact} onChange={(e) => setContact(e.target.value)}><option value="">—</option>{contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
