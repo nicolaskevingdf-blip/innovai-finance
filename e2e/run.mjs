@@ -437,6 +437,17 @@ await step("outro usuário não acessa dados de nenhum ambiente alheio", async (
   expect(up.error, "upload indevido");
 });
 
+await step("menu do celular fecha ao escolher uma página", async () => {
+  const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, storageState: await ctx.storageState() });
+  const mp = await m.newPage();
+  await mp.goto(wsP, { waitUntil: "networkidle" });
+  await mp.click("button[aria-label='Abrir menu']"); await mp.waitForSelector("dialog[open] >> text=Cartões");
+  await mp.click("dialog[open] a:has-text('Cartões')");
+  await mp.waitForURL(/\/cartoes/, { timeout: 15000 });
+  await mp.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 5000 });
+  await m.close();
+});
+
 console.log("Responsividade (320–430px)");
 await step("sem rolagem horizontal e sem valores cortados", async () => {
   const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, storageState: await ctx.storageState() });

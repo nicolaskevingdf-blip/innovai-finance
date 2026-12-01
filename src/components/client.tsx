@@ -22,7 +22,11 @@ export function Sheet({ trigger, title, children, wide, defaultOpen, onClose }: 
     <>
       {trigger && <span onClick={() => setOpen(true)} className="contents">{trigger}</span>}
       <dialog ref={ref} className="sheet" onClose={close} onClick={(e) => { if (e.target === ref.current) close(); }}>
-        <div role="document" className={clsx("fixed inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-[1.75rem] border-t border-line-strong bg-surface sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88dvh] sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.5rem] sm:border sm:pb-0", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}>
+        <div role="document" onClick={(e) => {
+          // menus e listas: ao tocar num link que muda de página, fecha a janela (links que abrem nova aba mantêm aberta)
+          const a = (e.target as Element).closest?.("a[href]") as HTMLAnchorElement | null;
+          if (a && a.target !== "_blank" && !e.metaKey && !e.ctrlKey && !e.shiftKey) close();
+        }} className={clsx("fixed inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-[1.75rem] border-t border-line-strong bg-surface sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88dvh] sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.5rem] sm:border sm:pb-0", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}>
           <div className="sticky top-0 z-10 border-b border-line bg-surface/95 px-5 pb-3 pt-2.5 backdrop-blur sm:pt-4">
             <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-line-strong sm:hidden" />
             <div className="flex items-center justify-between gap-3">
