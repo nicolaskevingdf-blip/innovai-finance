@@ -56,7 +56,20 @@ export async function recordUsage(feature: "interpret" | "assistant" | "document
 }
 
 /** Log de falha da IA sem conteúdo (tipo/status do erro apenas). */
-export function logAiFailure(feature: "interpret" | "assistant" | "document", e: unknown) {
-  const k = e instanceof Anthropic.APIError ? { error: e.constructor.name, status: e.status } : errorKind(e);
-  logEvent(k.status === 429 || (k.status ?? 0) >= 500 ? "warn" : "error", "ai.failure", { feature, ...k });
+/**
+ * Log de falha da IA sem conteúdo do usuário: classe, status HTTP, tipo do erro da API e a mensagem
+ * da própria API (que descreve o pedido, ex. "maxItems is not supported", nunca o documento).
+ * Devolve um código curto para registrar no item (ex.: "IA 400 invalid_request_error").
+ */
+export function logAiFailure(feature: "interpret" | "assistant" | "document", e: unknown): string | null {
+  if (e instanceof Anthropic.APIError) {
+    const body = (e.error ?? {}) as { error?: { type?: string; message?: string } };
+    const type = body.error?.type ?? null;
+    const apiMessage = (body.error?.message ?? "").slice(0, 300) || null;
+    logEvent(e.status === 429 || (e.status ?? 0) >= 500 ? "warn" : "error", "ai.failure", { feature, error: e.constructor.name, status: e.status ?? null, type, apiMessage });
+    return `IA ${e.status ?? "?"}${type ? ` ${type}` : ""}`;
+  }
+  const k = errorKind(e);
+  logEvent("error", "ai.failure", { feature, ...k });
+  return k.error ? `IA ${k.error}` : null;
 }

@@ -28,6 +28,10 @@ http.createServer((req, res) => {
     const marker = raw.match(/MOCK:(\w+)/)?.[1];
     const isDoc = !!j.output_config?.format?.schema?.properties?.is_financial_document;
     console.log(JSON.stringify({ n: calls, path: req.url, model: j.model, doc: isDoc, marker: marker ?? null }));
+    // Igual à API real: restrições não suportadas no esquema de saída estruturada geram 400
+    const schemaText = JSON.stringify(j.output_config?.format?.schema ?? {});
+    const bad = schemaText.match(/"(maxItems|minItems|minimum|maximum|multipleOf|minLength|maxLength)"/);
+    if (bad) { res.writeHead(400, { "content-type": "application/json" }); res.end(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: `output_config.format.schema: '${bad[1]}' is not supported` } })); return; }
     if (marker === "FALHA") { res.writeHead(500, { "content-type": "application/json" }); res.end(JSON.stringify({ type: "error", error: { type: "api_error", message: "mock" } })); return; }
     // texto livre: devolve campos nulos (o app usa a interpretação local, que é o que se quer testar)
     const out = isDoc ? (DOCS[marker] ?? doc({})) : { type: null, amount: null, date: today, description: "", category: null, payment_method: null, installments: null };

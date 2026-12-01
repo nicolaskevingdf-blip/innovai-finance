@@ -52,7 +52,7 @@ const SCHEMA = {
     installments: { type: ["integer", "null"], description: "Número de parcelas, se parcelado" },
     payer_name: { type: ["string", "null"], description: "Pagador/origem (comprovantes de Pix/TED/boleto)" },
     payee_name: { type: ["string", "null"], description: "Recebedor/destino (comprovantes de Pix/TED)" },
-    items: { type: "array", maxItems: 40, items: { type: "object", additionalProperties: false, required: ["description", "quantity", "unit_price", "total"], properties: { description: { type: "string" }, quantity: { type: ["number", "null"] }, unit_price: { type: ["number", "null"] }, total: { type: ["number", "null"] } } } },
+    items: { type: "array", description: "Itens da nota (até 40; o servidor descarta o excesso)", items: { type: "object", additionalProperties: false, required: ["description", "quantity", "unit_price", "total"], properties: { description: { type: "string" }, quantity: { type: ["number", "null"] }, unit_price: { type: ["number", "null"] }, total: { type: ["number", "null"] } } } },
     category: { type: ["string", "null"], description: "Exatamente um nome da lista de categorias fornecida, ou null" },
     confidence: { type: "object", additionalProperties: false, required: ["total", "date", "merchant"], properties: { total: { type: "string", enum: ["high", "medium", "low"] }, date: { type: "string", enum: ["high", "medium", "low"] }, merchant: { type: "string", enum: ["high", "medium", "low"] } } },
   },
@@ -198,9 +198,9 @@ async function processDocument(ctx: WorkspaceCtx, sb: SB, inboxId: string, parse
       s = normalizeExtraction(JSON.parse(textOf(msg)) as RawExtraction, { today: todayISO(), categoryNames: (cats ?? []).map((c) => c.name), qrKey });
       engine = "claude";
     } catch (e) {
-      logAiFailure("document", e);
+      const code = logAiFailure("document", e);
       const draft = blankDraft(fileDups);
-      await finishItem(sb, inboxId, { status: "error", error: "A leitura automática falhou.", suggestion: draft, confidence: "low" });
+      await finishItem(sb, inboxId, { status: "error", error: `A leitura automática falhou${code ? ` (${code})` : ""}.`.slice(0, 200), suggestion: draft, confidence: "low" });
       return { ...empty, draft, duplicates: fileDups, engine: "none", notice: NOTICE.failed };
     }
   }
