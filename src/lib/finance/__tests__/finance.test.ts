@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addMonths, fmtDateTime, monthEnd, todayISO, weekStart, isISODate } from "../dates";
 import { parseMoneyInput, toCents, formatBRL } from "../money";
-import { buildInvoices, cardLimit, invoiceDueDate, invoiceMonthFor, planCardPurchase, splitInstallments } from "../cards";
+import { buildInvoices, cardLimit, invoiceClosingDate, invoiceDueDate, invoiceMonthFor, planCardPurchase, splitInstallments } from "../cards";
 import { accountBalance, cashMovements, summarize } from "../ledger";
 import { obligationStatus, obligationTotals, planSettlement } from "../obligations";
 import { forecastItems, projectCashflow } from "../cashflow";
@@ -49,13 +49,19 @@ describe("dinheiro", () => {
 
 describe("cartão de crédito", () => {
   it("define a fatura pela data de fechamento", () => {
-    expect(invoiceMonthFor("2026-11-04", 5)).toBe("2026-11-01");
-    expect(invoiceMonthFor("2026-11-05", 5)).toBe("2026-12-01");
-    expect(invoiceMonthFor("2026-12-20", 5)).toBe("2027-01-01");
+    expect(invoiceMonthFor("2026-11-04", 5, 12)).toBe("2026-11-01");
+    expect(invoiceMonthFor("2026-11-05", 5, 12)).toBe("2026-12-01");
+    expect(invoiceMonthFor("2026-12-20", 5, 12)).toBe("2027-01-01");
   });
-  it("vencimento antes do fechamento cai no mês seguinte", () => {
+  it("a fatura tem o nome do mês do vencimento (como nos bancos)", () => {
     expect(invoiceDueDate("2026-11-01", 5, 12)).toBe("2026-11-12");
-    expect(invoiceDueDate("2026-11-01", 25, 5)).toBe("2026-12-05");
+    // fecha dia 28, vence dia 10: compra de 15/11 fecha em 28/11 e vence em 10/12 → fatura de dezembro
+    expect(invoiceMonthFor("2026-11-15", 28, 10)).toBe("2026-12-01");
+    expect(invoiceDueDate("2026-12-01", 28, 10)).toBe("2026-12-10");
+    expect(invoiceClosingDate("2026-12-01", 28, 10)).toBe("2026-11-28");
+    // compra no dia do fechamento ou depois vai para a fatura de janeiro (vence 10/01)
+    expect(invoiceMonthFor("2026-11-28", 28, 10)).toBe("2027-01-01");
+    expect(invoiceMonthFor("2026-12-20", 28, 10)).toBe("2027-01-01");
   });
   it("parcelas somam exatamente o total", () => {
     const p = splitInstallments(10000, 3);
@@ -64,7 +70,7 @@ describe("cartão de crédito", () => {
     expect(() => splitInstallments(100, 0)).toThrow();
   });
   it("gera parcelas em faturas consecutivas", () => {
-    const plan = planCardPurchase({ purchaseDate: "2026-11-20", totalCents: 120000, installments: 12, closingDay: 5 });
+    const plan = planCardPurchase({ purchaseDate: "2026-11-20", totalCents: 120000, installments: 12, closingDay: 5, dueDay: 12 });
     expect(plan[0].invoiceMonth).toBe("2026-12-01");
     expect(plan[11].invoiceMonth).toBe("2027-11-01");
     expect(plan.every((x) => x.amount === 10000)).toBe(true);
@@ -81,7 +87,7 @@ describe("cartão de crédito", () => {
     expect(cardLimit(card, txs).used).toBe(0);
   });
   it("limite considera parcelas futuras", () => {
-    const plan = planCardPurchase({ purchaseDate: "2026-11-20", totalCents: 60000, installments: 6, closingDay: 5 });
+    const plan = planCardPurchase({ purchaseDate: "2026-11-20", totalCents: 60000, installments: 6, closingDay: 5, dueDay: 12 });
     const txs = plan.map((p) => tx({ cardId: "c1", accountId: null, invoiceMonth: p.invoiceMonth, competenceDate: p.invoiceMonth, amount: p.amount }));
     const l = cardLimit(card, txs);
     expect(l.used).toBe(60000);

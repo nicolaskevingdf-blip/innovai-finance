@@ -15,7 +15,7 @@ export function CardForm({ ws, c }: { ws: string; c?: { id: string; name: string
         <label className="block"><span className="label">Dia de fechamento</span><input type="number" name="closing_day" min={1} max={28} defaultValue={c?.closingDay} className="input" /></label>
         <label className="block"><span className="label">Dia de vencimento</span><input type="number" name="due_day" min={1} max={28} defaultValue={c?.dueDay} className="input" /></label>
       </div>
-      <p className="text-[12.5px] text-faint">Compras feitas a partir do dia de fechamento entram na fatura do mês seguinte.</p>
+      <p className="text-[12.5px] text-faint">Compras feitas a partir do dia de fechamento entram na próxima fatura. Cada fatura leva o nome do mês em que vence (ex.: fecha 28/11 e vence 10/12 → fatura de dezembro).</p>
       <Submit className="w-full">{c ? "Salvar" : "Adicionar cartão"}</Submit>
     </ActionForm>
   );

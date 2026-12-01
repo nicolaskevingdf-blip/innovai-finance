@@ -2,25 +2,29 @@ import { addMonths, iso, parts, type ISODate } from "./dates";
 import type { Card, Tx } from "./types";
 
 /**
- * Fatura a que pertence uma compra. Convenção: a fatura do mês M fecha no dia
- * `closingDay` de M. Compras feitas a partir do dia de fechamento entram na
- * fatura seguinte. Retorna o 1º dia do mês da fatura.
+ * Faturas recebem o nome do MÊS DO VENCIMENTO, como nos bancos ("fatura de dezembro" vence em dezembro).
+ *  - Vencimento depois do fechamento (fecha 5, vence 12): fecha e vence no mesmo mês.
+ *  - Vencimento antes/no dia do fechamento (fecha 28, vence 10): fecha no mês anterior ao vencimento.
+ * Compras a partir do dia de fechamento entram na fatura seguinte. Retorna o 1º dia do mês da fatura.
  */
-export function invoiceMonthFor(purchase: ISODate, closingDay: number): ISODate {
+const dueNextMonth = (closingDay: number, dueDay: number) => dueDay <= closingDay;
+
+export function invoiceMonthFor(purchase: ISODate, closingDay: number, dueDay: number): ISODate {
   const { y, m, d } = parts(purchase);
-  return d >= closingDay ? iso(y, m + 1, 1) : iso(y, m, 1);
+  const closesIn = d >= closingDay ? m + 1 : m; // mês em que a fatura desta compra fecha
+  return iso(y, closesIn + (dueNextMonth(closingDay, dueDay) ? 1 : 0), 1);
 }
 
 /** Data de fechamento da fatura do mês informado. */
-export function invoiceClosingDate(invoiceMonth: ISODate, closingDay: number): ISODate {
+export function invoiceClosingDate(invoiceMonth: ISODate, closingDay: number, dueDay: number): ISODate {
   const { y, m } = parts(invoiceMonth);
-  return iso(y, m, closingDay);
+  return iso(y, m - (dueNextMonth(closingDay, dueDay) ? 1 : 0), closingDay);
 }
 
-/** Vencimento: se o dia de vencimento for depois do fechamento, vence no mesmo mês; senão, no mês seguinte. */
-export function invoiceDueDate(invoiceMonth: ISODate, closingDay: number, dueDay: number): ISODate {
+/** Vencimento: sempre no mês que dá nome à fatura. */
+export function invoiceDueDate(invoiceMonth: ISODate, _closingDay: number, dueDay: number): ISODate {
   const { y, m } = parts(invoiceMonth);
-  return dueDay > closingDay ? iso(y, m, dueDay) : iso(y, m + 1, dueDay);
+  return iso(y, m, dueDay);
 }
 
 /** Divide o total em N parcelas; a diferença de centavos fica na primeira parcela. */
@@ -51,8 +55,8 @@ export interface InstallmentPlanItem {
   date: ISODate;
 }
 
-export function planCardPurchase(params: { purchaseDate: ISODate; totalCents: number; installments: number; closingDay: number }): InstallmentPlanItem[] {
-  const first = invoiceMonthFor(params.purchaseDate, params.closingDay);
+export function planCardPurchase(params: { purchaseDate: ISODate; totalCents: number; installments: number; closingDay: number; dueDay: number }): InstallmentPlanItem[] {
+  const first = invoiceMonthFor(params.purchaseDate, params.closingDay, params.dueDay);
   return splitInstallments(params.totalCents, params.installments).map((amount, i) => ({
     number: i + 1,
     total: params.installments,
@@ -81,7 +85,7 @@ export function buildInvoices(card: Card, txs: Tx[], today: ISODate): Invoice[] 
   const get = (month: ISODate) => {
     let inv = byMonth.get(month);
     if (!inv) {
-      inv = { month, closingDate: invoiceClosingDate(month, card.closingDay), dueDate: invoiceDueDate(month, card.closingDay, card.dueDay), total: 0, paid: 0, remaining: 0, status: "open", items: [] };
+      inv = { month, closingDate: invoiceClosingDate(month, card.closingDay, card.dueDay), dueDate: invoiceDueDate(month, card.closingDay, card.dueDay), total: 0, paid: 0, remaining: 0, status: "open", items: [] };
       byMonth.set(month, inv);
     }
     return inv;
@@ -97,7 +101,7 @@ export function buildInvoices(card: Card, txs: Tx[], today: ISODate): Invoice[] 
       get(t.invoiceMonth).paid += t.amount;
     }
   }
-  const currentOpen = invoiceMonthFor(today, card.closingDay);
+  const currentOpen = invoiceMonthFor(today, card.closingDay, card.dueDay);
   for (const inv of byMonth.values()) {
     inv.remaining = Math.max(0, inv.total - inv.paid);
     if (inv.total > 0 && inv.remaining === 0) inv.status = "paid";
@@ -142,4 +146,4 @@ export function cardLimit(card: Card, txs: Tx[]) {
   return { limit: card.limit, used, usedRaw, adjustment, debt, outside, available: card.limit - used, usagePct: card.limit ? (used / card.limit) * 100 : 0 };
 }
 
-export const currentInvoiceMonth = (card: Card, today: ISODate) => invoiceMonthFor(today, card.closingDay);
+export const currentInvoiceMonth = (card: Card, today: ISODate) => invoiceMonthFor(today, card.closingDay, card.dueDay);

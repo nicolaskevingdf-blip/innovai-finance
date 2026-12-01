@@ -65,9 +65,9 @@ export async function createTransaction(_: ActionState, fd: FormData): Promise<A
       rows.push({ ...base, type: "transfer", status: "paid", amount: db(f.amount), account_id: f.account_id, to_account_id: f.to_account_id, date: f.date, competence_date: f.date, paid_at: f.date, category_id: null });
     } else if (f.type === "expense" && f.card_id) {
       // Compra no cartão: gera as parcelas nas faturas correspondentes
-      const { data: card } = await sb.from("credit_cards").select("closing_day").eq("id", f.card_id).eq("workspace_id", f.ws).single();
+      const { data: card } = await sb.from("credit_cards").select("closing_day, due_day").eq("id", f.card_id).eq("workspace_id", f.ws).single();
       if (!card) return { error: "Cartão não encontrado." };
-      const plan = planCardPurchase({ purchaseDate: f.date, totalCents: installmentAmounts(f.amount, f.installments, f.amount_mode).total, installments: f.installments, closingDay: card.closing_day });
+      const plan = planCardPurchase({ purchaseDate: f.date, totalCents: installmentAmounts(f.amount, f.installments, f.amount_mode).total, installments: f.installments, closingDay: card.closing_day, dueDay: card.due_day });
       const group = plan.length > 1 ? crypto.randomUUID() : null;
       for (const p of plan)
         rows.push({ ...base, type: "expense", status: "paid", amount: db(p.amount), card_id: f.card_id, account_id: null, invoice_month: p.invoiceMonth, date: p.date, competence_date: p.invoiceMonth, payment_method: "credit",
@@ -222,8 +222,8 @@ export async function createRefund(_: ActionState, fd: FormData): Promise<Action
     if (f.amount > available) return { error: `O estorno não pode ultrapassar ${(available / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} (valor ainda não estornado).` };
     const row: Record<string, unknown> = { workspace_id: f.ws, type: "refund", status: "paid", amount: db(f.amount), description: `Estorno: ${t.description}`.slice(0, 140), category_id: t.category_id, contact_id: t.contact_id, parent_id: t.id, date: f.date, tags: t.tags, created_by: (await sb.auth.getUser()).data.user!.id };
     if (t.card_id) {
-      const card = check(await sb.from("credit_cards").select("closing_day").eq("id", t.card_id).single());
-      const inv = invoiceMonthFor(f.date, card.closing_day);
+      const card = check(await sb.from("credit_cards").select("closing_day, due_day").eq("id", t.card_id).single());
+      const inv = invoiceMonthFor(f.date, card.closing_day, card.due_day);
       Object.assign(row, { card_id: t.card_id, account_id: null, invoice_month: inv, competence_date: inv, payment_method: "credit" });
     } else {
       Object.assign(row, { account_id: t.account_id, competence_date: f.date, paid_at: f.date, payment_method: t.payment_method });

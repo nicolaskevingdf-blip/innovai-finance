@@ -25,7 +25,7 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
 const p = await ctx.newPage();
 const errors = [];
-p.on("pageerror", (e) => errors.push(e.message));
+p.on("pageerror", (e) => errors.push(`${e.message.slice(0, 60)} @ ${p.url().replace(/[0-9a-f-]{36}/g, ":id")}`));
 const email = `e2e${Date.now()}@teste.dev`, password = "senha12345";
 const dialog = "dialog[open]";
 const openSheet = async (name) => { await p.getByRole("button", { name }).first().click(); await p.waitForSelector(dialog); };
@@ -285,7 +285,7 @@ await step("reenviar o mesmo extrato não duplica nada", async () => {
   await p.waitForSelector("[data-testid=statement-line]");
   expect((await p.locator("[data-testid=statement-line]:has-text('Já importada')").count()) === 3, "linhas já importadas não reconhecidas");
   await p.click("button:has-text('Confirmar importação')");
-  await p.waitForSelector("text=Nada foi importado", { timeout: 20000 });
+  await p.waitForSelector("text=0 lançamento(s) criados ou baixados", { timeout: 20000 });
   expect((await countTx()) === before, "reimportação duplicou lançamentos");
 });
 await step("extrato CSV é lido; PDF e arquivo inválido são recusados com orientação", async () => {
@@ -387,6 +387,23 @@ await step("compra fora do limite e ajuste manual do limite do cartão", async (
   await openSheet("Ajustar limite");
   await p.click(`${dialog} button:has-text("Remover ajuste manual")`);
   await p.waitForFunction(() => !document.querySelector("[data-testid=limit-adjust]")?.textContent?.includes("Ajuste manual"), null, { timeout: 20000 });
+});
+
+await step("fatura tem o nome do mês do vencimento (fecha 28, vence 10)", async () => {
+  await p.goto(wsP + "/cartoes", { waitUntil: "networkidle" });
+  const { data: before } = await sbUser.from("transactions").select("id, invoice_month").eq("workspace_id", wsP.split("/w/")[1]).not("invoice_month", "is", null).order("id");
+  await openSheet("Editar Visa");
+  await p.fill(`${dialog} input[name=closing_day]`, "28"); await p.fill(`${dialog} input[name=due_day]`, "10");
+  await p.click(`${dialog} button:has-text("Salvar")`);
+  await p.waitForSelector("text=fecha dia 28, vence dia 10", { timeout: 15000 });
+  const { data: after } = await sbUser.from("transactions").select("id, invoice_month").eq("workspace_id", wsP.split("/w/")[1]).not("invoice_month", "is", null).order("id");
+  const shifted = after.every((t, i) => { const b = before[i].invoice_month; const d = new Date(b + "T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + 1); return t.invoice_month === d.toISOString().slice(0, 10); });
+  expect(shifted && after.length === before.length, "faturas existentes deveriam avançar um mês");
+  await p.goto(wsP + "/cartoes", { waitUntil: "networkidle" });
+  const head = await text("main");
+  const m = head.match(/Fatura (\w+) de (\d{4})[\s\S]*?vence (\d{2})\/(\d{2})\/(\d{4})/i);
+  const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  expect(m && m[3] === "10" && MES[Number(m[4]) - 1] === m[1].toLowerCase() && m[2] === m[5], "fatura deveria vencer no próprio mês: " + (m?.[0] ?? "?").replace(/\s+/g, " ").slice(0, 80));
 });
 
 console.log("Fluxo empresarial");
