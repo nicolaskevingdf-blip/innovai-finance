@@ -347,3 +347,22 @@ describe("fluxos por conta (fonte única para telas e relatórios)", () => {
     expect(accountFlows(txs, "a1", "2026-11-01", "2026-11-30")).toEqual({ income: 10000, expense: 4000, transferIn: 200, transferOut: 500 });
   });
 });
+
+describe("compromissos por mês", () => {
+  it("separa contas, faturas e receitas pelo mês do vencimento, sem duplicar parcelas", async () => {
+    const { monthlyCommitments } = await import("../cashflow");
+    const card = { id: "k", name: "Visa", bank: null, limit: 100000, closingDay: 28, dueDay: 10 };
+    const txs = [
+      tx({ status: "pending", dueDate: "2026-11-05", amount: 5000, description: "Vencida" }),
+      tx({ status: "pending", dueDate: "2026-12-15", amount: 12000, description: "Aluguel" }),
+      tx({ type: "income", status: "pending", dueDate: "2026-12-20", amount: 300000 }),
+      tx({ cardId: "k", accountId: null, invoiceMonth: "2026-12-01", competenceDate: "2026-12-01", amount: 10000, installmentGroup: "g", installmentNumber: 1, installmentTotal: 2 }),
+      tx({ cardId: "k", accountId: null, invoiceMonth: "2027-01-01", competenceDate: "2027-01-01", amount: 10000, installmentGroup: "g", installmentNumber: 2, installmentTotal: 2 }),
+    ];
+    const m = monthlyCommitments(txs, [card], "2026-11-20", 3);
+    expect(m.map((x) => x.month)).toEqual(["2026-11-01", "2026-12-01", "2027-01-01"]);
+    expect(m[0]).toMatchObject({ bills: 5000, overdue: 5000, cards: 0 });
+    expect(m[1]).toMatchObject({ bills: 12000, cards: 10000, income: 300000 });
+    expect(m[2]).toMatchObject({ cards: 10000, bills: 0 });
+  });
+});

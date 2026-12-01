@@ -1,4 +1,4 @@
-import { addDays, monthStart, weekStart, type ISODate } from "./dates";
+import { addDays, addMonths, monthEnd, monthStart, weekStart, type ISODate } from "./dates";
 import { buildInvoices } from "./cards";
 import type { Card, Tx } from "./types";
 
@@ -82,4 +82,25 @@ export function projectCashflow(params: { startBalance: number; items: FlowItem[
     b.belowMin = min !== undefined && b.closing < min;
   }
   return { buckets: out, lowest, riskStart };
+}
+
+export interface MonthCommitment { month: ISODate; bills: number; cards: number; income: number; overdue: number }
+
+/**
+ * Compromissos por mês de vencimento (a partir do mês atual): contas pendentes (inclui recorrências já geradas),
+ * faturas de cartão em aberto e receitas previstas. Vencidos entram no mês atual. Só lançamentos reais; nada estimado.
+ */
+export function monthlyCommitments(txs: Tx[], cards: Card[], today: ISODate, months = 4): MonthCommitment[] {
+  const first = monthStart(today);
+  const out: MonthCommitment[] = Array.from({ length: months }, (_, i) => ({ month: addMonths(first, i), bills: 0, cards: 0, income: 0, overdue: 0 }));
+  const until = monthEnd(addMonths(first, months - 1));
+  for (const it of forecastItems(txs, cards, today, until)) {
+    const b = out.find((m) => m.month === monthStart(it.date));
+    if (!b) continue;
+    if (it.kind === "card_invoice") b.cards += -it.amount;
+    else if (it.amount < 0) b.bills += -it.amount;
+    else b.income += it.amount;
+    if (it.overdue && it.amount < 0) b.overdue += -it.amount;
+  }
+  return out;
 }

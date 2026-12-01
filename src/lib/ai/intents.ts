@@ -3,6 +3,7 @@ import { formatBRL, parseMoneyInput } from "../finance/money";
 import { summarize } from "../finance/ledger";
 import { personalSnapshot, businessSnapshot } from "../finance/snapshot";
 import { forecastItems, projectCashflow } from "../finance/cashflow";
+import { buildInvoices, cardLimit, currentInvoiceMonth, invoiceClosingDate, invoiceDueDate } from "../finance/cards";
 import type { Account, Card, Category, Tx } from "../finance/types";
 
 export interface IntentData {
@@ -52,6 +53,47 @@ export function answerDeterministic(question: string, d: IntentData): string | n
     if (!n) return `Não encontrei lançamentos em ${catByName.name} ${P.label}.`;
     return `${catByName.kind === "income" ? "Você recebeu" : "Você gastou"} ${formatBRL(v)} com ${catByName.name} ${P.label}, em ${n} lançamento(s) (inclui pendentes e compras no cartão pela fatura).`;
   }
+  // Cartões: fatura atual, limite e parcelas futuras (antes de "saldo"/"a pagar", que também casariam)
+  if (/(cartao|cartoes|fatura)/.test(q) && d.cards.length) {
+    const lines = d.cards.map((c) => {
+      const lim = cardLimit(c, d.txs);
+      const inv = buildInvoices(c, d.txs, d.today);
+      const cur = currentInvoiceMonth(c, d.today);
+      const now = inv.find((i) => i.month === cur);
+      const next = inv.filter((i) => i.month > cur && i.remaining > 0).slice(0, 3);
+      const unpaidPast = inv.filter((i) => i.month < cur && i.remaining > 0).reduce((t, i) => t + i.remaining, 0);
+      return `• ${c.name}: fatura de ${fmtMonth(cur)} ${formatBRL(now?.total ?? 0)} (fecha ${fmtDate(invoiceClosingDate(cur, c.closingDay, c.dueDay))}, vence ${fmtDate(invoiceDueDate(cur, c.closingDay, c.dueDay))})`
+        + `${unpaidPast ? `; faturas anteriores em aberto ${formatBRL(unpaidPast)}` : ""}`
+        + `. Limite disponível ${formatBRL(lim.available)} de ${formatBRL(lim.limit)}.`
+        + (next.length ? ` Próximas: ${next.map((i) => `${fmtMonth(i.month)} ${formatBRL(i.remaining)}`).join(", ")}.` : "");
+    });
+    const total = d.cards.reduce((t, c) => t + cardLimit(c, d.txs).debt, 0);
+    return `Total comprometido nos cartões (faturas atual e futuras, já descontados os pagamentos): ${formatBRL(total)}.\n${lines.join("\n")}`;
+  }
+  // Total gasto / recebido no período (sem categoria)
+  if (/(quanto (eu )?(gastei|gastamos|saiu|paguei|despesas?)|total de (gastos|despesas))/.test(q)) {
+    const s = summarize(d.txs, P.from, P.to, { includePending: true });
+    const paid = summarize(d.txs, P.from, P.to, { includePending: false });
+    if (!s.count) return `Ainda não há despesas registradas ${P.label}.`;
+    return `Despesas ${P.label}: ${formatBRL(s.expense)}${s.expense !== paid.expense ? ` (${formatBRL(paid.expense)} já pagos; o restante está pendente ou em fatura)` : ""}. Compras no cartão contam pelo mês da fatura. Transferências e pagamentos de fatura não entram.`;
+  }
+  if (/(quanto (eu )?(recebi|ganhei|entrou|faturei)|total de (receitas|entradas))/.test(q)) {
+    const s = summarize(d.txs, P.from, P.to, { includePending: true });
+    const got = summarize(d.txs, P.from, P.to, { includePending: false });
+    return `Receitas ${P.label}: ${formatBRL(s.income)}${s.income !== got.income ? ` (${formatBRL(got.income)} já recebidos; o restante ainda está a receber)` : ""}.`;
+  }
+  // Quanto posso gastar (sem valor informado)
+  if (/(quanto (eu )?posso gastar|quanto (ainda )?(tenho|resta) (para|pra) gastar|disponivel para gastar)/.test(q) && !/\d/.test(q)) {
+    if (d.kind === "personal") {
+      const s = personalSnapshot({ accounts: d.accounts, txs: d.txs, cards: d.cards, today: d.today, balances: d.balances });
+      const { y, m, d: day } = parts(d.today);
+      const daysLeft = daysInMonth(y, m) - day + 1;
+      if (s.availableEstimate <= 0) return `Seu disponível estimado é ${formatBRL(s.availableEstimate)}: os compromissos até o fim do mês (${formatBRL(s.committed)}) já consomem o saldo de ${formatBRL(s.totalBalance)}. Evite novos gastos até entrar mais dinheiro.`;
+      return `Até o fim do mês você pode gastar cerca de ${formatBRL(s.availableEstimate)} (${formatBRL(Math.floor(s.availableEstimate / daysLeft))} por dia nos ${daysLeft} dias restantes). Conta: saldo ${formatBRL(s.totalBalance)} − ${formatBRL(s.committed)} em contas e faturas que vencem até o fim do mês. É uma estimativa: não inclui receitas futuras nem gastos ainda não registrados.`;
+    }
+    const b = businessSnapshot({ accounts: d.accounts, txs: d.txs, categories: d.categories, today: d.today, balances: d.balances });
+    return `Capital de giro estimado para 30 dias: ${formatBRL(b.workingCapital30)} (saldo ${formatBRL(b.balance)} + a receber − a pagar em 30 dias). Estimativa baseada só no que está cadastrado.`;
+  }
   // Onde estou gastando mais / maior despesa
   if (/(gastando mais|maior(es)? despesa|maior gasto|mais gast|principais gastos)/.test(q)) {
     const s = summarize(d.txs, P.from, P.to, { includePending: true });
@@ -61,11 +103,13 @@ export function answerDeterministic(question: string, d: IntentData): string | n
     return `Maiores despesas ${P.label}:\n` + top.map(([id, v], i) => `${i + 1}. ${id ? names.get(id) ?? "—" : "Sem categoria"}: ${formatBRL(v)} (${Math.round((v / s.expense) * 100)}%)`).join("\n") + `\nTotal: ${formatBRL(s.expense)}.`;
   }
   // Contas a pagar / receber
-  if (/(para pagar|a pagar|contas pendentes|tenho de contas|temos para pagar|vencimentos?)/.test(q)) {
-    const items = forecastItems(d.txs, d.cards, d.today, addDays(d.today, 30)).filter((i) => i.amount < 0);
-    if (!items.length) return "Não há contas a pagar registradas para os próximos 30 dias.";
+  if (/(para pagar|a pagar|contas pendentes|tenho de contas|temos para pagar|vencimentos?|vence[mr]?\b|vencendo)/.test(q)) {
+    const days = /\bhoje\b/.test(q) ? 0 : /amanha/.test(q) ? 1 : /semana/.test(q) ? 7 : /(15|quinze) dias/.test(q) ? 15 : 30;
+    const label = days === 0 ? "hoje" : days === 1 ? "até amanhã" : days === 7 ? "nos próximos 7 dias" : `nos próximos ${days} dias`;
+    const items = forecastItems(d.txs, d.cards, d.today, addDays(d.today, days)).filter((i) => i.amount < 0);
+    if (!items.length) return `Não há contas a pagar registradas ${label}.`;
     const tot = items.reduce((s, i) => s - i.amount, 0), over = items.filter((i) => i.overdue).reduce((s, i) => s - i.amount, 0);
-    return `Nos próximos 30 dias há ${formatBRL(tot)} a pagar em ${items.length} compromisso(s)${over ? `, incluindo ${formatBRL(over)} já vencidos` : ""}.\nPróximos: ` + items.slice(0, 4).map((i) => `${i.label} (${fmtDate(i.date)}, ${formatBRL(-i.amount)})`).join("; ") + ".";
+    return `${label.charAt(0).toUpperCase() + label.slice(1)}: ${formatBRL(tot)} a pagar em ${items.length} compromisso(s)${over ? `, incluindo ${formatBRL(over)} já vencidos` : ""}.\n` + items.slice(0, 6).map((i) => `• ${i.label}: ${formatBRL(-i.amount)} (${i.overdue ? "venceu" : "vence"} ${fmtDate(i.date)})`).join("\n");
   }
   if (/(a receber|para receber|recebimentos)/.test(q)) {
     const items = forecastItems(d.txs, [], d.today, addDays(d.today, 90)).filter((i) => i.amount > 0);
@@ -126,8 +170,12 @@ export function answerDeterministic(question: string, d: IntentData): string | n
     const day = parts(d.today).d;
     const cur = summarize(d.txs, ms, d.today, { includePending: true });
     const prev = summarize(d.txs, pm, addDays(pm, Math.min(day, daysInMonth(parts(pm).y, parts(pm).m)) - 1), { includePending: true });
-    if (!prev.count) return "Não há lançamentos no mês anterior para comparar.";
     const v = (a: number, b: number) => (b ? `${a >= b ? "+" : ""}${Math.round(((a - b) / b) * 100)}%` : "—");
+    if (!prev.count) {
+      const full = summarize(d.txs, pm, monthEnd(pm), { includePending: true });
+      if (!full.count) return "Não há lançamentos no mês anterior para comparar.";
+      return `${fmtMonth(pm, true)} inteiro: receitas ${formatBRL(full.income)}, despesas ${formatBRL(full.expense)}, resultado ${formatBRL(full.net)}. Este mês até hoje (dia ${day}): receitas ${formatBRL(cur.income)}, despesas ${formatBRL(cur.expense)}. Ainda é cedo para comparar no mesmo ponto do mês, porque até o dia ${day} do mês anterior não havia lançamentos.`;
+    }
     return `Comparando até o dia ${day}: receitas ${formatBRL(cur.income)} (${v(cur.income, prev.income)} vs mês anterior) e despesas ${formatBRL(cur.expense)} (${v(cur.expense, prev.expense)}). Resultado: ${formatBRL(cur.net)} vs ${formatBRL(prev.net)}.`;
   }
   // Metas
@@ -163,6 +211,6 @@ export function answerDeterministic(question: string, d: IntentData): string | n
 }
 
 export const SUGGESTIONS = {
-  personal: ["Quanto gastei com alimentação este mês?", "Onde estou gastando mais?", "Quanto tenho de contas para pagar?", "Quanto devo gastar por semana?", "Posso comprar algo de 800 reais?", "Quando atingirei minha meta?", "Como estou em relação ao mês passado?"],
+  personal: ["Quanto gastei este mês?", "Quanto posso gastar até o fim do mês?", "Onde estou gastando mais?", "Quais contas vencem esta semana?", "Quanto tenho comprometido nos cartões?", "Como estou em relação ao mês passado?", "Como está minha meta?", "Posso comprar algo de 800 reais?"],
   business: ["Quanto faturamos neste mês?", "Qual nossa maior despesa?", "Quanto temos para pagar?", "Quanto temos para receber?", "Como está nosso fluxo de caixa?", "Quanto podemos retirar?", "Quanto precisamos faturar para cobrir as despesas?"],
 };

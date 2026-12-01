@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowDownLeft, ArrowUpRight, Building2 } from "lucide-react";
 import { Badge, Card, CardHeader, Empty, Help, MiniStat, Money, Notice, Progress, SectionTitle, Stat } from "@/components/ui";
 import { BalanceArea, MonthlyBars } from "@/components/charts-lazy";
-import { FirstSteps } from "@/components/first-steps";
+import { FirstSteps, GUIDE_KEY } from "@/components/first-steps";
+import { createClient } from "@/lib/supabase/server";
 import { InsightCard } from "@/components/insight-card";
 import { loadLedger } from "@/lib/data/ledger";
 import { loadInsights } from "@/lib/data/insights";
@@ -19,6 +20,7 @@ const link = "text-[13px] font-medium text-muted hover:text-fg";
 export async function BusinessDashboard({ ctx }: { ctx: WorkspaceCtx }) {
   const L = await loadLedger(ctx.ws.id);
   const insights = await loadInsights(ctx, L);
+  const { data: guide } = await (await createClient()).from("insight_dismissals").select("insight_key").eq("workspace_id", ctx.ws.id).eq("user_id", ctx.userId).eq("insight_key", GUIDE_KEY);
   const st = ctx.ws.settings as { min_cash?: number; withdrawal_limit?: number };
   const b = businessSnapshot({ accounts: L.accounts, txs: L.txs, categories: L.categories, today: L.today, balances: L.balances });
   const items = forecastItems(L.txs, L.cards, L.today, addDays(L.today, 60));
@@ -52,7 +54,7 @@ export async function BusinessDashboard({ ctx }: { ctx: WorkspaceCtx }) {
           <h1 className="truncate text-[21px] font-bold leading-tight sm:text-[28px]">{ctx.ws.trade_name || ctx.ws.name}</h1>
         </div>
       </header>
-      <FirstSteps steps={[
+      <FirstSteps ws={ctx.ws.id} hidden={!!guide?.length} steps={[
         { label: "Conta da empresa configurada", hint: "Banco e caixa da loja, com o saldo atual.", done: L.accounts.length > 0, href: `${ctx.base}/contas` },
         { label: "Registre a primeira venda", hint: "Toque no + e escolha Receita, ou use Vendas do dia no Caixa.", done: L.txs.some((t) => t.type === "income"), href: `${ctx.base}/caixa` },
         { label: "Cadastre uma conta a pagar", hint: "Aluguel, fornecedores, impostos: o fluxo de caixa passa a prever os vencimentos.", done: L.txs.some((t) => t.type === "expense" && t.status === "pending"), href: `${ctx.base}/financeiro?aba=pagar`, optional: true },

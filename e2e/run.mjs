@@ -48,9 +48,15 @@ await step("cadastro e onboarding pessoal", async () => {
   wsP = p.url();
 });
 await step("primeiros passos guiam o novo usuário", async () => {
-  await p.waitForSelector("text=Primeiros passos");
+  await p.waitForSelector("text=Vamos preparar sua Innovai");
   const body = await text("main");
   expect(body.includes("Registre seu primeiro lançamento"), "guia deveria pedir o primeiro lançamento");
+  expect(!body.includes("Sem orçamento neste mês"), "usuário novo não deveria ver quadros vazios de orçamento/metas");
+  await p.goto(wsP + "/movimentacoes", { waitUntil: "networkidle" });
+  await p.waitForSelector("text=Você ainda não possui movimentações");
+  expect(await p.$("button:has-text('Adicionar movimentação')"), "estado vazio sem ação");
+  expect(!(await p.$("text=Exportar (Excel/CSV)")), "exportar não deveria aparecer sem dados");
+  await p.goto(wsP, { waitUntil: "networkidle" });
 });
 await step("lançamento por texto (interpretação + confirmação)", async () => {
   await openSheet("Novo lançamento");
@@ -373,10 +379,16 @@ await step("compra fora do limite e ajuste manual do limite do cartão", async (
   await p.click(`${dialog} button.chip:has-text("Editar")`);
   await p.check(`${dialog} [data-testid=outside-limit]`);
   await p.click(`${dialog} button:has-text("Salvar alterações")`);
-  await p.waitForSelector(`${dialog} >> text=Lançamento atualizado`, { timeout: 15000 });
-  await p.keyboard.press("Escape");
+  const wsId = wsP.split("/w/")[1];
+  for (let i = 0; i < 30; i++) {
+    const { data } = await sbUser.from("transactions").select("tags").eq("workspace_id", wsId).like("description", "Assinatura anual%");
+    if (data?.length === 24 && data.every((t) => t.tags.includes("fora-do-limite"))) break;
+    await p.waitForTimeout(500);
+  }
+  if (await p.$(dialog)) await p.keyboard.press("Escape");
   await p.goto(wsP + "/cartoes", { waitUntil: "networkidle" }); await p.waitForSelector("[data-testid=limit-adjust]");
   expect((await text("[data-testid=limit-adjust]")).includes("Fora do limite: R$ 717,60"), "compra fora do limite não reconhecida (todas as 24 parcelas)");
+  expect(await p.$("[data-testid=card-months]"), "tabela de compromisso por mês ausente");
   expect((await disp()) !== before, "disponível deveria aumentar");
   await openSheet("Ajustar limite");
   await p.fill(`${dialog} input[name=available]`, "1.234,56");
@@ -406,6 +418,29 @@ await step("fatura tem o nome do mês do vencimento (fecha 28, vence 10)", async
   expect(m && m[3] === "10" && MES[Number(m[4]) - 1] === m[1].toLowerCase() && m[2] === m[5], "fatura deveria vencer no próprio mês: " + (m?.[0] ?? "?").replace(/\s+/g, " ").slice(0, 80));
 });
 
+await step("lançamento manual sugere categoria pelo histórico e completa a descrição", async () => {
+  await p.goto(wsP + "/movimentacoes", { waitUntil: "networkidle" });
+  const { data } = await sbUser.from("transactions").select("description, category_id").eq("workspace_id", wsP.split("/w/")[1]).not("category_id", "is", null).eq("type", "expense").limit(1);
+  const ref = data?.[0];
+  expect(ref, "sem lançamento com categoria para usar de referência");
+  await openSheet("Novo");
+  await p.fill(`${dialog} input[name=description]`, ref.description.replace(/\s*\(\d+\/\d+\)$/, ""));
+  await p.press(`${dialog} input[name=description]`, "Tab");
+  await p.waitForSelector(`${dialog} [data-testid=history-hint]`, { timeout: 15000 });
+  const sel = await p.$eval(`${dialog} label:has-text('Categoria') select`, (e) => e.value);
+  expect(sel === ref.category_id, "categoria do histórico não foi sugerida");
+  expect(await p.$(`${dialog} datalist option`), "sem autocompletar de descrições recentes");
+  await p.keyboard.press("Escape");
+});
+await step("assistente responde por cálculo: gasto do mês, cartões e vencimentos", async () => {
+  await p.goto(wsP + "/inteligencia/insights?aba=assistente", { waitUntil: "networkidle" });
+  const input = "input[placeholder^='Pergunte'], input[placeholder^='Ex.:']";
+  for (const [q, expectText] of [["Quanto gastei este mês?", "Despesas em"], ["Quanto tenho comprometido nos cartões?", "Total comprometido nos cartões"], ["Quais contas vencem esta semana?", "próximos 7 dias"]]) {
+    await p.fill(input, q); await p.press(input, "Enter");
+    await p.waitForSelector(`text=${expectText}`, { timeout: 20000 });
+  }
+});
+
 console.log("Fluxo empresarial");
 await step("onboarding empresa + vendas do dia + conta parcial + fechamento", async () => {
   await p.goto(BASE + "/onboarding?tipo=empresa");
@@ -414,6 +449,9 @@ await step("onboarding empresa + vendas do dia + conta parcial + fechamento", as
   await p.fill("input[name=account_name]", "Conta PJ"); await p.fill("input[name=account_balance]", "5000");
   await p.getByRole("button", { name: "Começar a usar" }).click();
   await p.waitForURL(/\/w\/[0-9a-f-]{36}$/); wsB = p.url();
+  await p.waitForSelector("text=Vamos preparar sua Innovai");
+  await p.click("button[aria-label='Ocultar guia']");
+  await p.waitForFunction(() => !document.body.innerText.includes("Vamos preparar sua Innovai"), null, { timeout: 15000 });
   await p.goto(wsB + "/caixa"); await openSheet("Registrar vendas do dia");
   await p.fill(`${dialog} input[name=m_cash]`, "300"); await p.fill(`${dialog} input[name=m_credit]`, "200");
   await p.click(`${dialog} button:has-text("Registrar faturamento")`);

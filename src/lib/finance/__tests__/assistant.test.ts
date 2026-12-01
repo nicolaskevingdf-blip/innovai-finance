@@ -37,3 +37,41 @@ describe("assistente determinístico", () => {
     expect(a).toContain("R$ 200,00"); // sobra após a compra
   });
 });
+
+describe("assistente: perguntas do dia a dia respondidas por cálculo (sem IA)", () => {
+  const card = { id: "k", name: "Visa", bank: null, limit: 100000, closingDay: 28, dueDay: 10 };
+  const data = () => ({ ...base([
+    tx({ categoryId: "c1", amount: 5000 }),
+    tx({ categoryId: "c1", amount: 2000, status: "pending", dueDate: "2026-11-24", description: "Luz" }),
+    tx({ type: "income", amount: 300000, categoryId: null }),
+    tx({ cardId: "k", accountId: null, invoiceMonth: "2026-12-01", date: "2026-11-15", competenceDate: "2026-12-01", amount: 20000 }),
+    tx({ cardId: "k", accountId: null, invoiceMonth: "2027-01-01", date: "2026-11-15", competenceDate: "2027-01-01", amount: 20000, installmentGroup: "g", installmentNumber: 2, installmentTotal: 2 }),
+  ]), cards: [card] });
+  it("quanto gastei este mês", () => {
+    const a = ask("Quanto gastei este mês?", data())!;
+    expect(a).toMatch(/Despesas em novembro de 2026: R\$ 70,00/);
+    expect(a).toContain("R$ 50,00 já pagos");
+  });
+  it("quanto entrou", () => expect(ask("Quanto entrou este mês?", data())).toContain("R$ 3.000,00"));
+  it("quanto posso gastar (sem valor)", () => {
+    const a = ask("Quanto posso gastar?", data())!;
+    expect(a).toMatch(/Até o fim do mês você pode gastar/);
+    expect(a).toContain("estimativa");
+  });
+  it("comprometido nos cartões: fatura, limite e próximas", () => {
+    const a = ask("Quanto tenho comprometido nos cartões?", data())!;
+    expect(a).toContain("Total comprometido nos cartões");
+    expect(a).toContain("R$ 400,00");
+    expect(a).toMatch(/fecha 28\/11\/2026, vence 10\/12\/2026/);
+    expect(a).not.toMatch(/^Saldo total/);
+  });
+  it("contas que vencem esta semana", () => {
+    const a = ask("Quais contas vencem esta semana?", data())!;
+    expect(a).toMatch(/próximos 7 dias/);
+    expect(a).toContain("Luz");
+  });
+  it("comparação no início do mês usa o mês anterior inteiro", () => {
+    const d = { ...base([tx({ amount: 9000, date: "2026-10-10" })]), today: "2026-11-01" };
+    expect(ask("Como foi meu mês comparado ao anterior?", d)).toMatch(/Outubro de 2026 inteiro/i);
+  });
+});

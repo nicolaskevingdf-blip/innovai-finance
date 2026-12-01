@@ -96,7 +96,7 @@ export function PageHeader({ title, subtitle, actions, eyebrow }: { title: strin
         <h1 className="text-[22px] font-bold leading-tight sm:text-[28px]">{title}</h1>
         {subtitle && <p className="mt-1 text-[13.5px] leading-relaxed text-muted sm:text-[14px]">{subtitle}</p>}
       </div>
-      {actions && <div className="no-print no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&>*]:shrink-0">{actions}</div>}
+      {actions && <div className="no-print flex flex-wrap gap-2 [&>*]:shrink-0">{actions}</div>}
     </header>
   );
 }

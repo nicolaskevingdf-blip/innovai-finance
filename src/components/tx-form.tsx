@@ -6,6 +6,7 @@ import { ActionForm, Submit } from "./client";
 import { createTransaction, type RuleOfferData } from "@/app/actions/transactions";
 import type { EntryDraft } from "@/lib/intelligence/types";
 import { RuleOffer } from "./rule-offer";
+import { recentDescriptions, suggestForDescription } from "@/app/actions/suggest";
 import { useSheet } from "./client";
 import { interpretEntry, type EntrySuggestion } from "@/app/actions/ai";
 import type { DocumentReadResult } from "@/app/actions/document-entry";
@@ -74,6 +75,22 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
   const [contact, setContact] = useState("");
   const [offer, setOffer] = useState<RuleOfferData | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [recent, setRecent] = useState<string[]>([]);
+  const [autoHint, setAutoHint] = useState<string | null>(null);
+  const autoFor = useRef("");
+  useEffect(() => { if (!initial) recentDescriptions(refs.ws).then(setRecent).catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Ao sair da descrição: categoria e forma de pagamento da última vez com o mesmo estabelecimento (sem IA)
+  const suggestFromHistory = async () => {
+    const d = desc.trim();
+    if (d.length < 3 || draft || (type !== "income" && type !== "expense") || autoFor.current === d) return;
+    autoFor.current = d;
+    const r = await suggestForDescription(refs.ws, d, type).catch(() => null);
+    if (!r || desc.trim() !== d) return;
+    if (!cat) setCat(r.categoryId);
+    if (type === "expense" && r.cardId && refs.cards.some((c) => c.id === r.cardId)) setSource(`card:${r.cardId}`);
+    else if (r.accountId && refs.accounts.some((a) => a.id === r.accountId)) setSource(`acc:${r.accountId}`);
+    setAutoHint(r.reason);
+  };
   const sheet = useSheet();
   // fecha o sheet um instante após salvar; o timer é cancelado se o formulário sair da tela antes
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -231,7 +248,10 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
           <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xl text-faint">R$</span>
           <input name="amount" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ""))} inputMode="decimal" placeholder="0,00" autoComplete="off" className={clsx("input num h-16 pl-12 text-[28px] font-semibold", warn("amount"))} aria-label="Valor" />
         </div>
-        <label className="block"><span className="label">Descrição</span><input name="description" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={140} className={clsx("input", warn("description"))} placeholder={type === "income" ? "Ex.: Salário" : type === "transfer" ? "Ex.: Reserva" : "Ex.: Mercado"} /></label>
+        <label className="block"><span className="label">Descrição</span><input name="description" value={desc} onChange={(e) => { setDesc(e.target.value); setAutoHint(null); }} onBlur={suggestFromHistory} list={recent.length ? `desc-${refs.ws}` : undefined} autoComplete="off" maxLength={140} className={clsx("input", warn("description"))} placeholder={type === "income" ? "Ex.: Salário" : type === "transfer" ? "Ex.: Reserva" : "Ex.: Mercado"} />
+          {recent.length > 0 && <datalist id={`desc-${refs.ws}`}>{recent.map((r) => <option key={r} value={r} />)}</datalist>}
+          {autoHint && <span className="mt-1 block text-[12px] text-faint" data-testid="history-hint">Sugestão do seu histórico: {autoHint}</span>}
+        </label>
 
         {type !== "transfer" ? (
           <div className="grid gap-4 sm:grid-cols-2">

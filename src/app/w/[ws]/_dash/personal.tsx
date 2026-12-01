@@ -2,7 +2,9 @@ import Link from "next/link";
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, CreditCard, Flag, Target, Wallet } from "lucide-react";
 import { Card, CardHeader, Empty, Help, MiniStat, Money, Progress, SectionTitle, Stat } from "@/components/ui";
 import { MonthlyBars } from "@/components/charts-lazy";
-import { FirstSteps } from "@/components/first-steps";
+import { FirstSteps, GUIDE_KEY } from "@/components/first-steps";
+import { monthlyCommitments } from "@/lib/finance/cashflow";
+import { formatBRL } from "@/lib/finance/money";
 import { InsightCard } from "@/components/insight-card";
 import { loadLedger } from "@/lib/data/ledger";
 import { loadGoals, loadInsights } from "@/lib/data/insights";
@@ -23,13 +25,16 @@ export async function PersonalDashboard({ ctx }: { ctx: WorkspaceCtx }) {
   const L = await loadLedger(ctx.ws.id);
   const sb = await createClient();
   const ms = monthStart(L.today);
-  const [goals, insights, name, { data: budgets }] = await Promise.all([
+  const [goals, insights, name, { data: budgets }, { data: guide }, { count: inboxCount }] = await Promise.all([
     loadGoals(ctx.ws.id, L.today), loadInsights(ctx, L), firstName(ctx.userId),
     sb.from("budgets").select("category_id, amount").eq("workspace_id", ctx.ws.id).eq("month", ms),
+    sb.from("insight_dismissals").select("insight_key").eq("workspace_id", ctx.ws.id).eq("user_id", ctx.userId).eq("insight_key", GUIDE_KEY),
+    sb.from("inbox_items").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.ws.id),
   ]);
+  const commitments = monthlyCommitments(L.txs, L.cards, L.today, 4);
   const s = personalSnapshot({ accounts: L.accounts, txs: L.txs, cards: L.cards, today: L.today, balances: L.balances });
   const series = monthlySeries(L.txs, L.today);
-  const hasData = L.txs.length > 0;
+  const hasData = L.txs.some((t) => t.type !== "adjustment");
   const base = ctx.base;
 
   // Orçamento do mês: gasto por categoria principal (inclui subcategorias e pendentes)
@@ -51,11 +56,12 @@ export async function PersonalDashboard({ ctx }: { ctx: WorkspaceCtx }) {
         <div className="eyebrow mb-1">{fmtMonth(L.today, true)}</div>
         <h1 className="text-[22px] font-bold leading-tight sm:text-[28px]">{greeting()}{name ? `, ${name}` : ""}</h1>
       </header>
-      <FirstSteps steps={[
+      <FirstSteps ws={ctx.ws.id} hidden={!!guide?.length} steps={[
         { label: "Conta principal configurada", hint: "Cadastre onde seu dinheiro está, com o saldo atual.", done: L.accounts.length > 0, href: `${base}/contas` },
-        { label: "Registre seu primeiro lançamento", hint: "Toque no botão + ou escreva algo como “gastei 30 no mercado”.", done: L.txs.some((t) => t.type !== "adjustment") },
+        { label: "Registre seu primeiro lançamento", hint: "Toque no botão + ou escreva algo como “gastei 30 no mercado”.", done: hasData },
         { label: "Cadastre seu cartão de crédito", hint: "Para acompanhar faturas, parcelas e limite.", done: L.cards.length > 0, href: `${base}/cartoes`, optional: true },
-        { label: "Defina um orçamento do mês", hint: "Receba alertas antes de estourar uma categoria.", done: (budgets ?? []).length > 0, href: `${base}/planejamento`, optional: true },
+        { label: "Defina uma meta", hint: "Reserva de emergência, viagem, carro: veja quanto guardar por mês.", done: goals.length > 0, href: `${base}/metas`, optional: true },
+        { label: "Experimente a Innovai Intelligence", hint: "Fotografe uma nota ou escreva “gastei 50 no mercado” e confirme.", done: (inboxCount ?? 0) > 0, href: `${base}/inteligencia`, optional: true },
       ]} />
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -93,10 +99,23 @@ export async function PersonalDashboard({ ctx }: { ctx: WorkspaceCtx }) {
         <Card>
           <CardHeader title="Próximas contas" subtitle="Próximos 15 dias" />
           <UpcomingList items={s.upcoming} base={base} empty="Nenhuma conta ou fatura para os próximos 15 dias." />
+          {commitments.some((m) => m.bills + m.cards > 0) && (
+            <div className="border-t border-line px-4 pb-4 pt-3 sm:px-5" data-testid="commitments">
+              <div className="mb-1.5 flex items-center gap-1.5 text-[12.5px] text-muted">Compromissos por mês <Help>Contas pendentes (inclui recorrências já geradas) e faturas de cartão em aberto, pelo mês do vencimento. Vencidas entram no mês atual. Só o que está cadastrado.</Help></div>
+              <ul className="space-y-1 text-[13px]">
+                {commitments.map((m) => (
+                  <li key={m.month} className="flex items-center justify-between gap-3">
+                    <span className="capitalize text-muted">{fmtMonth(m.month)}{m.overdue ? <span className="ml-1 text-neg">· {formatBRL(m.overdue)} vencido</span> : null}</span>
+                    <span className="text-right"><Money c={m.bills + m.cards} className="font-medium" />{m.cards > 0 && <span className="block text-[11px] text-faint">cartões <Money c={m.cards} /></span>}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      {hasData ? <div className="grid gap-4 lg:grid-cols-3">
         {/* 7. Orçamento mensal */}
         <Card>
           <CardHeader title="Orçamento do mês" subtitle={totalBudget ? <><Money c={totalUsed} /> de <Money c={totalBudget} /> planejados</> : undefined} action={<Link href={`${base}/planejamento`} className={link}>Planejar</Link>} />
@@ -147,7 +166,7 @@ export async function PersonalDashboard({ ctx }: { ctx: WorkspaceCtx }) {
             </ul>
           ) : <Empty icon={<CreditCard size={18} />} title="Nenhum cartão" text="Cadastre seus cartões para acompanhar faturas e parcelas." action={<Link href={`${base}/cartoes`} className="btn-secondary btn-sm">Adicionar cartão</Link>} />}
         </Card>
-      </div>
+      </div> : null}
 
       {/* Contas */}
       <section>
