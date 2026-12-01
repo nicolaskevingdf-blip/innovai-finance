@@ -122,7 +122,7 @@ function Edit({ r, refs }: { r: TxRow; refs: FormRefs }) {
             : r.type !== "transfer" && <label className="block"><span className="label">Conta</span><select name="account_id" defaultValue={r.accountId ?? ""} className="input">{refs.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>}
         </div>
       )}
-      {r.cardId && <><input type="hidden" name="date" value={r.date} /><p className="text-[12.5px] text-faint">Data e fatura de compras no cartão não podem ser alteradas. Para corrigir, exclua e lance novamente.</p></>}
+      {r.cardId && <><input type="hidden" name="date" value={r.date} /><InvoiceField r={r} /></>}
       {!r.cardId && <label className="block"><span className="label">Forma de pagamento</span><select name="payment_method" defaultValue={r.paymentMethod ?? ""} className="input"><option value="">—</option>{PAYMENT_METHODS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></label>}
       {refs.kind === "business" && <label className="block"><span className="label">Contato</span><select name="contact_id" defaultValue={r.contactId ?? ""} className="input"><option value="">—</option>{refs.contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
       <label className="block"><span className="label">Tags</span><input name="tags" defaultValue={r.tags.join(", ")} className="input" /></label>
@@ -172,4 +172,27 @@ function History({ r, refs }: { r: TxRow; refs: FormRefs }) {
   if (!res) return <p className="flex items-center gap-2 text-[13.5px] text-muted"><Loader2 size={14} className="animate-spin" /> Carregando histórico…</p>;
   if (res.error) return <p role="alert" className="text-[13.5px] text-neg">{res.error}</p>;
   return <><p className="mb-3 text-[12.5px] text-faint">Registro automático e imutável: ninguém pode editar ou apagar este histórico.</p><HistoryList entries={res.entries ?? []} compact /></>;
+}
+
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+/** Escolha da fatura em que a compra no cartão entra (ex.: empurrar para o mês seguinte). */
+function InvoiceField({ r }: { r: TxRow }) {
+  const cur = (r.invoiceMonth ?? r.competenceDate).slice(0, 7);
+  const [y, m] = cur.split("-").map(Number);
+  const opts = Array.from({ length: 31 }, (_, i) => {
+    const d = new Date(Date.UTC(y, m - 1 + i - 6, 1));
+    const v = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-01`;
+    return { v, l: `${MONTHS[d.getUTCMonth()]}/${d.getUTCFullYear()}${v.slice(0, 7) === cur ? " (atual)" : ""}` };
+  });
+  return (
+    <div className="space-y-2">
+      <label className="block"><span className="label">Fatura em que entra</span>
+        <select name="invoice_month" defaultValue={`${cur}-01`} className="input" data-testid="invoice-month">{opts.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
+      </label>
+      {r.installmentGroup && (
+        <label className="flex items-center gap-2 text-[13.5px] text-muted"><input type="checkbox" name="shift_following" value="1" defaultChecked className="size-4 accent-lime" /> Mover também as próximas parcelas desta compra</label>
+      )}
+      <p className="text-[12.5px] text-faint">A data da compra não muda; só a fatura em que ela é cobrada. Use para ajustar quando o banco lançar em outro mês.</p>
+    </div>
+  );
 }

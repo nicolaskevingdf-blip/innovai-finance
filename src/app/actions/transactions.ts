@@ -129,11 +129,14 @@ async function offerFor(sb: Awaited<ReturnType<typeof createClient>>, f: z.infer
   return { ...o, label: (f.rule_text || formatCnpj(cnpj)).slice(0, 80), categoryId: f.category_id, categoryName: c.name, type: kind };
 }
 
+const monthsBetween = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7));
+
 export async function updateTransaction(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    const f = z.object({ ws: z.string().uuid(), id: z.string().uuid(), description: z.string().trim().min(1).max(140), amount: positiveMoney, date: isoDate, due_date: isoDate.optional().or(z.literal("").transform(() => undefined)), category_id: optUuid, account_id: optUuid, contact_id: optUuid, payment_method: PM, notes: optText(1000), tags: z.string().max(300).optional() }).parse(formObject(fd));
+    const f = z.object({ ws: z.string().uuid(), id: z.string().uuid(), description: z.string().trim().min(1).max(140), amount: positiveMoney, date: isoDate, due_date: isoDate.optional().or(z.literal("").transform(() => undefined)), category_id: optUuid, account_id: optUuid, contact_id: optUuid, payment_method: PM, notes: optText(1000), tags: z.string().max(300).optional(),
+      invoice_month: z.string().regex(/^\d{4}-\d{2}-01$/).optional().or(z.literal("").transform(() => undefined)), shift_following: z.literal("1").optional() }).parse(formObject(fd));
     const sb = await createClient();
-    const cur = check(await sb.from("transactions").select("type, card_id, status").eq("id", f.id).eq("workspace_id", f.ws).single());
+    const cur = check(await sb.from("transactions").select("type, card_id, status, invoice_month, installment_group, installment_number").eq("id", f.id).eq("workspace_id", f.ws).single());
     const patch: Record<string, unknown> = { description: f.description, amount: db(f.amount), category_id: f.category_id ?? null, notes: f.notes, tags: (f.tags ?? "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean) };
     // Só altera campos presentes no formulário (evita apagar dados que a tela não exibe)
     if (fd.has("contact_id")) patch.contact_id = f.contact_id ?? null;
@@ -144,8 +147,22 @@ export async function updateTransaction(_: ActionState, fd: FormData): Promise<A
       if (cur.status === "paid") patch.paid_at = f.date;
       if (cur.type !== "transfer" && f.account_id) patch.account_id = f.account_id;
     }
+    // Compra no cartão: escolher a fatura em que entra (a data da compra não muda)
+    let moved = 0;
+    const delta = cur.card_id && f.invoice_month && cur.invoice_month ? monthsBetween(cur.invoice_month, f.invoice_month) : 0;
+    if (delta) { patch.invoice_month = f.invoice_month; patch.competence_date = f.invoice_month; }
     check(await sb.from("transactions").update(patch).eq("id", f.id).eq("workspace_id", f.ws).select("id").single());
+    if (delta && f.shift_following && cur.installment_group) {
+      const { data: next } = await sb.from("transactions").select("id, invoice_month").eq("workspace_id", f.ws).eq("installment_group", cur.installment_group).gt("installment_number", cur.installment_number ?? 0);
+      for (const t of next ?? []) {
+        if (!t.invoice_month) continue;
+        const inv = addMonths(t.invoice_month, delta);
+        const { error } = await sb.from("transactions").update({ invoice_month: inv, competence_date: inv }).eq("id", t.id).eq("workspace_id", f.ws);
+        if (!error) moved++;
+      }
+    }
     refresh(f.ws);
+    if (delta) return { ok: true, message: `Lançamento atualizado. Fatura alterada para ${f.invoice_month!.slice(5, 7)}/${f.invoice_month!.slice(0, 4)}${moved ? ` (e mais ${moved} parcela${moved > 1 ? "s" : ""})` : ""}.` };
     return { ok: true, message: "Lançamento atualizado." };
   } catch (e) { return fail(e); }
 }

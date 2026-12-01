@@ -348,6 +348,23 @@ await step("parcelado informando o valor de cada parcela (24x de R$ 29,90)", asy
   expect(body.includes("29,90") && !body.includes("1,24"), "parcelas deveriam ser de R$ 29,90");
 });
 
+await step("mudar a fatura de uma compra no cartão (e das próximas parcelas)", async () => {
+  await p.goto(wsP + "/movimentacoes?q=" + encodeURIComponent("Assinatura anual"));
+  await p.getByText("Assinatura anual (1/24)", { exact: true }).first().click(); await p.waitForSelector(dialog);
+  await p.click(`${dialog} button.chip:has-text("Editar")`);
+  const sel = `${dialog} [data-testid=invoice-month]`;
+  const cur = await p.inputValue(sel);
+  const next = await p.$eval(sel, (e) => e.options[e.selectedIndex + 1].value);
+  await p.selectOption(sel, next);
+  await p.click(`${dialog} button:has-text("Salvar alterações")`);
+  await p.waitForSelector(`${dialog} >> text=Fatura alterada`, { timeout: 15000 });
+  expect((await text(dialog)).includes("e mais 23 parcelas"), "próximas parcelas não foram movidas");
+  await p.keyboard.press("Escape");
+  const { data } = await sbUser.from("transactions").select("invoice_month, installment_number").eq("workspace_id", wsP.split("/w/")[1]).like("description", "Assinatura anual%").order("installment_number");
+  expect(data[0].invoice_month === next && data[0].invoice_month !== cur, "fatura da 1ª parcela não mudou");
+  expect(new Set(data.map((t) => t.invoice_month)).size === 24, "parcelas deveriam continuar em meses diferentes");
+});
+
 console.log("Fluxo empresarial");
 await step("onboarding empresa + vendas do dia + conta parcial + fechamento", async () => {
   await p.goto(BASE + "/onboarding?tipo=empresa");
