@@ -37,6 +37,8 @@ export interface EntryDraft {
   contactId: string | null;
   paymentMethod: string | null;
   installments: number | null;
+  /** o valor é o total (padrão) ou o de cada parcela ("3x de 60") */
+  amountMode?: "total" | "parcela";
   status: "paid" | "pending";
   dueDate: string | null;
   notes: string;

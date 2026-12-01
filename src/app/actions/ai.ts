@@ -27,6 +27,7 @@ export interface EntrySuggestion {
   contactId: string | null;
   paymentMethod: string | null;
   installments: number | null;
+  amountMode: "total" | "parcela";
   confidence: "high" | "medium" | "low";
   engine: "local" | "claude";
   missing: string[];
@@ -43,7 +44,7 @@ export async function interpretEntry(wsId: string, text: string): Promise<{ ok: 
   return { ok: true, suggestion: {
     type: d.type === "transfer" ? null : d.type, amount: d.amountCents, date: d.date ?? todayISO(), description: d.description,
     categoryId: d.categoryId, categoryName: name, categorySource: d.category?.source ?? null, categoryReason: d.category?.reason ?? null,
-    accountId: d.accountId, cardId: d.cardId, contactId: d.contactId, paymentMethod: d.paymentMethod, installments: d.installments,
+    accountId: d.accountId, cardId: d.cardId, contactId: d.contactId, paymentMethod: d.paymentMethod, installments: d.installments, amountMode: d.amountMode ?? "total",
     confidence: d.missing.length ? "low" : d.category?.source ? "high" : "medium", engine: d.engine === "claude" ? "claude" : "local", missing: d.missing,
   } };
 }

@@ -10,7 +10,8 @@ import { useSheet } from "./client";
 import { interpretEntry, type EntrySuggestion } from "@/app/actions/ai";
 import type { DocumentReadResult } from "@/app/actions/document-entry";
 import { DocumentCapture } from "./document-capture";
-import { formatBRL } from "@/lib/finance/money";
+import { formatBRL, parseMoneyInput } from "@/lib/finance/money";
+import { installmentAmounts } from "@/lib/finance/cards";
 import { fmtDate } from "@/lib/finance/dates";
 import { PAYMENT_METHODS } from "@/lib/templates";
 
@@ -58,6 +59,7 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
   const [source, setSource] = useState(refs.accounts[0] ? `acc:${refs.accounts[0].id}` : "");
   const [method, setMethod] = useState("");
   const [inst, setInst] = useState("1");
+  const [instMode, setInstMode] = useState<"total" | "parcela">("total");
   const [more, setMore] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -96,7 +98,7 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
     setCat(s.categoryId ?? "");
     setDate(s.date);
     if (s.paymentMethod) setMethod(s.paymentMethod);
-    if (s.installments) { setInst(String(s.installments)); setMore(true); }
+    if (s.installments) { setInst(String(s.installments)); setInstMode(s.amountMode); setMore(true); }
     if (s.cardId && s.type !== "income") setSource(`card:${s.cardId}`);
     else if (s.accountId) setSource(`acc:${s.accountId}`);
     else if (s.paymentMethod === "credit" && refs.cards[0]) setSource(`card:${refs.cards[0].id}`);
@@ -122,7 +124,7 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
     const acc = d.accountId && refs.accounts.some((a) => a.id === d.accountId) ? d.accountId : null;
     if (card) setSource(`card:${card}`); else if (acc) setSource(`acc:${acc}`);
     if (d.paymentMethod && d.paymentMethod !== "credit") setMethod(d.paymentMethod);
-    if (d.installments) setInst(String(d.installments));
+    if (d.installments) { setInst(String(d.installments)); setInstMode(d.amountMode ?? "total"); }
     if (d.contactId) setContact(d.contactId);
     if (d.notes) setNotes(d.notes);
     if (d.installments || d.notes || d.contactId) setMore(true);
@@ -152,6 +154,7 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
   };
 
   const accountId = source.startsWith("acc:") ? source.slice(4) : "";
+  const cents = parseMoneyInput(amount) ?? 0;
   const cardId = isCard ? source.slice(5) : "";
   const contacts = useMemo(() => refs.contacts.filter((c) => (type === "income" ? c.kind === "client" : c.kind === "supplier")), [refs.contacts, type]);
 
@@ -268,14 +271,33 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
         <div className={clsx("space-y-4", !(more && type !== "transfer") && "hidden")}>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block"><span className="label">Parcelas</span>
-              <select name="installments" className="input" value={inst} onChange={(e) => setInst(e.target.value)}>{Array.from({ length: 24 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n === 1 ? "À vista" : `${n}x`}</option>)}</select>
-              {Number(inst) > 1 && amount && <span className="mt-1 block text-[12.5px] text-faint">Valor total dividido em {inst} parcelas{isCard ? ", lançadas nas próximas faturas" : " mensais (pendentes)"}.</span>}
+              <select name="installments" className="input" value={inst} onChange={(e) => setInst(e.target.value)}>{Array.from({ length: 48 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n === 1 ? "À vista" : `${n}x`}</option>)}</select>
             </label>
             {!isCard && <label className="block"><span className="label">Repetir</span>
               <select name="recurrence" className="input" defaultValue="" disabled={Number(inst) > 1}><option value="">Não repetir</option><option value="monthly">Todo mês</option><option value="weekly">Toda semana</option><option value="yearly">Todo ano</option></select>
               <span className="mt-1 block text-[12.5px] text-faint">Gera as próximas 12 ocorrências como pendentes.</span>
             </label>}
           </div>
+          {Number(inst) > 1 && (
+            <div data-testid="installment-mode">
+              <span className="label">O valor que você digitou é</span>
+              <input type="hidden" name="amount_mode" value={instMode} />
+              <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
+                {([["total", "O total da compra"], ["parcela", "O valor de cada parcela"]] as const).map(([k, l]) => (
+                  <button key={k} type="button" onClick={() => setInstMode(k)} aria-pressed={instMode === k} className={clsx("h-10 rounded-lg px-2 text-[13.5px]", instMode === k ? "bg-surface-3 font-medium text-fg" : "text-muted")}>{l}</button>
+                ))}
+              </div>
+              {cents ? (() => {
+                const n = Number(inst), p = installmentAmounts(cents, n, instMode);
+                const same = p.parcels.every((x) => x === p.parcels[0]);
+                return (
+                  <p className="mt-1.5 text-[13px] text-muted" data-testid="installment-preview">
+                    <b className="num text-fg">{n}x de {formatBRL(p.parcels[p.parcels.length - 1])}</b>{!same && <> (1ª de {formatBRL(p.parcels[0])})</>} = total <b className="num text-fg">{formatBRL(p.total)}</b>{isCard ? ", lançadas nas próximas faturas." : ", mensais (pendentes)."}
+                  </p>
+                );
+              })() : null}
+            </div>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             {!isCard && <label className="block"><span className="label">Forma de pagamento</span><select name="payment_method" className="input" value={method} onChange={(e) => setMethod(e.target.value)}><option value="">—</option>{PAYMENT_METHODS.filter((p) => p.value !== "credit").map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></label>}
             {refs.kind === "business" && contacts.length > 0 && <label className="block"><span className="label">{type === "income" ? "Cliente" : "Fornecedor"}</span><select name="contact_id" className="input" value={contact} onChange={(e) => setContact(e.target.value)}><option value="">—</option>{contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}

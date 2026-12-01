@@ -330,6 +330,24 @@ await step("saúde do app inclui o banco", async () => {
   expect(c.status === 204, "registro de erro do cliente deveria aceitar");
 });
 
+await step("parcelado informando o valor de cada parcela (24x de R$ 29,90)", async () => {
+  await openSheet("Novo lançamento");
+  await p.fill(`${dialog} input[name=amount]`, "29,90"); await p.fill(`${dialog} input[name=description]`, "Assinatura anual");
+  await p.selectOption(`${dialog} label:has-text("Pago com") select`, { label: "Visa" });
+  await p.click(`${dialog} >> text=+ Parcelas`); await p.selectOption(`${dialog} select[name=installments]`, "24");
+  expect((await text(`${dialog} [data-testid=installment-preview]`)).includes("total R$ 29,90"), "padrão deveria ser o total");
+  await p.click(`${dialog} button:has-text("O valor de cada parcela")`);
+  const prev = await text(`${dialog} [data-testid=installment-preview]`);
+  expect(prev.includes("24x de R$ 29,90") && prev.includes("total R$ 717,60"), "prévia errada: " + prev);
+  await p.click(`${dialog} button:has-text("Salvar lançamento")`);
+  await p.waitForSelector(`${dialog} >> text=24 lançamentos registrados`);
+  await p.keyboard.press("Escape");
+  await p.goto(wsP + "/movimentacoes?q=" + encodeURIComponent("Assinatura anual"));
+  await p.waitForSelector("text=Assinatura anual (1/24)");
+  const body = await text("main");
+  expect(body.includes("29,90") && !body.includes("1,24"), "parcelas deveriam ser de R$ 29,90");
+});
+
 console.log("Fluxo empresarial");
 await step("onboarding empresa + vendas do dia + conta parcial + fechamento", async () => {
   await p.goto(BASE + "/onboarding?tipo=empresa");

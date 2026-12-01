@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { addMonths, addDays } from "@/lib/finance/dates";
-import { invoiceMonthFor, planCardPurchase, splitInstallments } from "@/lib/finance/cards";
+import { installmentAmounts, invoiceMonthFor, planCardPurchase } from "@/lib/finance/cards";
 import { planSettlement } from "@/lib/finance/obligations";
 import { toCents } from "@/lib/finance/money";
 import { cleanCnpj, merchantKey, ruleMatches, ruleOffer, type CategoryRule } from "@/lib/intelligence/categorize";
@@ -24,6 +24,8 @@ const TxForm = z.object({
   contact_id: optUuid,
   payment_method: PM,
   installments: z.coerce.number().int().min(1).max(72).default(1),
+  // o valor digitado é o total da compra ou o valor de cada parcela
+  amount_mode: z.enum(["total", "parcela"]).default("total"),
   recurrence: z.enum(["", "weekly", "monthly", "yearly"]).default(""),
   recurrence_count: z.coerce.number().int().min(2).max(60).default(12),
   notes: optText(1000),
@@ -63,7 +65,7 @@ export async function createTransaction(_: ActionState, fd: FormData): Promise<A
       // Compra no cartão: gera as parcelas nas faturas correspondentes
       const { data: card } = await sb.from("credit_cards").select("closing_day").eq("id", f.card_id).eq("workspace_id", f.ws).single();
       if (!card) return { error: "Cartão não encontrado." };
-      const plan = planCardPurchase({ purchaseDate: f.date, totalCents: f.amount, installments: f.installments, closingDay: card.closing_day });
+      const plan = planCardPurchase({ purchaseDate: f.date, totalCents: installmentAmounts(f.amount, f.installments, f.amount_mode).total, installments: f.installments, closingDay: card.closing_day });
       const group = plan.length > 1 ? crypto.randomUUID() : null;
       for (const p of plan)
         rows.push({ ...base, type: "expense", status: "paid", amount: db(p.amount), card_id: f.card_id, account_id: null, invoice_month: p.invoiceMonth, date: p.date, competence_date: p.invoiceMonth, payment_method: "credit",
@@ -78,7 +80,7 @@ export async function createTransaction(_: ActionState, fd: FormData): Promise<A
         const r = check(await sb.from("recurrences").insert({ workspace_id: f.ws, frequency: f.recurrence, start_date: f.date, generated_until: step(f.date, occurrences - 1) }).select("id").single());
         recurrenceId = r.id;
       }
-      const amounts = f.recurrence ? Array(occurrences).fill(f.amount) : splitInstallments(f.amount, occurrences);
+      const amounts = f.recurrence ? Array(occurrences).fill(f.amount) : installmentAmounts(f.amount, occurrences, f.amount_mode).parcels;
       const group = !f.recurrence && occurrences > 1 ? crypto.randomUUID() : null;
       const due0 = f.due_date ?? f.date;
       for (let i = 0; i < occurrences; i++) {

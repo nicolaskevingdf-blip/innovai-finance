@@ -32,6 +32,16 @@ export function splitInstallments(totalCents: number, n: number): number[] {
   return Array.from({ length: n }, (_, i) => (i === 0 ? base + rest : base));
 }
 
+/**
+ * Valor digitado → total da compra e valor de cada parcela.
+ * "total": o valor é o total da compra e é dividido (a 1ª parcela absorve os centavos que sobram).
+ * "parcela": o valor é o de CADA parcela; o total é parcela × quantidade.
+ */
+export function installmentAmounts(amountCents: number, n: number, mode: "total" | "parcela"): { total: number; parcels: number[] } {
+  if (mode === "parcela" && n > 1) return { total: amountCents * n, parcels: Array(n).fill(amountCents) };
+  return { total: amountCents, parcels: splitInstallments(amountCents, n) };
+}
+
 export interface InstallmentPlanItem {
   number: number;
   total: number;

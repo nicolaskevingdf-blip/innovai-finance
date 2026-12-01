@@ -5,6 +5,7 @@ import { detectMentions } from "../mentions";
 import { cleanDescription } from "../clean";
 import { parseEntryText } from "../../finance/parser";
 import { generateInsights } from "../../finance/insights";
+import { installmentAmounts } from "../../finance/cards";
 import type { Tx } from "../../finance/types";
 import { classifyDocument, normalizeExtraction, sameOwner, type RawExtraction } from "../../fiscal";
 
@@ -214,5 +215,22 @@ describe("insights proativos", () => {
   it("mais compras parceladas que no mês anterior", () => {
     const txs = [tx({ installmentGroup: "g1", installmentNumber: 1, date: "2026-11-02" }), tx({ installmentGroup: "g2", installmentNumber: 1, date: "2026-11-03" }), tx({ installmentGroup: "g0", installmentNumber: 1, date: "2026-10-03" })];
     expect(generateInsights({ ...base, txs }).some((x) => x.key.startsWith("installments"))).toBe(true);
+  });
+});
+
+describe("parcelamento: total ou valor da parcela", () => {
+  it("valor total é dividido; a 1ª parcela absorve os centavos", () => {
+    expect(installmentAmounts(2990, 24, "total")).toEqual({ total: 2990, parcels: [1-1+2990 - 124 * 23, ...Array(23).fill(124)] });
+  });
+  it("valor da parcela é multiplicado pelo número de parcelas", () => {
+    const r = installmentAmounts(2990, 24, "parcela");
+    expect(r.total).toBe(71760); expect(r.parcels).toHaveLength(24); expect(r.parcels.every((p) => p === 2990)).toBe(true);
+  });
+  it("à vista não muda nada", () => expect(installmentAmounts(5000, 1, "parcela")).toEqual({ total: 5000, parcels: [5000] }));
+  it("texto “3x de 60” é valor da parcela; “180 em três vezes” é total", () => {
+    const a = parseEntryText("comprei um tênis em 3x de 60 reais no cartão", "2026-12-01");
+    expect(a).toMatchObject({ amount: 6000, installments: 3, amountIsInstallment: true });
+    const b = parseEntryText("Comprei uma peça por 180 reais em três vezes", "2026-12-01");
+    expect(b).toMatchObject({ amount: 18000, installments: 3, amountIsInstallment: false });
   });
 });

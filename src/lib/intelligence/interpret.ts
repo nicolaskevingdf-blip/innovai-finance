@@ -93,7 +93,7 @@ export async function interpretText(ctx: WorkspaceCtx, text: string, opts: { lea
   return {
     type, amountCents: amount, date, description: cleaned, categoryId: cat.categoryId,
     category: { source: cat.source, reason: cat.reason, confidence: cat.confidence, ruleId: cat.ruleId, historyCount: cat.historyCount },
-    accountId, cardId, contactId: m.contactId, paymentMethod: cardId ? "credit" : method, installments,
+    accountId, cardId, contactId: m.contactId, paymentMethod: cardId ? "credit" : method, installments, amountMode: p.amountIsInstallment && installments === p.installments ? "parcela" : "total",
     status: date > today ? "pending" : "paid", dueDate: date > today ? date : null, notes: "",
     low, missing, warnings: [], classification: type === "income" ? "income" : "expense",
     ruleText: m.contactName ?? cleaned, ruleCnpj: null, doc: null, duplicates: [], engine,

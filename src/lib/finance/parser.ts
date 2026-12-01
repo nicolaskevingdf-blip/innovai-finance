@@ -9,6 +9,8 @@ export interface ParsedEntry {
   categoryHint: string | null; // nome de categoria sugerido
   paymentMethod: PaymentMethod | null;
   installments: number | null;
+  /** "3x de 60" → o valor informado é o de cada parcela */
+  amountIsInstallment: boolean;
   confidence: "high" | "medium" | "low";
   missing: ("amount" | "type")[];
 }
@@ -140,7 +142,9 @@ export function parseEntryText(text: string, today: ISODate): ParsedEntry {
   if (amount === null) missing.push("amount");
   if (type === null) missing.push("type");
   const confidence = missing.length ? "low" : categoryHint ? "high" : "medium";
-  return { type, amount, date: parseDate(t, today), description: buildDescription(text, categoryHint), categoryHint, paymentMethod: parseMethod(t), installments: parseInstallments(t), confidence, missing };
+  const installments = parseInstallments(t);
+  const amountIsInstallment = !!installments && /\b(?:\d{1,2}|[a-z]+)\s*(?:x|vezes|parcelas)\s+de\s+(?:r\$\s*)?\d/.test(t);
+  return { type, amount, date: parseDate(t, today), description: buildDescription(text, categoryHint), categoryHint, paymentMethod: parseMethod(t), installments, amountIsInstallment, confidence, missing };
 }
 
 /** Associa a sugestão a uma categoria existente do ambiente (comparação sem acentos). */
