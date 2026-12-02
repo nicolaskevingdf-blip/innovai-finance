@@ -8,8 +8,10 @@ const doc = (p) => ({
   items: [{ description: "Arroz 5kg", quantity: 1, unit_price: 30, total: 30 }, { description: "Carne", quantity: 1, unit_price: 120, total: 120 }, { description: "Leite", quantity: 6, unit_price: 6.24, total: 37.42 }],
   category: "Mercado", confidence: { total: "high", date: "low", merchant: "high" }, ...p,
 });
-const today = new Date().toISOString().slice(0, 10);
-const due = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+// datas no fuso de Brasília (igual ao app e ao extrato de teste), para não falhar perto da meia-noite UTC
+const BRT = Date.now() - 3 * 3600000;
+const today = new Date(BRT).toISOString().slice(0, 10);
+const due = new Date(BRT + 10 * 86400000).toISOString().slice(0, 10);
 const DOCS = {
   PIX: doc({ document_type: "comprovante_pix", movement: "transfer", merchant_name: "Oficina do Zé", cnpj: null, date: today, total: 350, number: null, series: null, payment_method: "pix", payer_name: "Teste E2E", payee_name: "Oficina do Zé", items: [], category: null, confidence: { total: "high", date: "high", merchant: "high" } }),
   BOLETO: doc({ document_type: "boleto", movement: "bill", merchant_name: "Energia Elétrica SA", cnpj: null, date: today, due_date: due, total: 210.55, number: null, series: null, payment_method: "boleto", items: [], category: null, confidence: { total: "high", date: "high", merchant: "high" } }),

@@ -66,7 +66,7 @@ export async function PersonalDashboard({ ctx }: { ctx: WorkspaceCtx }) {
 
       <div className="grid gap-4 lg:grid-cols-3">
         {/* 2. Saldo disponível (destaque) + 4. comprometido */}
-        <Card className="relative overflow-hidden p-5 sm:p-6 lg:col-span-2">
+        <Card className="relative overflow-clip p-5 sm:p-6 lg:col-span-2">
           <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-lime/10 blur-3xl" />
           <Stat size="xl" label="Saldo disponível estimado" value={s.availableEstimate} tone="auto" estimate
             help={<>Quanto do seu dinheiro <b>não está comprometido</b> até o fim do mês: saldo total menos contas pendentes e faturas que vencem até lá. Não conta com receitas que ainda não entraram.</>} />

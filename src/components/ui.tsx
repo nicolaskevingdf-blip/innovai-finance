@@ -25,15 +25,8 @@ export function CardHeader({ title, subtitle, action }: { title: ReactNode; subt
   );
 }
 
-/** Explicação acessível de um indicador financeiro. */
-export function Help({ children }: { children: ReactNode }) {
-  return (
-    <details className="group relative inline-block align-middle">
-      <summary aria-label="O que é este indicador?" className="flex size-5 cursor-pointer sm:size-4 list-none items-center justify-center rounded-full border border-line-strong text-[10px] text-faint hover:text-fg [&::-webkit-details-marker]:hidden">?</summary>
-      <div className="fixed inset-x-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-50 rounded-xl border border-line-strong bg-surface-2 p-4 text-[13.5px] font-normal normal-case leading-relaxed tracking-normal text-fg/85 shadow-2xl animate-fade-up sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:z-30 sm:mt-2 sm:w-64 sm:-translate-x-1/2 sm:p-3 sm:text-[12.5px]">{children}</div>
-    </details>
-  );
-}
+export { Help } from "./help";
+import { Help } from "./help";
 
 export function Stat({ label, value, help, sub, tone, size = "md", estimate }: { label: string; value: number; help?: ReactNode; sub?: ReactNode; tone?: "lime" | "neg" | "auto"; size?: "sm" | "md" | "lg" | "xl"; estimate?: boolean }) {
   const color = tone === "lime" ? "text-lime" : tone === "neg" ? "text-neg" : tone === "auto" ? (value < 0 ? "text-neg" : "") : "";

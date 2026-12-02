@@ -63,7 +63,7 @@ export async function BusinessDashboard({ ctx }: { ctx: WorkspaceCtx }) {
 
       <div className="grid gap-4 lg:grid-cols-3">
         {/* 2. Resultado financeiro */}
-        <Card className="relative overflow-hidden p-5 sm:p-6 lg:col-span-2">
+        <Card className="relative overflow-clip p-5 sm:p-6 lg:col-span-2">
           <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-lime/10 blur-3xl" />
           <Stat size="xl" label="Resultado estimado do mês" value={b.estimatedResult} tone="auto" estimate sub={vs(b.estimatedResult, b.prev.estimatedResult)}
             help="Faturamento − custos − despesas, por competência. Não é lucro contábil oficial: depende de tudo estar lançado. Retiradas e investimentos ficam de fora." />

@@ -47,6 +47,21 @@ await step("cadastro e onboarding pessoal", async () => {
   await p.waitForURL(/\/w\/[0-9a-f-]{36}$/, { timeout: 30000 });
   wsP = p.url();
 });
+await step("explicações dos indicadores: uma por vez, inteiras, no celular", async () => {
+  const m = await ctx.newPage();
+  await m.setViewportSize({ width: 375, height: 740 });
+  await m.goto(wsP, { waitUntil: "networkidle" });
+  const qs = m.getByRole("button", { name: "O que é este indicador?" });
+  expect((await qs.count()) >= 3, "deveria haver explicações no painel");
+  await qs.nth(0).click(); await m.waitForSelector("[data-testid=help-pop]");
+  await qs.nth(2).click(); await m.waitForTimeout(200);
+  expect((await m.locator("[data-testid=help-pop]").count()) === 1, "abrir outra explicação deveria fechar a anterior");
+  const b = await m.locator("[data-testid=help-pop]").boundingBox();
+  expect(b && b.x >= 0 && b.y >= 0 && b.x + b.width <= 375 && b.y + b.height <= 740, "explicação deveria caber inteira na tela: " + JSON.stringify(b));
+  await m.mouse.click(10, 300); await m.waitForTimeout(200);
+  expect((await m.locator("[data-testid=help-pop]").count()) === 0, "tocar fora deveria fechar");
+  await m.close();
+});
 await step("primeiros passos guiam o novo usuário", async () => {
   await p.waitForSelector("text=Vamos preparar sua Innovai");
   const body = await text("main");
