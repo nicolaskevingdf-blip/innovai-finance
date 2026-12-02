@@ -44,12 +44,12 @@ export async function interpretText(ctx: WorkspaceCtx, text: string, opts: { lea
         type: "object", additionalProperties: false,
         required: ["type", "amount", "date", "description", "category", "payment_method", "installments"],
         properties: {
-          type: { type: ["string", "null"], enum: ["income", "expense", null] },
+          type: { anyOf: [{ type: "string", enum: ["income", "expense"] }, { type: "null" }] },
           amount: { type: ["number", "null"], description: "Valor em reais. null se não informado." },
           date: { type: "string", description: "YYYY-MM-DD" },
           description: { type: "string", description: "Descrição curta (estabelecimento ou o que foi), sem valor, data, conta ou cartão" },
           category: { type: ["string", "null"], description: "Exatamente um nome da lista fornecida, ou null." },
-          payment_method: { type: ["string", "null"], enum: ["cash", "pix", "debit", "credit", "boleto", "transfer", "app", "other", null] },
+          payment_method: { anyOf: [{ type: "string", enum: ["cash", "pix", "debit", "credit", "boleto", "transfer", "app", "other"] }, { type: "null" }] },
           installments: { type: ["integer", "null"] },
         },
       };

@@ -35,7 +35,7 @@ const SCHEMA = {
   required: ["is_financial_document", "document_type", "movement", "merchant_name", "cnpj", "date", "time", "due_date", "total", "discount", "taxes", "number", "series", "access_key", "payment_method", "installments", "payer_name", "payee_name", "items", "category", "confidence"],
   properties: {
     is_financial_document: { type: "boolean", description: "true se for nota fiscal, cupom, recibo, comprovante, fatura, boleto ou extrato" },
-    document_type: { type: ["string", "null"], enum: ["nfce", "nfe", "cupom", "recibo", "comprovante_pix", "comprovante_cartao", "comprovante_transferencia", "boleto", "fatura", "extrato", "outro", null] },
+    document_type: { anyOf: [{ type: "string", enum: ["nfce", "nfe", "cupom", "recibo", "comprovante_pix", "comprovante_cartao", "comprovante_transferencia", "boleto", "fatura", "extrato", "outro"] }, { type: "null" }] },
     movement: { type: "string", enum: ["purchase", "bill", "income", "transfer", "statement", "none"], description: "purchase = compra/pagamento já feito; bill = boleto ou fatura ainda a pagar; income = recibo de valor recebido; transfer = comprovante de Pix/TED/transferência; statement = extrato; none = não é movimentação" },
     merchant_name: { type: ["string", "null"], description: "Estabelecimento (fantasia, se houver) ou, em comprovantes de Pix/TED, o recebedor" },
     cnpj: { type: ["string", "null"], description: "CNPJ do emitente/recebedor exatamente como impresso" },
@@ -48,7 +48,7 @@ const SCHEMA = {
     number: { type: ["string", "null"], description: "Número da nota/documento" },
     series: { type: ["string", "null"] },
     access_key: { type: ["string", "null"], description: "Chave de acesso de 44 dígitos, só os dígitos, se impressa" },
-    payment_method: { type: ["string", "null"], enum: ["cash", "pix", "debit", "credit", "boleto", "transfer", "app", "other", null] },
+    payment_method: { anyOf: [{ type: "string", enum: ["cash", "pix", "debit", "credit", "boleto", "transfer", "app", "other"] }, { type: "null" }] },
     installments: { type: ["integer", "null"], description: "Número de parcelas, se parcelado" },
     payer_name: { type: ["string", "null"], description: "Pagador/origem (comprovantes de Pix/TED/boleto)" },
     payee_name: { type: ["string", "null"], description: "Recebedor/destino (comprovantes de Pix/TED)" },

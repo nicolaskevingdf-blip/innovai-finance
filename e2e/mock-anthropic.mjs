@@ -33,6 +33,9 @@ http.createServer((req, res) => {
     // Igual à API real: restrições não suportadas no esquema de saída estruturada geram 400
     const schemaText = JSON.stringify(j.output_config?.format?.schema ?? {});
     const bad = schemaText.match(/"(maxItems|minItems|minimum|maximum|multipleOf|minLength|maxLength)"/);
+    // a API real também recusa enum junto com type em lista (ex.: ["string","null"]); o certo é anyOf
+    const mixed = (o) => o && typeof o === "object" && (Array.isArray(o.type) && Array.isArray(o.enum) || Object.values(o).some(mixed));
+    if (!bad && mixed(j.output_config?.format?.schema)) { res.writeHead(400, { "content-type": "application/json" }); res.end(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "output_config.format.schema: Invalid schema: Enum value does not match declared type" } })); return; }
     if (bad) { res.writeHead(400, { "content-type": "application/json" }); res.end(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: `output_config.format.schema: '${bad[1]}' is not supported` } })); return; }
     if (marker === "FALHA") { res.writeHead(500, { "content-type": "application/json" }); res.end(JSON.stringify({ type: "error", error: { type: "api_error", message: "mock" } })); return; }
     // texto livre: devolve campos nulos (o app usa a interpretação local, que é o que se quer testar)
