@@ -1,0 +1,114 @@
+{
+ "chapters": [
+  [
+   "",
+   ""
+  ],
+  [
+   "Saldo disponível",
+   "Quanto você pode gastar de verdade"
+  ],
+  [
+   "",
+   ""
+  ]
+ ],
+ "beats": [
+  {
+   "ch": 1,
+   "id": "titulo",
+   "text": "",
+   "v": {
+    "k": "chapter",
+    "n": "",
+    "t": "Saldo disponível",
+    "s": "Quanto você pode gastar de verdade"
+   }
+  },
+  {
+   "ch": 1,
+   "id": "painel-intro",
+   "text": "Este é o painel. Ele responde, logo de cara, à pergunta mais importante: quanto dinheiro você tem de verdade.",
+   "v": {
+    "k": "shot",
+    "s": "painel/painel",
+    "f": [
+     "saldo",
+     "saldoMes"
+    ],
+    "z": 0.92
+   }
+  },
+  {
+   "ch": 1,
+   "id": "painel-disponivel",
+   "text": "O saldo disponível estimado é o que sobra até o fim do mês: o saldo total, menos as contas pendentes e as faturas que vencem até lá.",
+   "v": {
+    "k": "shot",
+    "s": "painel/painel",
+    "f": "saldo",
+    "hl": [
+     "saldoValor"
+    ],
+    "lb": "Saldo disponível estimado"
+   }
+  },
+  {
+   "ch": 1,
+   "id": "painel-explicacao",
+   "text": "Ficou em dúvida sobre algum número? Toque no ponto de interrogação e veja a explicação.",
+   "v": {
+    "k": "shot",
+    "s": "painel/explicacao",
+    "f": [
+     "saldo",
+     "pop"
+    ],
+    "hl": [
+     "pop"
+    ]
+   }
+  },
+  {
+   "ch": 1,
+   "id": "painel-saldos",
+   "text": "Logo abaixo: o saldo total de todas as contas, o valor já comprometido, o saldo previsto para o fim do mês e o saldo bancário.",
+   "v": {
+    "k": "shot",
+    "s": "painel/painel",
+    "f": "saldo",
+    "hl": [
+     "total",
+     "comprometido",
+     "previsto",
+     "bancario"
+    ]
+   }
+  },
+  {
+   "ch": 1,
+   "id": "painel-proximas",
+   "text": "Em Próximas contas, você vê o que vence nos próximos quinze dias. E em Compromissos por mês, o que já está assumido para os meses seguintes.",
+   "v": {
+    "k": "shot",
+    "s": "painel/painel",
+    "f": "proximas",
+    "hl": [
+     "proximas",
+     "compromissos"
+    ]
+   }
+  },
+  {
+   "ch": 2,
+   "id": "fim-entenda-o-saldo-disponivel",
+   "text": "Pronto! Agora é com você. Innovai Finance.",
+   "say": "Pronto! Agora é com você. Inovái Fáinens.",
+   "v": {
+    "k": "custom",
+    "c": "Outro",
+    "phase": 1
+   }
+  }
+ ]
+}

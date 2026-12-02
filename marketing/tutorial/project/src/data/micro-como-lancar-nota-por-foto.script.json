@@ -1,0 +1,115 @@
+{
+ "chapters": [
+  [
+   "",
+   ""
+  ],
+  [
+   "Nota fiscal por foto",
+   "Da foto ao lançamento em segundos"
+  ],
+  [
+   "",
+   ""
+  ]
+ ],
+ "beats": [
+  {
+   "ch": 1,
+   "id": "titulo",
+   "text": "",
+   "v": {
+    "k": "chapter",
+    "n": "",
+    "t": "Nota fiscal por foto",
+    "s": "Da foto ao lançamento em segundos"
+   }
+  },
+  {
+   "ch": 1,
+   "id": "nota-botao",
+   "text": "Para lançar uma nota fiscal, abra a Inteligência e toque em Fotografar documento.",
+   "v": {
+    "k": "phone",
+    "s": "nota/celular-inteligencia",
+    "hl": [
+     "foto"
+    ]
+   }
+  },
+  {
+   "ch": 1,
+   "id": "nota-foto",
+   "text": "Enquadre a nota inteira, com boa luz, e tire a foto.",
+   "v": {
+    "k": "custom",
+    "c": "Snap"
+   }
+  },
+  {
+   "ch": 1,
+   "id": "nota-leitura",
+   "text": "Em poucos segundos, a Innovai identifica o estabelecimento, a data, o valor total, a forma de pagamento e até os itens.",
+   "v": {
+    "k": "custom",
+    "c": "Scan"
+   }
+  },
+  {
+   "ch": 1,
+   "id": "nota-revisao",
+   "text": "Na tela Revisar e confirmar, confira o resumo. Revise sempre os dados antes de confirmar.",
+   "v": {
+    "k": "shot",
+    "s": "nota/revisao-tela",
+    "f": "rapido",
+    "hl": [
+     "rapido"
+    ],
+    "lb": "Confira antes de lançar"
+   }
+  },
+  {
+   "ch": 1,
+   "id": "nota-ajustar",
+   "text": "Se algo precisar de ajuste, como a conta ou a categoria, toque em Ajustar informações e corrija.",
+   "v": {
+    "k": "shot",
+    "s": "nota/ajustar",
+    "f": [
+     "categoria",
+     "pagoCom"
+    ],
+    "hl": [
+     "categoria",
+     "pagoCom"
+    ]
+   }
+  },
+  {
+   "ch": 1,
+   "id": "nota-confirmar",
+   "text": "Depois, é só confirmar. A foto fica guardada junto do lançamento, como comprovante.",
+   "v": {
+    "k": "shot",
+    "s": "nota/confirmado",
+    "f": "status",
+    "z": 0.7,
+    "hl": [
+     "status"
+    ]
+   }
+  },
+  {
+   "ch": 2,
+   "id": "fim-como-lancar-nota-por-foto",
+   "text": "Pronto! Agora é com você. Innovai Finance.",
+   "say": "Pronto! Agora é com você. Inovái Fáinens.",
+   "v": {
+    "k": "custom",
+    "c": "Outro",
+    "phase": 1
+   }
+  }
+ ]
+}

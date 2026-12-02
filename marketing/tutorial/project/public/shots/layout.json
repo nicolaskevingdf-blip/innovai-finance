@@ -1,0 +1,1830 @@
+{
+ "acesso/site": {
+  "file": "shots/acesso/site.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "cta": {
+    "x": 1245,
+    "y": 22,
+    "w": 99,
+    "h": 36
+   },
+   "entrar": {
+    "x": 1173,
+    "y": 22,
+    "w": 64,
+    "h": 36
+   }
+  }
+ },
+ "acesso/site-full": {
+  "file": "shots/acesso/site-full.png",
+  "w": 1600,
+  "h": 1025,
+  "boxes": {}
+ },
+ "acesso/site-celular": {
+  "file": "shots/acesso/site-celular.png",
+  "w": 390,
+  "h": 844,
+  "boxes": {}
+ },
+ "acesso/entrar": {
+  "file": "shots/acesso/entrar.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "form": {
+    "x": 608,
+    "y": 394,
+    "w": 384,
+    "h": 267
+   },
+   "email": {
+    "x": 608,
+    "y": 420,
+    "w": 384,
+    "h": 44
+   },
+   "senha": {
+    "x": 608,
+    "y": 505,
+    "w": 384,
+    "h": 44
+   },
+   "botao": {
+    "x": 608,
+    "y": 601,
+    "w": 384,
+    "h": 44
+   }
+  }
+ },
+ "acesso/cadastro-vazio": {
+  "file": "shots/acesso/cadastro-vazio.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "form": {
+    "x": 608,
+    "y": 385,
+    "w": 384,
+    "h": 375
+   }
+  }
+ },
+ "acesso/cadastro-preenchido": {
+  "file": "shots/acesso/cadastro-preenchido.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "nome": {
+    "x": 608,
+    "y": 411,
+    "w": 384,
+    "h": 44
+   },
+   "email": {
+    "x": 608,
+    "y": 496,
+    "w": 384,
+    "h": 44
+   },
+   "senha": {
+    "x": 608,
+    "y": 582,
+    "w": 384,
+    "h": 44
+   },
+   "termos": {
+    "x": 608,
+    "y": 667,
+    "w": 16,
+    "h": 16
+   },
+   "botao": {
+    "x": 608,
+    "y": 700,
+    "w": 384,
+    "h": 44
+   }
+  }
+ },
+ "acesso/onb-1-tipo": {
+  "file": "shots/acesso/onb-1-tipo.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "pessoal": {
+    "x": 532,
+    "y": 246,
+    "w": 536,
+    "h": 90
+   },
+   "empresa": {
+    "x": 532,
+    "y": 348,
+    "w": 536,
+    "h": 90
+   }
+  }
+ },
+ "acesso/onb-2-sobre": {
+  "file": "shots/acesso/onb-2-sobre.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "continuar": {
+    "x": 938,
+    "y": 908,
+    "w": 130,
+    "h": 44
+   }
+  }
+ },
+ "acesso/onb-3-renda": {
+  "file": "shots/acesso/onb-3-renda.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "renda": {
+    "x": 532,
+    "y": 245,
+    "w": 536,
+    "h": 44
+   },
+   "continuar": {
+    "x": 938,
+    "y": 908,
+    "w": 130,
+    "h": 44
+   }
+  }
+ },
+ "acesso/onb-4-conta": {
+  "file": "shots/acesso/onb-4-conta.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "conta": {
+    "x": 532,
+    "y": 269,
+    "w": 260,
+    "h": 44
+   },
+   "saldo": {
+    "x": 532,
+    "y": 359,
+    "w": 536,
+    "h": 44
+   },
+   "cartao": {
+    "x": 532,
+    "y": 423,
+    "w": 536,
+    "h": 312
+   },
+   "comecar": {
+    "x": 922,
+    "y": 908,
+    "w": 146,
+    "h": 44
+   }
+  }
+ },
+ "acesso/primeiro-painel": {
+  "file": "shots/acesso/primeiro-painel.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "guia": {
+    "x": 392,
+    "y": 120,
+    "w": 1072,
+    "h": 365
+   }
+  }
+ },
+ "painel/topo": {
+  "file": "shots/painel/topo.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sidebar": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 1000
+   },
+   "menu": {
+    "x": 12,
+    "y": 163,
+    "w": 231,
+    "h": 208
+   },
+   "novo": {
+    "x": 12,
+    "y": 900,
+    "w": 231,
+    "h": 44
+   },
+   "ambiente": {
+    "x": 12,
+    "y": 76,
+    "w": 231,
+    "h": 67
+   },
+   "guia": {
+    "x": 392,
+    "y": 120,
+    "w": 1072,
+    "h": 328
+   }
+  }
+ },
+ "painel/painel": {
+  "file": "shots/painel/painel.png",
+  "w": 1600,
+  "h": 2373,
+  "boxes": {
+   "saldo": {
+    "x": 392,
+    "y": 476,
+    "w": 709,
+    "h": 300
+   },
+   "saldoValor": {
+    "x": 417,
+    "y": 522,
+    "w": 659,
+    "h": 48
+   },
+   "total": {
+    "x": 417,
+    "y": 607,
+    "w": 65,
+    "h": 16
+   },
+   "comprometido": {
+    "x": 586,
+    "y": 607,
+    "w": 91,
+    "h": 16
+   },
+   "previsto": {
+    "x": 755,
+    "y": 607,
+    "w": 87,
+    "h": 16
+   },
+   "bancario": {
+    "x": 923,
+    "y": 607,
+    "w": 92,
+    "h": 16
+   },
+   "entradas": {
+    "x": 1117,
+    "y": 476,
+    "w": 347,
+    "h": 108
+   },
+   "saidas": {
+    "x": 1117,
+    "y": 600,
+    "w": 347,
+    "h": 108
+   },
+   "saldoMes": {
+    "x": 1117,
+    "y": 724,
+    "w": 347,
+    "h": 52
+   },
+   "orcamento": {
+    "x": 392,
+    "y": 1506,
+    "w": 347,
+    "h": 398
+   },
+   "metas": {
+    "x": 755,
+    "y": 1506,
+    "w": 347,
+    "h": 398
+   },
+   "cartoes": {
+    "x": 1115,
+    "y": 2138,
+    "w": 349,
+    "h": 171
+   },
+   "contas": {
+    "x": 392,
+    "y": 1931,
+    "w": 50,
+    "h": 23
+   },
+   "insights": {
+    "x": 392,
+    "y": 2104,
+    "w": 134,
+    "h": 23
+   },
+   "compromissos": {
+    "x": 1138,
+    "y": 1280,
+    "w": 305,
+    "h": 19
+   },
+   "evolucao": {
+    "x": 392,
+    "y": 804,
+    "w": 709,
+    "h": 674
+   },
+   "proximas": {
+    "x": 1117,
+    "y": 804,
+    "w": 347,
+    "h": 674
+   }
+  }
+ },
+ "painel/explicacao": {
+  "file": "shots/painel/explicacao.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "pop": {
+    "x": 528,
+    "y": 526,
+    "w": 288,
+    "h": 132
+   },
+   "saldo": {
+    "x": 392,
+    "y": 120,
+    "w": 709,
+    "h": 300
+   }
+  }
+ },
+ "painel/celular": {
+  "file": "shots/painel/celular.png",
+  "w": 390,
+  "h": 844,
+  "boxes": {
+   "barra": {
+    "x": 0,
+    "y": 781,
+    "w": 390,
+    "h": 63
+   },
+   "fab": {
+    "x": 318,
+    "y": 712,
+    "w": 56,
+    "h": 56
+   }
+  }
+ },
+ "painel/celular-full": {
+  "file": "shots/painel/celular-full.png",
+  "w": 390,
+  "h": 3311,
+  "boxes": {}
+ },
+ "mov/lista": {
+  "file": "shots/mov/lista.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "busca": {
+    "x": 392,
+    "y": 126,
+    "w": 980,
+    "h": 44
+   },
+   "filtros": {
+    "x": 392,
+    "y": 182,
+    "w": 91,
+    "h": 36
+   },
+   "exportar": {
+    "x": 1205,
+    "y": 62,
+    "w": 167,
+    "h": 36
+   },
+   "documento": {
+    "x": 971,
+    "y": 62,
+    "w": 226,
+    "h": 36
+   },
+   "novo": {
+    "x": 1381,
+    "y": 62,
+    "w": 83,
+    "h": 36
+   }
+  }
+ },
+ "mov/novo-vazio": {
+  "file": "shots/mov/novo-vazio.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 82,
+    "w": 512,
+    "h": 836
+   },
+   "rapido": {
+    "x": 578,
+    "y": 204,
+    "w": 340,
+    "h": 44
+   },
+   "tipos": {
+    "x": 565,
+    "y": 376,
+    "w": 470,
+    "h": 44
+   },
+   "valor": {
+    "x": 565,
+    "y": 436,
+    "w": 470,
+    "h": 64
+   },
+   "descricao": {
+    "x": 565,
+    "y": 542,
+    "w": 470,
+    "h": 44
+   },
+   "categoria": {
+    "x": 565,
+    "y": 602,
+    "w": 227,
+    "h": 70
+   },
+   "pagoCom": {
+    "x": 808,
+    "y": 602,
+    "w": 227,
+    "h": 70
+   },
+   "data": {
+    "x": 565,
+    "y": 687,
+    "w": 227,
+    "h": 70
+   },
+   "situacao": {
+    "x": 808,
+    "y": 687,
+    "w": 227,
+    "h": 70
+   }
+  }
+ },
+ "mov/novo-preenchido": {
+  "file": "shots/mov/novo-preenchido.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "valor": {
+    "x": 565,
+    "y": 425,
+    "w": 470,
+    "h": 64
+   },
+   "descricao": {
+    "x": 565,
+    "y": 531,
+    "w": 470,
+    "h": 44
+   },
+   "dica": {
+    "x": 565,
+    "y": 579,
+    "w": 470,
+    "h": 18
+   },
+   "categoria": {
+    "x": 565,
+    "y": 613,
+    "w": 227,
+    "h": 70
+   },
+   "pagoCom": {
+    "x": 808,
+    "y": 613,
+    "w": 227,
+    "h": 70
+   },
+   "data": {
+    "x": 565,
+    "y": 698,
+    "w": 227,
+    "h": 70
+   },
+   "salvar": {
+    "x": 565,
+    "y": 836,
+    "w": 470,
+    "h": 48
+   }
+  }
+ },
+ "mov/novo-opcoes": {
+  "file": "shots/mov/novo-opcoes.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "parcelas": {
+    "x": 565,
+    "y": 813,
+    "w": 227,
+    "h": 70
+   },
+   "mais": {
+    "x": 565,
+    "y": 777,
+    "w": 107,
+    "h": 20
+   }
+  }
+ },
+ "mov/novo-salvo": {
+  "file": "shots/mov/novo-salvo.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {}
+ },
+ "mov/lista-com-novo": {
+  "file": "shots/mov/lista-com-novo.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "linha": {
+    "x": 401,
+    "y": 898,
+    "w": 1054,
+    "h": 65
+   }
+  }
+ },
+ "mov/receita": {
+  "file": "shots/mov/receita.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "tipos": {
+    "x": 565,
+    "y": 356,
+    "w": 470,
+    "h": 44
+   },
+   "valor": {
+    "x": 565,
+    "y": 416,
+    "w": 470,
+    "h": 64
+   },
+   "categoria": {
+    "x": 565,
+    "y": 622,
+    "w": 227,
+    "h": 70
+   },
+   "recebido": {
+    "x": 808,
+    "y": 622,
+    "w": 227,
+    "h": 70
+   },
+   "situacao": {
+    "x": 808,
+    "y": 707,
+    "w": 227,
+    "h": 70
+   }
+  }
+ },
+ "mov/detalhe": {
+  "file": "shots/mov/detalhe.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 142,
+    "w": 512,
+    "h": 715
+   },
+   "abas": {
+    "x": 565,
+    "y": 224,
+    "w": 470,
+    "h": 36
+   }
+  }
+ },
+ "mov/editar": {
+  "file": "shots/mov/editar.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 60,
+    "w": 512,
+    "h": 880
+   },
+   "salvar": {
+    "x": 565,
+    "y": 862,
+    "w": 470,
+    "h": 44
+   }
+  }
+ },
+ "mov/estornar": {
+  "file": "shots/mov/estornar.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 255,
+    "w": 512,
+    "h": 490
+   }
+  }
+ },
+ "mov/filtros": {
+  "file": "shots/mov/filtros.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "filtros": {
+    "x": 392,
+    "y": 126,
+    "w": 1072,
+    "h": 337
+   }
+  }
+ },
+ "mov/historico": {
+  "file": "shots/mov/historico.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {}
+ },
+ "mov/celular-lista": {
+  "file": "shots/mov/celular-lista.png",
+  "w": 390,
+  "h": 844,
+  "boxes": {
+   "fab": {
+    "x": 318,
+    "y": 712,
+    "w": 56,
+    "h": 56
+   }
+  }
+ },
+ "mov/celular-form": {
+  "file": "shots/mov/celular-form.png",
+  "w": 390,
+  "h": 844,
+  "boxes": {
+   "valor": {
+    "x": 20,
+    "y": 457,
+    "w": 350,
+    "h": 64
+   }
+  }
+ },
+ "rec/contas": {
+  "file": "shots/rec/contas.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "total": {
+    "x": 392,
+    "y": 126,
+    "w": 1072,
+    "h": 98
+   },
+   "novo": {
+    "x": 1339,
+    "y": 62,
+    "w": 125,
+    "h": 36
+   },
+   "lista": {
+    "x": 392,
+    "y": 240,
+    "w": 1072,
+    "h": 242
+   }
+  }
+ },
+ "rec/conta-nova": {
+  "file": "shots/rec/conta-nova.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 273,
+    "w": 512,
+    "h": 454
+   }
+  }
+ },
+ "rec/conta-extrato": {
+  "file": "shots/rec/conta-extrato.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {}
+ },
+ "rec/cartoes": {
+  "file": "shots/rec/cartoes.png",
+  "w": 1600,
+  "h": 1985,
+  "boxes": {
+   "resumo": {
+    "x": 392,
+    "y": 100,
+    "w": 709,
+    "h": 221
+   },
+   "limite": {
+    "x": 413,
+    "y": 161,
+    "w": 37,
+    "h": 16
+   },
+   "disponivel": {
+    "x": 755,
+    "y": 161,
+    "w": 64,
+    "h": 16
+   },
+   "fatura": {
+    "x": 1117,
+    "y": 100,
+    "w": 347,
+    "h": 221
+   },
+   "pagar": {
+    "x": 1138,
+    "y": 253,
+    "w": 305,
+    "h": 44
+   },
+   "meses": {
+    "x": 721,
+    "y": 341,
+    "w": 106,
+    "h": 54
+   },
+   "compromisso": {
+    "x": 392,
+    "y": 415,
+    "w": 1072,
+    "h": 376
+   }
+  }
+ },
+ "rec/cartao-pagar": {
+  "file": "shots/rec/cartao-pagar.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 298,
+    "w": 512,
+    "h": 404
+   }
+  }
+ },
+ "rec/cartao-novo": {
+  "file": "shots/rec/cartao-novo.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 248,
+    "w": 512,
+    "h": 504
+   }
+  }
+ },
+ "rec/dividas": {
+  "file": "shots/rec/dividas.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "divida": {
+    "x": 392,
+    "y": 237,
+    "w": 528,
+    "h": 299
+   },
+   "resumo": {
+    "x": 392,
+    "y": 126,
+    "w": 1072,
+    "h": 96
+   }
+  }
+ },
+ "rec/patrimonio": {
+  "file": "shots/rec/patrimonio.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "liquido": {
+    "x": 392,
+    "y": 126,
+    "w": 1072,
+    "h": 99
+   }
+  }
+ },
+ "org/categorias": {
+  "file": "shots/org/categorias.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "abas": {
+    "x": 392,
+    "y": 126,
+    "w": 1072,
+    "h": 36
+   },
+   "alimentacao": {
+    "x": 393,
+    "y": 224,
+    "w": 1070,
+    "h": 96
+   },
+   "nova": {
+    "x": 1381,
+    "y": 62,
+    "w": 83,
+    "h": 36
+   }
+  }
+ },
+ "org/categoria-nova": {
+  "file": "shots/org/categoria-nova.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 290,
+    "w": 512,
+    "h": 420
+   }
+  }
+ },
+ "plan/planejamento": {
+  "file": "shots/plan/planejamento.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "resumo": {
+    "x": 392,
+    "y": 126,
+    "w": 709,
+    "h": 195
+   },
+   "barra": {
+    "x": 413,
+    "y": 232,
+    "w": 131,
+    "h": 20
+   },
+   "projecao": {
+    "x": 1117,
+    "y": 126,
+    "w": 347,
+    "h": 195
+   },
+   "categorias": {
+    "x": 392,
+    "y": 337,
+    "w": 1072,
+    "h": 523
+   },
+   "moradia": {
+    "x": 413,
+    "y": 424,
+    "w": 499,
+    "h": 21
+   },
+   "editar": {
+    "x": 1138,
+    "y": 245,
+    "w": 305,
+    "h": 44
+   }
+  }
+ },
+ "plan/planejamento-editar": {
+  "file": "shots/plan/planejamento-editar.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 464,
+    "y": 60,
+    "w": 672,
+    "h": 880
+   }
+  }
+ },
+ "plan/metas": {
+  "file": "shots/plan/metas.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "aviso": {
+    "x": 392,
+    "y": 126,
+    "w": 1072,
+    "h": 70
+   },
+   "reserva": {
+    "x": 392,
+    "y": 212,
+    "w": 528,
+    "h": 314
+   },
+   "viagem": {
+    "x": 936,
+    "y": 212,
+    "w": 528,
+    "h": 314
+   },
+   "aporte": {
+    "x": 413,
+    "y": 468,
+    "w": 133,
+    "h": 36
+   },
+   "nova": {
+    "x": 1344,
+    "y": 62,
+    "w": 121,
+    "h": 36
+   }
+  }
+ },
+ "plan/meta-aporte": {
+  "file": "shots/plan/meta-aporte.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 239,
+    "w": 512,
+    "h": 522
+   }
+  }
+ },
+ "plan/meta-nova": {
+  "file": "shots/plan/meta-nova.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 242,
+    "w": 512,
+    "h": 517
+   }
+  }
+ },
+ "rel/relatorios": {
+  "file": "shots/rel/relatorios.png",
+  "w": 1600,
+  "h": 1542,
+  "boxes": {
+   "periodos": {
+    "x": 392,
+    "y": 126,
+    "w": 1072,
+    "h": 36
+   },
+   "exportar": {
+    "x": 1153,
+    "y": 62,
+    "w": 311,
+    "h": 36
+   },
+   "resumo": {
+    "x": 392,
+    "y": 680,
+    "w": 1072,
+    "h": 632
+   },
+   "evolucao": {
+    "x": 392,
+    "y": 316,
+    "w": 1072,
+    "h": 348
+   }
+  }
+ },
+ "rel/relatorios-3m": {
+  "file": "shots/rel/relatorios-3m.png",
+  "w": 1600,
+  "h": 1565,
+  "boxes": {
+   "periodos": {
+    "x": 392,
+    "y": 126,
+    "w": 1072,
+    "h": 36
+   },
+   "categorias": {
+    "x": 392,
+    "y": 680,
+    "w": 528,
+    "h": 632
+   }
+  }
+ },
+ "cfg/configuracoes": {
+  "file": "shots/cfg/configuracoes.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "alertas": {
+    "x": 413,
+    "y": 232,
+    "w": 667,
+    "h": 92
+   },
+   "minimo": {
+    "x": 413,
+    "y": 341,
+    "w": 326,
+    "h": 70
+   },
+   "insights": {
+    "x": 413,
+    "y": 426,
+    "w": 667,
+    "h": 70
+   },
+   "plano": {
+    "x": 1117,
+    "y": 126,
+    "w": 347,
+    "h": 191
+   }
+  }
+ },
+ "cfg/compartilhar": {
+  "file": "shots/cfg/compartilhar.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "convidar": {
+    "x": 1355,
+    "y": 62,
+    "w": 109,
+    "h": 36
+   },
+   "perfis": {
+    "x": 392,
+    "y": 216,
+    "w": 1072,
+    "h": 148
+   }
+  }
+ },
+ "cfg/convidar": {
+  "file": "shots/cfg/convidar.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 166,
+    "w": 512,
+    "h": 667
+   }
+  }
+ },
+ "cfg/conta": {
+  "file": "shots/cfg/conta.png",
+  "w": 1600,
+  "h": 1152,
+  "boxes": {
+   "perfil": {
+    "x": 484,
+    "y": 190,
+    "w": 632,
+    "h": 209
+   },
+   "ambientes": {
+    "x": 484,
+    "y": 820,
+    "w": 632,
+    "h": 240
+   },
+   "dados": {
+    "x": 484,
+    "y": 634,
+    "w": 632,
+    "h": 170
+   }
+  }
+ },
+ "ia/visao-geral": {
+  "file": "shots/ia/visao-geral.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "painel": {
+    "x": 392,
+    "y": 205,
+    "w": 1072,
+    "h": 231
+   },
+   "foto": {
+    "x": 413,
+    "y": 261,
+    "w": 252,
+    "h": 72
+   },
+   "arquivo": {
+    "x": 673,
+    "y": 261,
+    "w": 252,
+    "h": 72
+   },
+   "escrever": {
+    "x": 932,
+    "y": 261,
+    "w": 252,
+    "h": 72
+   },
+   "falar": {
+    "x": 1192,
+    "y": 261,
+    "w": 252,
+    "h": 72
+   },
+   "extrato": {
+    "x": 413,
+    "y": 341,
+    "w": 1030,
+    "h": 44
+   },
+   "caixa": {
+    "x": 392,
+    "y": 452,
+    "w": 637,
+    "h": 933
+   },
+   "regras": {
+    "x": 1045,
+    "y": 452,
+    "w": 419,
+    "h": 226
+   },
+   "abas": {
+    "x": 392,
+    "y": 149,
+    "w": 1072,
+    "h": 36
+   }
+  }
+ },
+ "ia/escrever": {
+  "file": "shots/ia/escrever.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "campo": {
+    "x": 413,
+    "y": 397,
+    "w": 974,
+    "h": 48
+   },
+   "enviar": {
+    "x": 1395,
+    "y": 397,
+    "w": 48,
+    "h": 48
+   }
+  }
+ },
+ "ia/escrever-revisao": {
+  "file": "shots/ia/escrever-revisao.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "rapido": {
+    "x": 848,
+    "y": 191,
+    "w": 595,
+    "h": 235
+   },
+   "lancar": {
+    "x": 848,
+    "y": 348,
+    "w": 293,
+    "h": 48
+   },
+   "ajustar": {
+    "x": 1150,
+    "y": 348,
+    "w": 293,
+    "h": 48
+   },
+   "mensagem": {
+    "x": 413,
+    "y": 274,
+    "w": 377,
+    "h": 37
+   }
+  }
+ },
+ "ia/escrever-confirmado": {
+  "file": "shots/ia/escrever-confirmado.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "status": {
+    "x": 413,
+    "y": 191,
+    "w": 97,
+    "h": 21
+   }
+  }
+ },
+ "nota/antes": {
+  "file": "shots/nota/antes.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "foto": {
+    "x": 413,
+    "y": 261,
+    "w": 252,
+    "h": 72
+   }
+  }
+ },
+ "nota/lendo": {
+  "file": "shots/nota/lendo.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {}
+ },
+ "nota/revisao": {
+  "file": "shots/nota/revisao.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "rapido": {
+    "x": 848,
+    "y": 191,
+    "w": 595,
+    "h": 235
+   },
+   "lancar": {
+    "x": 848,
+    "y": 348,
+    "w": 293,
+    "h": 48
+   },
+   "ajustar": {
+    "x": 1150,
+    "y": 348,
+    "w": 293,
+    "h": 48
+   },
+   "documento": {
+    "x": 414,
+    "y": 275,
+    "w": 183,
+    "h": 160
+   },
+   "itens": {
+    "x": 392,
+    "y": 170,
+    "w": 419,
+    "h": 457
+   }
+  }
+ },
+ "nota/revisao-tela": {
+  "file": "shots/nota/revisao-tela.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "rapido": {
+    "x": 848,
+    "y": 191,
+    "w": 595,
+    "h": 235
+   },
+   "lancar": {
+    "x": 848,
+    "y": 348,
+    "w": 293,
+    "h": 48
+   },
+   "ajustar": {
+    "x": 1150,
+    "y": 348,
+    "w": 293,
+    "h": 48
+   }
+  }
+ },
+ "nota/ajustar": {
+  "file": "shots/nota/ajustar.png",
+  "w": 1600,
+  "h": 1223,
+  "boxes": {
+   "form": {
+    "x": 848,
+    "y": 191,
+    "w": 595,
+    "h": 939
+   },
+   "valor": {
+    "x": 848,
+    "y": 251,
+    "w": 595,
+    "h": 64
+   },
+   "categoria": {
+    "x": 848,
+    "y": 416,
+    "w": 289,
+    "h": 92
+   },
+   "pagoCom": {
+    "x": 1154,
+    "y": 416,
+    "w": 289,
+    "h": 92
+   },
+   "confirmar": {
+    "x": 848,
+    "y": 1066,
+    "w": 595,
+    "h": 48
+   }
+  }
+ },
+ "nota/confirmado": {
+  "file": "shots/nota/confirmado.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "status": {
+    "x": 413,
+    "y": 191,
+    "w": 97,
+    "h": 21
+   }
+  }
+ },
+ "ia/insights": {
+  "file": "shots/ia/insights.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "filtros": {
+    "x": 392,
+    "y": 205,
+    "w": 637,
+    "h": 36
+   },
+   "primeiro": {
+    "x": 392,
+    "y": 929,
+    "w": 637,
+    "h": 159
+   },
+   "assistente": {
+    "x": 1045,
+    "y": 205,
+    "w": 419,
+    "h": 720
+   }
+  }
+ },
+ "ia/assistente-1": {
+  "file": "shots/ia/assistente-1.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "assistente": {
+    "x": 1045,
+    "y": 205,
+    "w": 419,
+    "h": 720
+   }
+  }
+ },
+ "ia/assistente-2": {
+  "file": "shots/ia/assistente-2.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "assistente": {
+    "x": 1045,
+    "y": 205,
+    "w": 419,
+    "h": 720
+   }
+  }
+ },
+ "ia/assistente-3": {
+  "file": "shots/ia/assistente-3.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "assistente": {
+    "x": 1045,
+    "y": 205,
+    "w": 419,
+    "h": 720
+   }
+  }
+ },
+ "ia/assistente-full": {
+  "file": "shots/ia/assistente-full.png",
+  "w": 1600,
+  "h": 2954,
+  "boxes": {
+   "assistente": {
+    "x": 1045,
+    "y": 205,
+    "w": 419,
+    "h": 720
+   }
+  }
+ },
+ "ia/regras": {
+  "file": "shots/ia/regras.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "padroes": {
+    "x": 392,
+    "y": 514,
+    "w": 1072,
+    "h": 535
+   },
+   "criar": {
+    "x": 1346,
+    "y": 599,
+    "w": 97,
+    "h": 36
+   },
+   "nova": {
+    "x": 1327,
+    "y": 77,
+    "w": 137,
+    "h": 44
+   }
+  }
+ },
+ "ia/regras-criada": {
+  "file": "shots/ia/regras-criada.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "ativas": {
+    "x": 392,
+    "y": 205,
+    "w": 1072,
+    "h": 293
+   }
+  }
+ },
+ "nota/celular-inteligencia": {
+  "file": "shots/nota/celular-inteligencia.png",
+  "w": 390,
+  "h": 844,
+  "boxes": {
+   "foto": {
+    "x": 33,
+    "y": 335,
+    "w": 158,
+    "h": 72
+   }
+  }
+ },
+ "emp/trocar": {
+  "file": "shots/emp/trocar.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "menu": {
+    "x": 12,
+    "y": 151,
+    "w": 231,
+    "h": 190
+   },
+   "cafe": {
+    "x": 79,
+    "y": 224,
+    "w": 145,
+    "h": 22
+   }
+  }
+ },
+ "emp/painel": {
+  "file": "shots/emp/painel.png",
+  "w": 1600,
+  "h": 1982,
+  "boxes": {
+   "ambiente": {
+    "x": 12,
+    "y": 76,
+    "w": 231,
+    "h": 67
+   },
+   "menu": {
+    "x": 12,
+    "y": 163,
+    "w": 231,
+    "h": 208
+   },
+   "resultado": {
+    "x": 392,
+    "y": 432,
+    "w": 709,
+    "h": 326
+   },
+   "entradas": {
+    "x": 1117,
+    "y": 432,
+    "w": 347,
+    "h": 108
+   },
+   "saidas": {
+    "x": 392,
+    "y": 1380,
+    "w": 1072,
+    "h": 261
+   },
+   "giro": {
+    "x": 753,
+    "y": 1703,
+    "w": 349,
+    "h": 214
+   }
+  }
+ },
+ "emp/financeiro": {
+  "file": "shots/emp/financeiro.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "abas": {
+    "x": 12,
+    "y": 424,
+    "w": 231,
+    "h": 418
+   },
+   "receita": {
+    "x": 1249,
+    "y": 62,
+    "w": 100,
+    "h": 36
+   },
+   "despesa": {
+    "x": 1357,
+    "y": 62,
+    "w": 107,
+    "h": 36
+   }
+  }
+ },
+ "emp/pagar": {
+  "file": "shots/emp/pagar.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "abas": {
+    "x": 12,
+    "y": 424,
+    "w": 231,
+    "h": 418
+   }
+  }
+ },
+ "emp/receber": {
+  "file": "shots/emp/receber.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {}
+ },
+ "emp/despesa-form": {
+  "file": "shots/emp/despesa-form.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 62,
+    "w": 512,
+    "h": 876
+   }
+  }
+ },
+ "emp/caixa": {
+  "file": "shots/emp/caixa.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "resumo": {
+    "x": 392,
+    "y": 207,
+    "w": 709,
+    "h": 175
+   },
+   "registrar": {
+    "x": 1281,
+    "y": 62,
+    "w": 183,
+    "h": 36
+   },
+   "fechar": {
+    "x": 413,
+    "y": 318,
+    "w": 172,
+    "h": 44
+   }
+  }
+ },
+ "emp/vendas-dia": {
+  "file": "shots/emp/vendas-dia.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 98,
+    "w": 512,
+    "h": 805
+   }
+  }
+ },
+ "emp/caixa-com-vendas": {
+  "file": "shots/emp/caixa-com-vendas.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "resumo": {
+    "x": 392,
+    "y": 207,
+    "w": 709,
+    "h": 217
+   },
+   "vendas": {
+    "x": 1117,
+    "y": 207,
+    "w": 347,
+    "h": 217
+   },
+   "fechar": {
+    "x": 413,
+    "y": 318,
+    "w": 172,
+    "h": 44
+   }
+  }
+ },
+ "emp/fechar-caixa": {
+  "file": "shots/emp/fechar-caixa.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "sheet": {
+    "x": 544,
+    "y": 271,
+    "w": 512,
+    "h": 458
+   }
+  }
+ },
+ "emp/fluxo": {
+  "file": "shots/emp/fluxo.png",
+  "w": 1600,
+  "h": 1809,
+  "boxes": {
+   "periodos": {
+    "x": 392,
+    "y": 126,
+    "w": 1072,
+    "h": 36
+   },
+   "resumo": {
+    "x": 392,
+    "y": 729,
+    "w": 1072,
+    "h": 552
+   },
+   "grafico": {
+    "x": 392,
+    "y": 371,
+    "w": 1072,
+    "h": 343
+   }
+  }
+ },
+ "emp/contatos": {
+  "file": "shots/emp/contatos.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "lista": {
+    "x": 392,
+    "y": 242,
+    "w": 1072,
+    "h": 150
+   }
+  }
+ },
+ "emp/documentos": {
+  "file": "shots/emp/documentos.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {}
+ },
+ "emp/relatorios": {
+  "file": "shots/emp/relatorios.png",
+  "w": 1600,
+  "h": 2219,
+  "boxes": {
+   "resumo": {
+    "x": 392,
+    "y": 316,
+    "w": 1072,
+    "h": 348
+   },
+   "resultado": {
+    "x": 392,
+    "y": 680,
+    "w": 1072,
+    "h": 498
+   }
+  }
+ },
+ "emp/assistente-1": {
+  "file": "shots/emp/assistente-1.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "assistente": {
+    "x": 1045,
+    "y": 205,
+    "w": 419,
+    "h": 720
+   }
+  }
+ },
+ "emp/assistente-2": {
+  "file": "shots/emp/assistente-2.png",
+  "w": 1600,
+  "h": 1000,
+  "boxes": {
+   "assistente": {
+    "x": 1045,
+    "y": 205,
+    "w": 419,
+    "h": 720
+   }
+  }
+ }
+}

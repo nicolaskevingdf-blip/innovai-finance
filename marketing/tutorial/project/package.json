@@ -1,0 +1,23 @@
+{
+  "name": "innovai-tutorial-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "node tools/render-all.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.2.8",
+    "@fontsource/montserrat": "5.2.8",
+    "@remotion/cli": "4.0.545",
+    "@remotion/media-utils": "4.0.545",
+    "@remotion/motion-blur": "4.0.545",
+    "@remotion/transitions": "4.0.545",
+    "@types/react": "19.2.2",
+    "lucide-react": "1.81.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.545",
+    "typescript": "5.9.3"
+  }
+}

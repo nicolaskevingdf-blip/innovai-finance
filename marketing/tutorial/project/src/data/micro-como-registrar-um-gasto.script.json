@@ -1,0 +1,138 @@
+{
+ "chapters": [
+  [
+   "",
+   ""
+  ],
+  [
+   "Registrar um gasto",
+   "Despesas, receitas e parcelas"
+  ],
+  [
+   "",
+   ""
+  ]
+ ],
+ "beats": [
+  {
+   "ch": 1,
+   "id": "titulo",
+   "text": "",
+   "v": {
+    "k": "chapter",
+    "n": "",
+    "t": "Registrar um gasto",
+    "s": "Despesas, receitas e parcelas"
+   }
+  },
+  {
+   "ch": 1,
+   "id": "mov-novo",
+   "text": "Tudo começa pelos lançamentos. Para registrar um gasto, toque em Novo lançamento.",
+   "v": {
+    "k": "shot",
+    "s": "painel/topo",
+    "f": "sidebar",
+    "z": 0.9,
+    "cur": "novo",
+    "click": true
+   }
+  },
+  {
+   "ch": 1,
+   "id": "mov-tipo",
+   "text": "Escolha o tipo: despesa, receita ou transferência entre contas. Depois, digite o valor.",
+   "v": {
+    "k": "shot",
+    "s": "mov/novo-vazio",
+    "f": "sheet",
+    "hl": [
+     "tipos",
+     "valor"
+    ]
+   }
+  },
+  {
+   "ch": 1,
+   "id": "mov-historico",
+   "text": "Na descrição, a Innovai lembra do seu histórico: ao escrever “Farmácia”, ela já sugere a categoria e o cartão que você costuma usar.",
+   "v": {
+    "k": "shot",
+    "s": "mov/novo-preenchido",
+    "f": [
+     "descricao",
+     "pagoCom"
+    ],
+    "hl": [
+     "descricao",
+     "dica",
+     "categoria",
+     "pagoCom"
+    ]
+   }
+  },
+  {
+   "ch": 1,
+   "id": "mov-campos",
+   "text": "Confira a categoria, de onde saiu o dinheiro e a data. Se a conta ainda vai ser paga, marque “A pagar” e informe o vencimento.",
+   "v": {
+    "k": "shot",
+    "s": "mov/novo-vazio",
+    "f": [
+     "categoria",
+     "situacao"
+    ],
+    "hl": [
+     "categoria",
+     "pagoCom",
+     "data",
+     "situacao"
+    ]
+   }
+  },
+  {
+   "ch": 1,
+   "id": "mov-opcoes",
+   "text": "Em mais opções, você parcela uma compra, cria uma recorrência mensal e registra a forma de pagamento.",
+   "v": {
+    "k": "shot",
+    "s": "mov/novo-opcoes",
+    "f": [
+     "parcelas",
+     "mais"
+    ],
+    "hl": [
+     "parcelas"
+    ]
+   }
+  },
+  {
+   "ch": 1,
+   "id": "mov-salvar",
+   "text": "Toque em Salvar lançamento. Pronto: ele já aparece em Movimentações.",
+   "v": {
+    "k": "shot",
+    "s": "mov/novo-preenchido",
+    "f": "salvar",
+    "z": 0.6,
+    "cur": "salvar",
+    "click": true,
+    "then": "mov/lista-com-novo",
+    "hl2": [
+     "linha"
+    ]
+   }
+  },
+  {
+   "ch": 2,
+   "id": "fim-como-registrar-um-gasto",
+   "text": "Pronto! Agora é com você. Innovai Finance.",
+   "say": "Pronto! Agora é com você. Inovái Fáinens.",
+   "v": {
+    "k": "custom",
+    "c": "Outro",
+    "phase": 1
+   }
+  }
+ ]
+}

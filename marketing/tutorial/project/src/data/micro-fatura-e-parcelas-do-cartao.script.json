@@ -1,0 +1,94 @@
+{
+ "chapters": [
+  [
+   "",
+   ""
+  ],
+  [
+   "Cartão de crédito",
+   "Fatura, limite e parcelas"
+  ],
+  [
+   "",
+   ""
+  ]
+ ],
+ "beats": [
+  {
+   "ch": 1,
+   "id": "titulo",
+   "text": "",
+   "v": {
+    "k": "chapter",
+    "n": "",
+    "t": "Cartão de crédito",
+    "s": "Fatura, limite e parcelas"
+   }
+  },
+  {
+   "ch": 1,
+   "id": "cartoes-resumo",
+   "text": "Em Cartões, cada cartão mostra o limite, quanto já está comprometido, o disponível e as parcelas futuras.",
+   "v": {
+    "k": "shot",
+    "s": "rec/cartoes",
+    "f": "resumo",
+    "hl": [
+     "limite",
+     "disponivel"
+    ]
+   }
+  },
+  {
+   "ch": 1,
+   "id": "cartoes-fatura",
+   "text": "A fatura atual informa o fechamento e o vencimento. Logo abaixo, você navega pelas faturas, mês a mês.",
+   "v": {
+    "k": "shot",
+    "s": "rec/cartoes",
+    "f": [
+     "fatura",
+     "meses"
+    ],
+    "hl": [
+     "fatura",
+     "meses"
+    ]
+   }
+  },
+  {
+   "ch": 1,
+   "id": "cartoes-compromisso",
+   "text": "E o quadro de compromisso mostra quanto das próximas faturas já está assumido com parcelas.",
+   "v": {
+    "k": "shot",
+    "s": "rec/cartoes",
+    "f": "compromisso",
+    "hl": [
+     "compromisso"
+    ]
+   }
+  },
+  {
+   "ch": 1,
+   "id": "cartoes-pagar",
+   "text": "No vencimento, toque em Pagar fatura e escolha a conta de onde o dinheiro vai sair.",
+   "v": {
+    "k": "shot",
+    "s": "rec/cartao-pagar",
+    "f": "sheet"
+   }
+  },
+  {
+   "ch": 2,
+   "id": "fim-fatura-e-parcelas-do-cartao",
+   "text": "Pronto! Agora é com você. Innovai Finance.",
+   "say": "Pronto! Agora é com você. Inovái Fáinens.",
+   "v": {
+    "k": "custom",
+    "c": "Outro",
+    "phase": 1
+   }
+  }
+ ]
+}
