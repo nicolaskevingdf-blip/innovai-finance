@@ -3,8 +3,8 @@
 // Documentos: a resposta depende de um marcador no próprio arquivo de teste (MOCK:PIX, MOCK:BOLETO, MOCK:POSTO, MOCK:FALHA).
 import http from "node:http";
 const doc = (p) => ({
-  is_financial_document: true, document_type: "nfce", movement: "purchase", merchant_name: "Supermercado XYZ", cnpj: "11.222.333/0001-81", date: null, time: "14:32", due_date: null,
-  total: 187.42, discount: null, taxes: 12.5, number: "123", series: "1", access_key: null, payment_method: "debit", installments: null, payer_name: null, payee_name: null,
+  is_financial_document: true, document_type: "nfce", movement: "purchase", merchant_name: "Supermercado XYZ", cnpj: "11.222.333/0001-81", date: "", time: "14:32", due_date: "",
+  total: 187.42, discount: null, taxes: 12.5, number: "123", series: "1", access_key: "", payment_method: "debit", installments: null, payer_name: "", payee_name: "",
   items: [{ description: "Arroz 5kg", quantity: 1, unit_price: 30, total: 30 }, { description: "Carne", quantity: 1, unit_price: 120, total: 120 }, { description: "Leite", quantity: 6, unit_price: 6.24, total: 37.42 }],
   category: "Mercado", confidence: { total: "high", date: "low", merchant: "high" }, ...p,
 });
@@ -36,6 +36,10 @@ http.createServer((req, res) => {
     // a API real também recusa enum junto com type em lista (ex.: ["string","null"]); o certo é anyOf
     const mixed = (o) => o && typeof o === "object" && (Array.isArray(o.type) && Array.isArray(o.enum) || Object.values(o).some(mixed));
     if (!bad && mixed(j.output_config?.format?.schema)) { res.writeHead(400, { "content-type": "application/json" }); res.end(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "output_config.format.schema: Invalid schema: Enum value does not match declared type" } })); return; }
+    // e limita a 16 os campos com união de tipos (type em lista ou anyOf)
+    const unions = (o) => !o || typeof o !== "object" ? 0 : (Array.isArray(o.type) || Array.isArray(o.anyOf) ? 1 : 0) + Object.values(o).reduce((n, v) => n + unions(v), 0);
+    const nUnions = unions(j.output_config?.format?.schema);
+    if (nUnions > 16) { res.writeHead(400, { "content-type": "application/json" }); res.end(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: `Schemas contains too many parameters with union types ${nUnions}` } })); return; }
     if (bad) { res.writeHead(400, { "content-type": "application/json" }); res.end(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: `output_config.format.schema: '${bad[1]}' is not supported` } })); return; }
     if (marker === "FALHA") { res.writeHead(500, { "content-type": "application/json" }); res.end(JSON.stringify({ type: "error", error: { type: "api_error", message: "mock" } })); return; }
     // texto livre: devolve campos nulos (o app usa a interpretação local, que é o que se quer testar)

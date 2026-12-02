@@ -30,6 +30,8 @@ export interface DocumentReadResult {
   notice: string | null;
 }
 
+// A API limita a 16 os campos com união de tipos (type em lista ou anyOf). Por isso os textos
+// usam "" para "ausente" (convertido para null em blankToNull) e só números e listas fechadas aceitam null.
 const SCHEMA = {
   type: "object", additionalProperties: false,
   required: ["is_financial_document", "document_type", "movement", "merchant_name", "cnpj", "date", "time", "due_date", "total", "discount", "taxes", "number", "series", "access_key", "payment_method", "installments", "payer_name", "payee_name", "items", "category", "confidence"],
@@ -37,23 +39,23 @@ const SCHEMA = {
     is_financial_document: { type: "boolean", description: "true se for nota fiscal, cupom, recibo, comprovante, fatura, boleto ou extrato" },
     document_type: { anyOf: [{ type: "string", enum: ["nfce", "nfe", "cupom", "recibo", "comprovante_pix", "comprovante_cartao", "comprovante_transferencia", "boleto", "fatura", "extrato", "outro"] }, { type: "null" }] },
     movement: { type: "string", enum: ["purchase", "bill", "income", "transfer", "statement", "none"], description: "purchase = compra/pagamento já feito; bill = boleto ou fatura ainda a pagar; income = recibo de valor recebido; transfer = comprovante de Pix/TED/transferência; statement = extrato; none = não é movimentação" },
-    merchant_name: { type: ["string", "null"], description: "Estabelecimento (fantasia, se houver) ou, em comprovantes de Pix/TED, o recebedor" },
-    cnpj: { type: ["string", "null"], description: "CNPJ do emitente/recebedor exatamente como impresso" },
-    date: { type: ["string", "null"], description: "Data da compra/emissão/operação YYYY-MM-DD" },
-    time: { type: ["string", "null"], description: "HH:MM" },
-    due_date: { type: ["string", "null"], description: "Vencimento YYYY-MM-DD (boleto/fatura)" },
+    merchant_name: { type: "string", description: "Estabelecimento (fantasia, se houver) ou, em comprovantes de Pix/TED, o recebedor" },
+    cnpj: { type: "string", description: "CNPJ do emitente/recebedor exatamente como impresso" },
+    date: { type: "string", description: "Data da compra/emissão/operação YYYY-MM-DD" },
+    time: { type: "string", description: "HH:MM" },
+    due_date: { type: "string", description: "Vencimento YYYY-MM-DD (boleto/fatura)" },
     total: { type: ["number", "null"], description: "Valor total pago (ou a pagar) em reais. null se ilegível." },
     discount: { type: ["number", "null"] },
     taxes: { type: ["number", "null"], description: "Tributos aproximados informados" },
-    number: { type: ["string", "null"], description: "Número da nota/documento" },
-    series: { type: ["string", "null"] },
-    access_key: { type: ["string", "null"], description: "Chave de acesso de 44 dígitos, só os dígitos, se impressa" },
+    number: { type: "string", description: "Número da nota/documento" },
+    series: { type: "string" },
+    access_key: { type: "string", description: "Chave de acesso de 44 dígitos, só os dígitos, se impressa" },
     payment_method: { anyOf: [{ type: "string", enum: ["cash", "pix", "debit", "credit", "boleto", "transfer", "app", "other"] }, { type: "null" }] },
     installments: { type: ["integer", "null"], description: "Número de parcelas, se parcelado" },
-    payer_name: { type: ["string", "null"], description: "Pagador/origem (comprovantes de Pix/TED/boleto)" },
-    payee_name: { type: ["string", "null"], description: "Recebedor/destino (comprovantes de Pix/TED)" },
+    payer_name: { type: "string", description: "Pagador/origem (comprovantes de Pix/TED/boleto)" },
+    payee_name: { type: "string", description: "Recebedor/destino (comprovantes de Pix/TED)" },
     items: { type: "array", description: "Itens da nota (até 40; o servidor descarta o excesso)", items: { type: "object", additionalProperties: false, required: ["description", "quantity", "unit_price", "total"], properties: { description: { type: "string" }, quantity: { type: ["number", "null"] }, unit_price: { type: ["number", "null"] }, total: { type: ["number", "null"] } } } },
-    category: { type: ["string", "null"], description: "Exatamente um nome da lista de categorias fornecida, ou null" },
+    category: { type: "string", description: "Exatamente um nome da lista de categorias fornecida, ou \"\" se nenhum servir" },
     confidence: { type: "object", additionalProperties: false, required: ["total", "date", "merchant"], properties: { total: { type: "string", enum: ["high", "medium", "low"] }, date: { type: "string", enum: ["high", "medium", "low"] }, merchant: { type: "string", enum: ["high", "medium", "low"] } } },
   },
 };
@@ -61,11 +63,16 @@ const SCHEMA = {
 const SYSTEM = `Você extrai dados de documentos financeiros brasileiros (NFC-e, NF-e, cupom, recibo, comprovante de cartão/Pix/TED, boleto, fatura).
 Regras obrigatórias:
 - Copie apenas o que está visível no documento. Nunca invente nem estime valores, datas, CNPJ, nomes ou itens.
-- Se um campo estiver ilegível ou ausente, use null e confiança "low".
+- Se um campo estiver ilegível ou ausente, use "" nos textos e null nos números e listas, com confiança "low".
 - "total" é o valor efetivamente pago (após descontos), ou o valor a pagar em boletos/faturas. Valores em reais com ponto decimal.
 - Em comprovantes de Pix/TED, preencha pagador e recebedor como impressos.
-- A categoria deve ser exatamente um dos nomes listados, escolhida pelo tipo de estabelecimento e pelos itens; se nenhum servir, null.
+- A categoria deve ser exatamente um dos nomes listados, escolhida pelo tipo de estabelecimento e pelos itens; se nenhum servir, "".
 - Forma de pagamento: credit (crédito), debit (débito), pix, cash (dinheiro), boleto, transfer, app (vale/app), other.`;
+
+/** Textos vazios vindos da IA significam "ausente". */
+function blankToNull(o: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "string" && !v.trim() ? null : v]));
+}
 
 type SB = Awaited<ReturnType<typeof createClient>>;
 type Parsed = { name: string; type: string; bytes: Buffer; hash: string };
@@ -195,7 +202,7 @@ async function processDocument(ctx: WorkspaceCtx, sb: SB, inboxId: string, parse
       );
       await recordUsage("document", msg, Date.now() - t0);
       if (msg.stop_reason !== "end_turn") return manual(NOTICE.unsafe);
-      s = normalizeExtraction(JSON.parse(textOf(msg)) as RawExtraction, { today: todayISO(), categoryNames: (cats ?? []).map((c) => c.name), qrKey });
+      s = normalizeExtraction(blankToNull(JSON.parse(textOf(msg))) as unknown as RawExtraction, { today: todayISO(), categoryNames: (cats ?? []).map((c) => c.name), qrKey });
       engine = "claude";
     } catch (e) {
       const code = logAiFailure("document", e);
