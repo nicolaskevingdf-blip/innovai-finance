@@ -186,11 +186,15 @@ await step("documento abandonado fica na caixa de entrada e é confirmado depois
   if (ai) {
     expect((await text("main")).includes("Conta a pagar"), "boleto deveria ser conta a pagar");
     expect(await p.$("button.bg-surface-3:has-text('A pagar')"), "boleto deveria vir como pendente");
+    // leitura completa: resumo com "Lançar" direto (sem abrir o formulário)
+    const quick = await text("[data-testid=quick-launch]");
+    expect(quick.includes("R$ 210,55") && quick.includes("A pagar"), "resumo do lançamento rápido incompleto: " + quick);
+    await p.getByRole("button", { name: "Lançar", exact: true }).click();
   } else { // sem IA: o usuário preenche à mão (o documento continua anexado)
     await p.fill("input[name=amount]", "210,55"); await p.fill("input[name=description]", "Energia Elétrica SA");
     await p.click("button:has-text('A pagar')");
+    await p.click("button:has-text('Confirmar lançamento')");
   }
-  await p.click("button:has-text('Confirmar lançamento')");
   await p.waitForSelector("text=Confirmado em", { timeout: 15000 });
   expect((await countTx()) === before + 1, "confirmação deveria criar 1 lançamento");
   await p.goto(wsP + "/inteligencia/caixa?status=confirmados");
@@ -200,6 +204,7 @@ await step("categoria corrigida vira regra só com confirmação e vale na próx
   if (!ai) return;
   await capture(mark("POSTO"));
   expect(await p.$("[data-testid=category-reason]"), "sem motivo da sugestão");
+  await p.click("button:has-text('Ajustar informações')");
   await p.selectOption("label:has-text('Categoria') select", { label: "Combustível" });
   await p.click("button:has-text('Confirmar lançamento')");
   await p.waitForSelector("text=Confirmado em", { timeout: 15000 });
@@ -261,6 +266,8 @@ await step("lançamento por texto: cartão citado, revisão e confirmação", as
   await p.click("button[aria-label=Enviar]");
   await p.waitForURL(/\/inteligencia\/caixa\/[0-9a-f-]{36}$/, { timeout: 30000 });
   reviewUrls.push(p.url());
+  await p.waitForSelector("[data-testid=quick-launch]");
+  await p.click("button:has-text('Ajustar informações')");
   await p.waitForSelector("input[name=amount]");
   expect((await p.inputValue("input[name=amount]")) === "42,00", "valor do texto");
   expect((await p.inputValue("input[name=description]")) === "Padaria", "descrição limpa: " + (await p.inputValue("input[name=description]")));

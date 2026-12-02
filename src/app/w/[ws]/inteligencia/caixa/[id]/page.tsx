@@ -142,7 +142,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ ws: str
               {d?.classification === "existing" && <div className="mb-4"><Notice tone="warn"><Info size={14} className="mr-1 inline" /> Parece o comprovante de um lançamento que já existe. Se for, use “É este: só anexar” para não lançar duas vezes.</Notice></div>}
               {d?.classification === "none" && <div className="mb-4"><Notice tone="warn">Este arquivo não parece representar uma movimentação financeira. Confira antes de lançar ou descarte.</Notice></div>}
               {it.status === "pending" && <div className="mb-4"><Notice>Aguardando análise: a leitura automática não foi feita (limite diário ou indisponibilidade). Preencha os dados abaixo ou use “Ler novamente” mais tarde.</Notice></div>}
-              {d ? <ReviewForm refs={refs} draft={d} inboxId={id} origin={it.kind === "statement" ? "document" : it.kind} /> : <p className="text-[14px] text-muted">Processando… atualize a página em instantes.</p>}
+              {d ? <ReviewForm key={it.processed_at ?? it.received_at} refs={refs} draft={d} inboxId={id} origin={it.kind === "statement" ? "document" : it.kind} /> : <p className="text-[14px] text-muted">Processando… atualize a página em instantes.</p>}
             </>
           )}
         </Card>

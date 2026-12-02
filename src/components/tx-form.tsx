@@ -50,7 +50,7 @@ export function CategorySelect({ categories, kind, value, onChange, name = "cate
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export function TransactionForm({ refs, defaultType = "expense", defaultStatus = "paid", allowAI = true, onlyType, initial, inboxId: initialInbox, onSaved, origin }: { origin?: "document" | "text" | "voice"; refs: FormRefs; defaultType?: T; defaultStatus?: "paid" | "pending"; allowAI?: boolean; onlyType?: boolean; initial?: EntryDraft | null; inboxId?: string; onSaved?: () => void }) {
+export function TransactionForm({ refs, defaultType = "expense", defaultStatus = "paid", allowAI = true, onlyType, initial, inboxId: initialInbox, onSaved, onFail, origin }: { onFail?: () => void; origin?: "document" | "text" | "voice"; refs: FormRefs; defaultType?: T; defaultStatus?: "paid" | "pending"; allowAI?: boolean; onlyType?: boolean; initial?: EntryDraft | null; inboxId?: string; onSaved?: () => void }) {
   const [type, setType] = useState<T>(defaultType);
   const [amount, setAmount] = useState("");
   const [desc, setDesc] = useState("");
@@ -208,7 +208,7 @@ export function TransactionForm({ refs, defaultType = "expense", defaultStatus =
           {offer && <RuleOffer ws={refs.ws} offer={offer} onDone={() => { setOffer(null); finish(600); }} />}
         </div>
       ) : (
-      <ActionForm action={createTransaction} keepOpen onDone={(st) => {
+      <ActionForm action={createTransaction} keepOpen onFail={() => onFail?.()} onDone={(st) => {
         if (!sheet) { onSaved?.(); return; } // fora de um sheet (tela de revisão), a própria página mostra o resultado e a oferta de regra
         const o = (st?.data as { ruleOffer?: RuleOfferData | null } | undefined)?.ruleOffer ?? null;
         if (o) { setOffer(o); setSavedMsg(st?.message ?? "Lançamento registrado."); return; }

@@ -68,7 +68,7 @@ const isNavigationError = (e: unknown) => {
  * não depende do fim da atualização visual da página (evita botão travado e lançamentos duplicados).
  * Também impede envio duplo e mantém os campos preenchidos quando há erro de validação.
  */
-export function ActionForm({ action, children, className, keepOpen, onDone, resetOnSuccess }: { action: (s: ActionState, fd: FormData) => Promise<ActionState>; children: ReactNode | ((s: ActionState) => ReactNode); className?: string; keepOpen?: boolean; onDone?: (s: ActionState) => void; resetOnSuccess?: boolean }) {
+export function ActionForm({ action, children, className, keepOpen, onDone, onFail, resetOnSuccess }: { action: (s: ActionState, fd: FormData) => Promise<ActionState>; children: ReactNode | ((s: ActionState) => ReactNode); className?: string; keepOpen?: boolean; onDone?: (s: ActionState) => void; onFail?: (s: ActionState) => void; resetOnSuccess?: boolean }) {
   const [state, setState] = useState<ActionState>(null);
   const [pending, setPending] = useState(false);
   const inFlight = useRef(false);
@@ -76,6 +76,7 @@ export function ActionForm({ action, children, className, keepOpen, onDone, rese
   const ref = useRef<HTMLFormElement>(null);
   const feedback = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (state?.error) onFail?.(state);
     if (state?.error || state?.message) feedback.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     if (state?.ok) {
       onDone?.(state);

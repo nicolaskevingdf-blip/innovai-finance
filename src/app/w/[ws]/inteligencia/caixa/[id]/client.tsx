@@ -1,8 +1,9 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { Loader2, RotateCcw, Trash2 } from "lucide-react";
+import { Check, Loader2, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { PAYMENT_METHODS } from "@/lib/templates";
 import { TransactionForm, CategorySelect, type FormRefs } from "@/components/tx-form";
 import { DuplicateList } from "@/components/duplicate-list";
 import { ActionForm, Submit } from "@/components/client";
@@ -17,12 +18,54 @@ import type { ReconciledLine } from "@/lib/intelligence/statement";
 
 export function ReviewForm({ refs, draft, inboxId, origin }: { refs: FormRefs; draft: EntryDraft; inboxId: string; origin: "document" | "text" | "voice" }) {
   const router = useRouter();
+  const box = useRef<HTMLDivElement>(null);
   const [attached, setAttached] = useState(false);
+  // Leitura completa: mostra o resumo com "Lançar" e "Ajustar informações"; o formulário completo fica a um toque
+  const complete = !draft.missing.length && !!draft.amountCents && (draft.classification === "expense" || draft.classification === "income" || draft.classification === "payment");
+  const [editing, setEditing] = useState(!complete);
+  const [busy, setBusy] = useState(false);
   if (attached) return <p role="status" className="rounded-xl border border-lime/25 bg-lime-soft px-3.5 py-2.5 text-[13.5px] text-lime">Documento anexado ao lançamento existente. Nada novo foi lançado.</p>;
+  const cat = refs.categories.find((c) => c.id === draft.categoryId)?.name;
+  const pay = PAYMENT_METHODS.find((p) => p.value === draft.paymentMethod)?.label;
+  // mesma escolha que o formulário faz: cartão citado, senão conta citada, senão a primeira conta
+  const card = draft.type === "expense" ? refs.cards.find((c) => c.id === draft.cardId) : undefined;
+  const acc = refs.accounts.find((a) => a.id === draft.accountId) ?? refs.accounts[0];
+  const from = card ? `Cartão ${card.name}` : acc ? `${draft.type === "income" ? "Entra em" : "Sai de"} ${acc.name}` : null;
+  const launch = () => {
+    const form = box.current?.querySelector("form");
+    if (!form) { setEditing(true); return; }
+    setBusy(true);
+    form.requestSubmit();
+  };
   return (
     <div className="space-y-4">
       {draft.duplicates.length > 0 && <DuplicateList ws={refs.ws} inboxId={inboxId} duplicates={draft.duplicates} onAttached={() => { setAttached(true); router.refresh(); }} />}
-      <TransactionForm refs={refs} initial={draft} inboxId={inboxId} origin={origin} allowAI={false} onSaved={() => window.location.replace(`${window.location.pathname}?confirmado=${Date.now()}`)} />
+      {!editing && (
+        <div className="space-y-3" data-testid="quick-launch">
+          <div className="rounded-2xl border border-line bg-surface-2 p-4">
+            <div className="text-[12.5px] text-muted">{draft.type === "income" ? "Receita" : "Despesa"}{draft.date ? ` em ${fmtDate(draft.date)}` : ""}</div>
+            <div className={clsx("num mt-0.5 text-[26px] font-semibold", draft.type === "income" && "text-lime")}>{formatBRL(draft.amountCents ?? 0)}</div>
+            <div className="mt-1 truncate text-[14px]">{draft.description}</div>
+            <div className="mt-1.5 flex flex-wrap gap-1.5 text-[12px] text-muted">
+              {draft.status === "pending" && <span className="rounded-md bg-warn-soft px-1.5 py-px text-warn">A pagar{draft.dueDate ? `, vence ${fmtDate(draft.dueDate)}` : ""}</span>}
+              {from && <span className="rounded-md bg-surface-3 px-1.5 py-px">{from}</span>}
+              {cat && <span className="rounded-md bg-surface-3 px-1.5 py-px">{cat}</span>}
+              {pay && <span className="rounded-md bg-surface-3 px-1.5 py-px">{pay}</span>}
+              {draft.installments && draft.installments > 1 && <span className="rounded-md bg-surface-3 px-1.5 py-px">{draft.installments}x</span>}
+            </div>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <button type="button" onClick={launch} disabled={busy} className="btn-primary h-12">{busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Lançar</button>
+            <button type="button" onClick={() => setEditing(true)} disabled={busy} className="btn-secondary h-12"><Pencil size={15} /> Ajustar informações</button>
+          </div>
+          <p className="text-[12px] text-faint">Para trocar conta, cartão, data, categoria ou valor, toque em “Ajustar informações”.</p>
+        </div>
+      )}
+      <div ref={box} className={editing ? undefined : "hidden"}>
+        <TransactionForm refs={refs} initial={draft} inboxId={inboxId} origin={origin} allowAI={false}
+          onFail={() => { setBusy(false); setEditing(true); }}
+          onSaved={() => window.location.replace(`${window.location.pathname}?confirmado=${Date.now()}`)} />
+      </div>
     </div>
   );
 }
