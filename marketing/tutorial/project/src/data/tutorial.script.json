@@ -177,6 +177,7 @@
     "k": "shot",
     "s": "acesso/onb-2-sobre",
     "f": null,
+    "z": 1.5,
     "then": "acesso/onb-3-renda",
     "hl2": [
      "renda"
@@ -1048,13 +1049,9 @@
    "v": {
     "k": "shot",
     "s": "emp/painel",
-    "f": [
-     "resultado",
-     "giro"
-    ],
+    "f": "resultado",
     "hl": [
-     "resultado",
-     "giro"
+     "resultado"
     ]
    }
   },

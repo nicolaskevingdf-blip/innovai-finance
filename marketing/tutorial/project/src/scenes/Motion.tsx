@@ -65,7 +65,7 @@ export const Problem: React.FC<{ phase: number; dur: number }> = ({ phase, dur }
           const Icon = it.icon;
           const x = (p ? 0.08 + it.x * 0.84 : it.x) * width, y = (p ? 0.1 + it.y * 0.8 : it.y) * height;
           return (
-            <div key={i} style={{ position: "absolute", left: x, top: y + drift, transform: `translate(-50%,-50%) rotate(${it.r + drift * 0.15}deg) scale(${k})`, opacity: k,
+            <div key={i} style={{ position: "absolute", left: x, top: y + drift, transform: `translate(-50%,-50%) rotate(${it.r + drift * 0.15}deg) scale(${k * (p ? 1.25 : 1.45)})`, opacity: k,
               background: C.surface, border: `1px solid ${C.lineStrong}`, borderRadius: 22, padding: "22px 28px", display: "flex", gap: 18, alignItems: "center", boxShadow: "0 30px 60px rgba(0,0,0,0.55)" }}>
               <div style={{ width: 54, height: 54, borderRadius: 16, background: "rgba(166,255,0,0.1)", display: "grid", placeItems: "center" }}><Icon color={C.lime} size={28} /></div>
               <div style={{ fontFamily: theme.font.sans }}><div style={{ fontSize: 22, color: C.muted }}>{it.t}</div><div style={{ fontSize: 30, fontWeight: 700, color: C.fg }}>{it.v}</div></div>
@@ -155,7 +155,7 @@ export const Snap: React.FC<{ dur: number }> = ({ dur }) => {
   const flash = interpolate(f, [shutter, shutter + 3, shutter + 14], [0, 1, 0], clamp);
   const focus = interpolate(f, [10, shutter - 4], [1.25, 1], { easing: theme.ease.out, ...clamp });
   const zoom = interpolate(f, [0, shutter], [1.18, 1.02], { easing: theme.ease.camera, ...clamp });
-  const pw = p ? 500 : 520, ph = pw * 2.05;
+  const pw = p ? 500 : 430, ph = pw * 2.05;
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: 1 - exit, perspective: 1800 }}>
       <div style={{ position: "absolute", inset: 0, opacity: 0.35, filter: "blur(18px)" }}><Img src={staticFile("shots/demo-cupom.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover" }} /></div>
