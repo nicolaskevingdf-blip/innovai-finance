@@ -119,7 +119,7 @@ export function Wizard({ initialKind, fullName, first, hasPersonal }: { initialK
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <label className="block sm:col-span-2"><span className="label">Nome do cartão</span><input name="card_name" placeholder="Ex.: Visa Platinum" className="input" /></label>
               <label className="block sm:col-span-2"><span className="label">Limite</span><MoneyInput name="card_limit" /></label>
-              <label className="block"><span className="label">Dia de fechamento</span><input name="card_closing" type="number" min={1} max={28} className="input" /></label>
+              <label className="block"><span className="label">Dia de fechamento</span><input name="card_closing" type="number" min={1} max={29} className="input" /></label>
               <label className="block"><span className="label">Dia de vencimento</span><input name="card_due" type="number" min={1} max={28} className="input" /></label>
             </div>
           </details>

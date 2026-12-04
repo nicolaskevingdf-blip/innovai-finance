@@ -67,7 +67,7 @@ export async function createWorkspace(_: ActionState, fd: FormData): Promise<Act
     if (f.card_name && f.card_limit) {
       const lim = parseMoneyInput(f.card_limit);
       const cl = Number(f.card_closing), du = Number(f.card_due);
-      if (lim && cl >= 1 && cl <= 28 && du >= 1 && du <= 28) check(await sb.from("credit_cards").insert({ workspace_id: ws, name: f.card_name, limit_amount: db(lim), closing_day: cl, due_day: du }));
+      if (lim && cl >= 1 && cl <= 29 && du >= 1 && du <= 28) check(await sb.from("credit_cards").insert({ workspace_id: ws, name: f.card_name, limit_amount: db(lim), closing_day: cl, due_day: du }));
     }
     } catch (seedErr) {
       // mantém o onboarding atômico: remove o ambiente parcialmente criado

@@ -1,4 +1,4 @@
-import { addMonths, iso, parts, type ISODate } from "./dates";
+import { addMonths, daysInMonth, iso, parts, type ISODate } from "./dates";
 import type { Card, Tx } from "./types";
 
 /**
@@ -9,16 +9,24 @@ import type { Card, Tx } from "./types";
  */
 const dueNextMonth = (closingDay: number, dueDay: number) => dueDay <= closingDay;
 
+/** Dia de fechamento efetivo no mês: fechamento 29 em fevereiro sem dia 29 vira o último dia (28). */
+const closingIn = (y: number, m: number, closingDay: number) => {
+  const n = iso(y, m, 1);
+  const p = parts(n);
+  return Math.min(closingDay, daysInMonth(p.y, p.m));
+};
+
 export function invoiceMonthFor(purchase: ISODate, closingDay: number, dueDay: number): ISODate {
   const { y, m, d } = parts(purchase);
-  const closesIn = d >= closingDay ? m + 1 : m; // mês em que a fatura desta compra fecha
+  const closesIn = d >= closingIn(y, m, closingDay) ? m + 1 : m; // mês em que a fatura desta compra fecha
   return iso(y, closesIn + (dueNextMonth(closingDay, dueDay) ? 1 : 0), 1);
 }
 
 /** Data de fechamento da fatura do mês informado. */
 export function invoiceClosingDate(invoiceMonth: ISODate, closingDay: number, dueDay: number): ISODate {
   const { y, m } = parts(invoiceMonth);
-  return iso(y, m - (dueNextMonth(closingDay, dueDay) ? 1 : 0), closingDay);
+  const cm = m - (dueNextMonth(closingDay, dueDay) ? 1 : 0);
+  return iso(y, cm, closingIn(y, cm, closingDay));
 }
 
 /** Vencimento: sempre no mês que dá nome à fatura. */

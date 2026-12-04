@@ -6,7 +6,7 @@ import { check, db, fail, formObject, isoDate, money, optText, optUuid, positive
 
 export async function saveCard(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    const f = z.object({ ws: z.string().uuid(), id: optUuid, name: z.string().trim().min(1, "Informe o nome").max(60), bank: optText(60), limit_amount: money, closing_day: z.coerce.number().int().min(1, "Dia entre 1 e 28").max(28, "Dia entre 1 e 28"), due_day: z.coerce.number().int().min(1, "Dia entre 1 e 28").max(28, "Dia entre 1 e 28") }).parse(formObject(fd));
+    const f = z.object({ ws: z.string().uuid(), id: optUuid, name: z.string().trim().min(1, "Informe o nome").max(60), bank: optText(60), limit_amount: money, closing_day: z.coerce.number().int().min(1, "Dia entre 1 e 29").max(29, "Dia entre 1 e 29"), due_day: z.coerce.number().int().min(1, "Dia entre 1 e 28").max(28, "Dia entre 1 e 28") }).parse(formObject(fd));
     const sb = await createClient();
     const row = { name: f.name, bank: f.bank, limit_amount: db(f.limit_amount), closing_day: f.closing_day, due_day: f.due_day };
     if (f.id) {
