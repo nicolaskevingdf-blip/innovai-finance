@@ -4,3 +4,4 @@ public/audio/vo/*/cache.json
 # regeneráveis (voz: tools/tts.py · trilhas: tools/music.py)
 public/audio/vo/
 public/audio/music/*.wav
+models/

@@ -19,9 +19,9 @@ const CALM = "audio/music/trilha-tutorial.wav", PROMO = "audio/music/house-vibez
 // id da composição → propriedades (cada uma é renderizada em 16:9 e 9:16)
 export const PROGRAMS: Record<string, ProgramProps> = {
   Tutorial: { name: "tutorial", script: S(s_tut), timing: t_tut, music: CALM, musicVol: 0.2 },
-  Apresentacao60: { name: "apresentacao-60s", script: S(s_60), timing: t_60, music: PROMO, musicVol: 0.3, tail: 1.1, hud: false },
-  Apresentacao30: { name: "apresentacao-30s", script: S(s_30), timing: t_30, music: PROMO, musicVol: 0.3, tail: 1.6, hud: false },
-  Apresentacao15: { name: "apresentacao-15s", script: S(s_15), timing: t_15, music: PROMO, musicVol: 0.32, tail: 1.13, hud: false },
+  Apresentacao60: { name: "apresentacao-60s", script: S(s_60), timing: t_60, music: PROMO, musicVol: 0.3, tail: 1.36, hud: false },
+  Apresentacao30: { name: "apresentacao-30s", script: S(s_30), timing: t_30, music: PROMO, musicVol: 0.3, tail: 2.0, hud: false },
+  Apresentacao15: { name: "apresentacao-15s", script: S(s_15), timing: t_15, music: PROMO, musicVol: 0.32, tail: 1.28, hud: false },
   MicroNota: { name: "micro-como-lancar-nota-por-foto", script: S(s_m1), timing: t_m1, music: CALM, musicVol: 0.2, hud: false },
   MicroGasto: { name: "micro-como-registrar-um-gasto", script: S(s_m2), timing: t_m2, music: CALM, musicVol: 0.2, hud: false },
   MicroSaldo: { name: "micro-entenda-o-saldo-disponivel", script: S(s_m3), timing: t_m3, music: CALM, musicVol: 0.2, hud: false },

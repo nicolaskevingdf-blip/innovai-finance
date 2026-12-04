@@ -6,7 +6,7 @@
 | Logo / monograma | Mesmo desenho usado pelo app (`src/components/logo.tsx`) | Próprio |
 | Fontes Inter e Montserrat | @fontsource (as mesmas do app) | SIL Open Font License 1.1 |
 | Ícones | lucide-react (a mesma biblioteca do app) | ISC |
-| Narração | Gerada com Kokoro TTS (modelo kokoro-v1.0, voz `pf_dora`), executado localmente | Apache-2.0 |
+| Narração | Gerada com Piper TTS (voz `pt_BR-faber-medium`, de github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models), executado localmente | Piper: MIT · dados da voz (OHF-Voice/voice-datasets): CC0 |
 | Trilha do tutorial e dos mini tutoriais | Composição original gerada por código (`project/tools/music.py`) | Própria, sem amostras de terceiros |
 | Trilha dos vídeos curtos | “House Vibez”, de Lily J, Mixkit (https://assets.mixkit.co/music/745/745.mp3) | Mixkit Stock Music Free License: uso comercial em vídeo permitido, sem atribuição obrigatória |
 | Efeitos sonoros | Mixkit, via biblioteca da skill video-shotcraft. Só foram usados arquivos com origem confirmada (lista abaixo). | Mixkit Sound Effects Free License |

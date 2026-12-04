@@ -6,8 +6,8 @@ Vídeos animados que ensinam a usar a Innovai Finance. Todas as telas são **cap
 
 | Arquivo | Formato | Duração |
 |---|---|---|
-| `innovai-tutorial-completo.mp4` | 1920×1080 · H.264 · 30 fps · AAC | ~10:13 |
-| `innovai-tutorial-vertical.mp4` | 1080×1920 · recomposto para o vertical | ~10:13 |
+| `innovai-tutorial-completo.mp4` | 1920×1080 · H.264 · 30 fps · AAC | ~9:30 |
+| `innovai-tutorial-vertical.mp4` | 1080×1920 · recomposto para o vertical | ~9:30 |
 | `innovai-apresentacao-60s.mp4` (+ `-vertical`) | 16:9 e 9:16 | ~58 s |
 | `innovai-apresentacao-30s.mp4` (+ `-vertical`) | 16:9 e 9:16 | ~29 s |
 | `innovai-apresentacao-15s.mp4` (+ `-vertical`) | 16:9 e 9:16 | ~15 s |
@@ -28,7 +28,7 @@ Os MP4 ficam fora do Git (são grandes). Eles são regerados com os comandos aba
 - **`script/*.mjs`: os roteiros.** Cada *beat* tem uma frase narrada e o visual correspondente: captura real, câmera, realces, cursor ou cena de motion design. Para mudar o vídeo, edite só esses arquivos.
 - **`tools/seed-demo.mjs`: cria a conta fictícia** no Supabase **local**. O script se recusa a rodar em outro banco.
 - **`tools/cap-*.mjs`: capturam as telas** com Playwright, em 2x. Também salvam, em `public/shots/layout.json`, a posição de cada elemento destacado.
-- **`tools/tts.py`: gera a narração** com Kokoro TTS (pt-BR, local). Só regrava as falas que mudaram.
+- **`tools/tts.py`: gera a narração** com Piper TTS, voz Faber (pt-BR, local; `ENGINE=kokoro` volta para a voz Kokoro). Só regrava as falas que mudaram.
 - **`src/`: o projeto Remotion.** A duração de cada cena vem do áudio da narração.
 
 ## Atualizar o vídeo quando o app ganhar funcionalidades
@@ -51,12 +51,12 @@ Pré-requisitos, todos executados na raiz do repositório:
    ```bash
    ANTHROPIC_API_KEY=demo ANTHROPIC_BASE_URL=http://127.0.0.1:4010 npx next start -p 3000 &
    ```
-5. Na primeira vez, instale as dependências do vídeo e da voz. O modelo Kokoro vem de `github.com/thewh1teagle/kokoro-onnx/releases/model-files-v1.0` e deve ficar na pasta indicada por `KOKORO_DIR`.
+5. Na primeira vez, instale as dependências do vídeo e da voz. Baixe a voz em `github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-pt_BR-faber-medium.tar.bz2` e copie `pt_BR-faber-medium.onnx` e `.onnx.json` para `project/models/`.
    ```bash
    cd marketing/tutorial/project && npm install
    ```
    ```bash
-   pip install kokoro-onnx soundfile scipy
+   pip install piper-tts soundfile scipy
    ```
 
 Atualização, dentro de `marketing/tutorial/project`:
@@ -76,7 +76,7 @@ Atualização, dentro de `marketing/tutorial/project`:
    ```
 5. Gere a narração:
    ```bash
-   KOKORO_DIR=/caminho/do/modelo python3 tools/tts.py tutorial
+   python3 tools/tts.py tutorial
    ```
 6. Confira alguns quadros antes do render completo:
    ```bash
@@ -107,4 +107,4 @@ Para pré-visualizar no navegador:
 npm run studio
 ```
 
-Para os vídeos curtos, gere a voz com `SPEED=1.04 python3 tools/tts.py apresentacao-60s`.
+Para os vídeos curtos, gere a voz com `SPEED=0.95 python3 tools/tts.py apresentacao-60s`.

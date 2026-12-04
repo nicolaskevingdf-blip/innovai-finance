@@ -1,6 +1,6 @@
 # Narração — Tutorial Innovai Finance
 
-Voz: Kokoro TTS `pf_dora` (pt-BR, licença Apache-2.0), velocidade 0,97. Pronúncias ajustadas: Innovai → “Inovái”, Finance → “Fáinens”, Insights → “Insáits”, PDF → “pê dê éfe”.
+Voz: Piper `pt_BR-faber-medium` (pt-BR; modelo MIT, dados de treino CC0), gerada localmente. Pronúncias ajustadas: Innovai → “Inovái”, Finance → “Fáinens”, Insights → “Insáits”, PDF → “pê dê éfe”.
 
 
 ## Introdução

@@ -35,18 +35,18 @@ Aprenda a usar a Innovai Finance do zero: criar a conta, entender o painel, regi
 
 Capítulos:
 00:00 Introdução
-00:29 Primeiro acesso
-01:38 Painel
-02:40 Movimentações
-03:54 Contas e cartões
-04:49 Categorias
-05:16 Planejamento e metas
-05:55 Inteligência Innovai
-07:07 Nota fiscal por foto
-07:47 Ambiente empresarial
-08:53 Relatórios e histórico
-09:24 Configurações
-09:50 Encerramento
+00:27 Primeiro acesso
+01:33 Painel
+02:30 Movimentações
+03:38 Contas e cartões
+04:29 Categorias
+04:54 Planejamento e metas
+05:31 Inteligência Innovai
+06:37 Nota fiscal por foto
+07:13 Ambiente empresarial
+08:15 Relatórios e histórico
+08:45 Configurações
+09:08 Encerramento
 
 Acesse: https://innovaifinance.com.br
 Instagram: @innovai.solucoes
