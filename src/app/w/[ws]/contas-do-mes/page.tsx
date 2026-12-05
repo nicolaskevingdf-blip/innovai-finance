@@ -5,7 +5,7 @@ import { getWorkspace } from "@/lib/data/workspace";
 import { loadLedger } from "@/lib/data/ledger";
 import { queryBillsDue, type TxRow } from "@/lib/data/tx-query";
 import { billsTotals, cardInvoicesDue, INVOICE_STATUS_LABEL, type CardDue } from "@/lib/finance/bills";
-import { addMonths, fmtDate, fmtMonth, monthEnd, monthStart, weekday } from "@/lib/finance/dates";
+import { addDays, addMonths, fmtDate, fmtMonth, monthEnd, monthStart, weekday } from "@/lib/finance/dates";
 import { formatBRL } from "@/lib/finance/money";
 import { Card, CardHeader, Empty, Help, Money, PageHeader, Stat } from "@/components/ui";
 import { Sheet } from "@/components/client";
@@ -24,7 +24,7 @@ function CardDueRow({ c, base }: { c: CardDue; base: string }) {
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted"><CreditCard size={17} /></span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14.5px]">Fatura {c.cardName}</span>
-        <span className="block truncate text-[12.5px] text-faint">Fatura de {fmtMonth(c.invoiceMonth)} · fecha {fmtDate(c.closingDate).slice(0, 5)}</span>
+        <span className="block truncate text-[12.5px] text-faint">Fatura de {fmtMonth(c.invoiceMonth)} · {c.status === "open" || c.status === "future" ? `compras até ${fmtDate(addDays(c.closingDate, -1)).slice(0, 5)} ainda entram` : `fechou ${fmtDate(c.closingDate).slice(0, 5)}`}</span>
       </span>
       <span className="shrink-0 text-right">
         <span className="num block text-[14.5px] font-medium">−{formatBRL(c.total)}</span>
@@ -42,6 +42,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const month = sp.mes && /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.mes) ? `${sp.mes}-01` : current;
   const from = month, to = monthEnd(month);
   const isCurrent = month === current;
+  const next = addMonths(current, 1);
   const { rows, overdue } = await queryBillsDue(ws, from, to, isCurrent);
   const cards = cardInvoicesDue(L.cards, L.txs, from, to, L.today);
   const lateCards = isCurrent ? cards.overdue : [];
@@ -65,8 +66,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <Link href={href(addMonths(month, -1))} className="btn-secondary btn-sm" aria-label="Mês anterior"><ChevronLeft size={16} /></Link>
         <span className="min-w-40 text-center text-[15px] font-medium capitalize">{fmtMonth(month, true)}</span>
         <Link href={href(addMonths(month, 1))} className="btn-secondary btn-sm" aria-label="Próximo mês"><ChevronRight size={16} /></Link>
-        {!isCurrent && <Link href={base} className="chip ml-1">Mês atual</Link>}
+        <span className="mx-1 h-6 w-px bg-line" />
+        <Link href={href(current)} data-active={isCurrent} className="chip">Este mês</Link>
+        <Link href={href(next)} data-active={month === next} className="chip">Próximo mês</Link>
       </div>
+      {month > current && <p className="-mt-2 mb-4 text-[12.5px] text-faint">Previsão com o que já está lançado: contas agendadas, recorrências e parcelas. A fatura que ainda está aberta pode aumentar com novas compras até o fechamento.</p>}
       <Card className="grid grid-cols-3 gap-4 p-4 sm:p-5">
         <Stat label="Total do mês" value={t.total} />
         <Stat label="Já pago" value={t.paid} tone="lime" />
