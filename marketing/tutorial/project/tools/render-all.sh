@@ -16,9 +16,11 @@ job MicroNotaVertical      $D/mini-tutoriais/nota-fiscal-por-foto-vertical.mp4
 job MicroGastoVertical     $D/mini-tutoriais/registrar-um-gasto-vertical.mp4
 job MicroSaldoVertical     $D/mini-tutoriais/saldo-disponivel-vertical.mp4
 job MicroCartaoVertical    $D/mini-tutoriais/fatura-e-parcelas-do-cartao-vertical.mp4
+job MicroContasMesVertical $D/mini-tutoriais/contas-do-mes-vertical.mp4
 job MicroNota              $D/mini-tutoriais/nota-fiscal-por-foto.mp4
 job MicroGasto             $D/mini-tutoriais/registrar-um-gasto.mp4
 job MicroSaldo             $D/mini-tutoriais/saldo-disponivel.mp4
 job MicroCartao            $D/mini-tutoriais/fatura-e-parcelas-do-cartao.mp4
+job MicroContasMes         $D/mini-tutoriais/contas-do-mes.mp4
 job TutorialVertical       $D/innovai-tutorial-vertical.mp4
 echo FIM

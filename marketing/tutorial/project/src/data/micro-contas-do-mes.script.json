@@ -1,0 +1,90 @@
+{
+ "chapters": [
+  [
+   "",
+   ""
+  ],
+  [
+   "Contas do mês",
+   "O que vence agora e no mês que vem"
+  ],
+  [
+   "",
+   ""
+  ]
+ ],
+ "beats": [
+  {
+   "ch": 1,
+   "id": "titulo",
+   "text": "",
+   "v": {
+    "k": "chapter",
+    "n": "",
+    "t": "Contas do mês",
+    "s": "O que vence agora e no mês que vem"
+   }
+  },
+  {
+   "ch": 1,
+   "id": "contasmes-visao",
+   "text": "Em Contas do mês, você vê tudo o que vence no mês, dia a dia: as contas agendadas e o total de cada fatura de cartão, sem listar as parcelas.",
+   "v": {
+    "k": "shot",
+    "s": "rec/contas-mes",
+    "f": "vencimentos",
+    "hl": [
+     "conta",
+     "fatura"
+    ]
+   }
+  },
+  {
+   "ch": 1,
+   "id": "contasmes-resumo",
+   "text": "No topo, aparecem o total do mês, quanto já foi pago e quanto ainda falta pagar. Toque numa conta para pagar ou editar.",
+   "v": {
+    "k": "shot",
+    "s": "rec/contas-mes",
+    "f": [
+     "resumo",
+     "conta"
+    ],
+    "hl": [
+     "resumo",
+     "conta"
+    ],
+    "cur": "conta"
+   }
+  },
+  {
+   "ch": 1,
+   "id": "contasmes-proximo",
+   "text": "E em Próximo mês, você já enxerga quanto vai gastar no mês que vem, com as contas, as parcelas e a fatura prevista.",
+   "v": {
+    "k": "shot",
+    "s": "rec/contas-mes-proximo",
+    "f": [
+     "atalhos",
+     "vencimentos"
+    ],
+    "hl": [
+     "atalhos",
+     "fatura"
+    ],
+    "cur": "atalhos"
+   }
+  },
+  {
+   "ch": 2,
+   "id": "fim-contas-do-mes",
+   "text": "Pronto! Agora é com você. Innovai Finance.",
+   "say": "Pronto! Agora é com você. Inovái Fáinens.",
+   "v": {
+    "k": "custom",
+    "c": "Outro",
+    "phase": 1
+   }
+  }
+ ]
+}

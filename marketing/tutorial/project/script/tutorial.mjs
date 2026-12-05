@@ -10,7 +10,7 @@
 
 export const CHAPTERS = [
   ["Introdução", ""], ["Primeiro acesso", "Crie sua conta e conheça a interface"], ["Painel", "Entenda os seus números"],
-  ["Movimentações", "Registre receitas e despesas"], ["Contas e cartões", "Saldos, faturas e parcelas"], ["Categorias", "Para onde vai o seu dinheiro"],
+  ["Movimentações", "Registre receitas e despesas"], ["Contas e cartões", "Saldos, faturas e contas do mês"], ["Categorias", "Para onde vai o seu dinheiro"],
   ["Planejamento e metas", "Orçamento e objetivos"], ["Inteligência Innovai", "Menos digitação, mais clareza"], ["Nota fiscal por foto", "Da foto ao lançamento"],
   ["Ambiente empresarial", "As finanças do seu negócio"], ["Relatórios e histórico", "Entenda o seu comportamento financeiro"], ["Configurações", "Ajuste a Innovai ao seu jeito"], ["Encerramento", ""],
 ];
@@ -69,6 +69,9 @@ export const BEATS = [
   { ch: 4, id: "cartoes-fatura", text: "A fatura atual informa o fechamento e o vencimento. Logo abaixo, você navega pelas faturas, mês a mês.", v: { k: "shot", s: "rec/cartoes", f: ["fatura", "meses"], hl: ["fatura", "meses"] } },
   { ch: 4, id: "cartoes-compromisso", text: "E o quadro de compromisso mostra quanto das próximas faturas já está assumido com parcelas.", v: { k: "shot", s: "rec/cartoes", f: "compromisso", hl: ["compromisso"] } },
   { ch: 4, id: "cartoes-pagar", text: "No vencimento, toque em Pagar fatura e escolha a conta de onde o dinheiro vai sair.", v: { k: "shot", s: "rec/cartao-pagar", f: "sheet" } },
+  { ch: 4, id: "contasmes-visao", text: "Em Contas do mês, você vê tudo o que vence no mês, dia a dia: as contas agendadas e o total de cada fatura de cartão, sem listar as parcelas.", v: { k: "shot", s: "rec/contas-mes", f: "vencimentos", hl: ["conta", "fatura"] } },
+  { ch: 4, id: "contasmes-resumo", text: "No topo, aparecem o total do mês, quanto já foi pago e quanto ainda falta pagar. Toque numa conta para pagar ou editar.", v: { k: "shot", s: "rec/contas-mes", f: ["resumo", "conta"], hl: ["resumo", "conta"], cur: "conta" } },
+  { ch: 4, id: "contasmes-proximo", text: "E em Próximo mês, você já enxerga quanto vai gastar no mês que vem, com as contas, as parcelas e a fatura prevista.", v: { k: "shot", s: "rec/contas-mes-proximo", f: ["atalhos", "vencimentos"], hl: ["atalhos", "fatura"], cur: "atalhos" } },
   { ch: 4, id: "dividas", text: "Se você tem empréstimos, financiamentos ou bens, use Dívidas e Patrimônio para ver o quadro completo.", v: { k: "shot", s: "rec/dividas", f: ["resumo", "divida"], then: "rec/patrimonio" } },
 
   // ── 5 · CATEGORIAS ─────────────────────────────────────────────

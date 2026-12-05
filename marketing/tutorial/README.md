@@ -6,12 +6,12 @@ Vídeos animados que ensinam a usar a Innovai Finance. Todas as telas são **cap
 
 | Arquivo | Formato | Duração |
 |---|---|---|
-| `innovai-tutorial-completo.mp4` | 1920×1080 · H.264 · 30 fps · AAC | ~9:30 |
-| `innovai-tutorial-vertical.mp4` | 1080×1920 · recomposto para o vertical | ~9:30 |
+| `innovai-tutorial-completo.mp4` | 1920×1080 · H.264 · 30 fps · AAC | ~9:55 |
+| `innovai-tutorial-vertical.mp4` | 1080×1920 · recomposto para o vertical | ~9:55 |
 | `innovai-apresentacao-60s.mp4` (+ `-vertical`) | 16:9 e 9:16 | ~58 s |
 | `innovai-apresentacao-30s.mp4` (+ `-vertical`) | 16:9 e 9:16 | ~29 s |
 | `innovai-apresentacao-15s.mp4` (+ `-vertical`) | 16:9 e 9:16 | ~15 s |
-| `mini-tutoriais/*.mp4` | 9:16 e 16:9 | 30 a 50 s |
+| `mini-tutoriais/*.mp4` (5 temas) | 9:16 e 16:9 | 25 a 50 s |
 | `innovai-tutorial-completo.srt` / `innovai-tutorial-vertical.srt` | legendas | — |
 
 Documentação:
@@ -100,7 +100,7 @@ Atualização, dentro de `marketing/tutorial/project`:
 **Composições disponíveis**, cada uma também com a versão `…Vertical`:
 - `Tutorial`
 - `Apresentacao60`, `Apresentacao30`, `Apresentacao15`
-- `MicroNota`, `MicroGasto`, `MicroSaldo`, `MicroCartao`
+- `MicroNota`, `MicroGasto`, `MicroSaldo`, `MicroCartao`, `MicroContasMes`
 
 Para pré-visualizar no navegador:
 ```bash

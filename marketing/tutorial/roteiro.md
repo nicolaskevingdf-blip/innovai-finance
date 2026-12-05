@@ -1,6 +1,6 @@
 # Roteiro — Tutorial Innovai Finance
 
-Duração final: **09:30** (571.0 s) · 1920×1080 e 1080×1920 · 30 fps · narração em pt-BR.
+Duração final: **09:54** (594.2 s) · 1920×1080 e 1080×1920 · 30 fps · narração em pt-BR.
 
 Conceito: *Entenda suas finanças. Aprenda a usar a Innovai. Tenha mais clareza sobre seu dinheiro.*
 
@@ -52,7 +52,7 @@ Conceito: *Entenda suas finanças. Aprenda a usar a Innovai. Tenha mais clareza 
 - **03:30** Na lista, use a busca e os filtros por período, categoria, conta, cartão ou valor. E, quando precisar, exporte tudo para o Excel.
 
 ## Capítulo 4 — Contas e cartões · 03:38
-*Saldos, faturas e parcelas*
+*Saldos, faturas e contas do mês*
 
 - **03:41** Em Contas, você acompanha o saldo de cada conta, calculado a partir do saldo inicial e de todas as movimentações.
 - **03:48** Para adicionar uma conta, toque em Nova conta e escolha o tipo: corrente, poupança, carteira e outras.
@@ -61,78 +61,81 @@ Conceito: *Entenda suas finanças. Aprenda a usar a Innovai. Tenha mais clareza 
 - **04:06** A fatura atual informa o fechamento e o vencimento. Logo abaixo, você navega pelas faturas, mês a mês.
 - **04:13** E o quadro de compromisso mostra quanto das próximas faturas já está assumido com parcelas.
 - **04:18** No vencimento, toque em Pagar fatura e escolha a conta de onde o dinheiro vai sair.
-- **04:23** Se você tem empréstimos, financiamentos ou bens, use Dívidas e Patrimônio para ver o quadro completo.
+- **04:23** Em Contas do mês, você vê tudo o que vence no mês, dia a dia: as contas agendadas e o total de cada fatura de cartão, sem listar as parcelas.
+- **04:32** No topo, aparecem o total do mês, quanto já foi pago e quanto ainda falta pagar. Toque numa conta para pagar ou editar.
+- **04:39** E em Próximo mês, você já enxerga quanto vai gastar no mês que vem, com as contas, as parcelas e a fatura prevista.
+- **04:46** Se você tem empréstimos, financiamentos ou bens, use Dívidas e Patrimônio para ver o quadro completo.
 
-## Capítulo 5 — Categorias · 04:29
+## Capítulo 5 — Categorias · 04:52
 *Para onde vai o seu dinheiro*
 
-- **04:32** As categorias mostram para onde o seu dinheiro vai. A Innovai já vem com categorias prontas, com subcategorias: em Alimentação, por exemplo, mercado, restaurantes e delivery.
-- **04:43** Você pode criar, editar ou remover categorias. As que já têm histórico são arquivadas, para não perder nada.
-- **04:49** Nos relatórios, elas viram uma visão clara de onde estão os maiores gastos.
+- **04:55** As categorias mostram para onde o seu dinheiro vai. A Innovai já vem com categorias prontas, com subcategorias: em Alimentação, por exemplo, mercado, restaurantes e delivery.
+- **05:06** Você pode criar, editar ou remover categorias. As que já têm histórico são arquivadas, para não perder nada.
+- **05:13** Nos relatórios, elas viram uma visão clara de onde estão os maiores gastos.
 
-## Capítulo 6 — Planejamento e metas · 04:54
+## Capítulo 6 — Planejamento e metas · 05:17
 *Orçamento e objetivos*
 
-- **04:57** Em Planejamento, informe quanto espera ganhar no mês, quanto quer economizar e um limite para cada categoria.
-- **05:03** Durante o mês, a barra de planejado versus realizado mostra o seu ritmo, e cada categoria indica quanto ainda resta.
-- **05:10** Quando um limite chega perto do fim, você recebe alertas em cinquenta, setenta e cinco e noventa por cento.
-- **05:17** Em Metas, crie objetivos como uma reserva de emergência ou uma viagem, com valor e prazo.
-- **05:23** A cada aporte, a Innovai atualiza o progresso e calcula quanto você precisa guardar por mês, e quando vai chegar lá, com base no seu ritmo real.
+- **05:20** Em Planejamento, informe quanto espera ganhar no mês, quanto quer economizar e um limite para cada categoria.
+- **05:26** Durante o mês, a barra de planejado versus realizado mostra o seu ritmo, e cada categoria indica quanto ainda resta.
+- **05:33** Quando um limite chega perto do fim, você recebe alertas em cinquenta, setenta e cinco e noventa por cento.
+- **05:40** Em Metas, crie objetivos como uma reserva de emergência ou uma viagem, com valor e prazo.
+- **05:46** A cada aporte, a Innovai atualiza o progresso e calcula quanto você precisa guardar por mês, e quando vai chegar lá, com base no seu ritmo real.
 
-## Capítulo 7 — Inteligência Innovai · 05:31
+## Capítulo 7 — Inteligência Innovai · 05:54
 *Menos digitação, mais clareza*
 
-- **05:34** A Inteligência Innovai reduz a digitação. Você pode fotografar um documento, enviar uma imagem ou PDF, escrever, falar ou importar o extrato do banco.
-- **05:43** Por exemplo: toque em Escrever e digite, do seu jeito: “ontem gastei 45 reais de uber”.
-- **05:49** A Innovai entende o valor, a data e a categoria, e prepara o lançamento. Nada entra nas suas finanças sem a sua confirmação.
-- **05:57** Está tudo certo? Toque em Lançar.
-- **06:00** Na aba Insights fica o assistente financeiro. Pergunte, por exemplo: quanto tenho comprometido nos cartões?
-- **06:07** As respostas são calculadas com os seus próprios dados, e você vê de onde vêm os números.
-- **06:12** Os insights apontam o que merece atenção, como um gasto acima da média ou um orçamento perto do limite, sempre com o próximo passo.
-- **06:20** E as regras inteligentes aprendem com você: quando um estabelecimento sempre cai na mesma categoria, a Innovai sugere transformar isso em regra.
-- **06:28** Lembre-se: a inteligência artificial ajuda a organizar e a entender seus números, mas não substitui a orientação de um profissional financeiro.
+- **05:57** A Inteligência Innovai reduz a digitação. Você pode fotografar um documento, enviar uma imagem ou PDF, escrever, falar ou importar o extrato do banco.
+- **06:06** Por exemplo: toque em Escrever e digite, do seu jeito: “ontem gastei 45 reais de uber”.
+- **06:13** A Innovai entende o valor, a data e a categoria, e prepara o lançamento. Nada entra nas suas finanças sem a sua confirmação.
+- **06:20** Está tudo certo? Toque em Lançar.
+- **06:23** Na aba Insights fica o assistente financeiro. Pergunte, por exemplo: quanto tenho comprometido nos cartões?
+- **06:30** As respostas são calculadas com os seus próprios dados, e você vê de onde vêm os números.
+- **06:35** Os insights apontam o que merece atenção, como um gasto acima da média ou um orçamento perto do limite, sempre com o próximo passo.
+- **06:43** E as regras inteligentes aprendem com você: quando um estabelecimento sempre cai na mesma categoria, a Innovai sugere transformar isso em regra.
+- **06:52** Lembre-se: a inteligência artificial ajuda a organizar e a entender seus números, mas não substitui a orientação de um profissional financeiro.
 
-## Capítulo 8 — Nota fiscal por foto · 06:37
+## Capítulo 8 — Nota fiscal por foto · 07:00
 *Da foto ao lançamento*
 
-- **06:39** Para lançar uma nota fiscal, abra a Inteligência e toque em Fotografar documento.
-- **06:44** Enquadre a nota inteira, com boa luz, e tire a foto.
-- **06:48** Em poucos segundos, a Innovai identifica o estabelecimento, a data, o valor total, a forma de pagamento e até os itens.
-- **06:55** Na tela Revisar e confirmar, confira o resumo. Revise sempre os dados antes de confirmar.
-- **07:01** Se algo precisar de ajuste, como a conta ou a categoria, toque em Ajustar informações e corrija.
-- **07:07** Depois, é só confirmar. A foto fica guardada junto do lançamento, como comprovante.
+- **07:03** Para lançar uma nota fiscal, abra a Inteligência e toque em Fotografar documento.
+- **07:08** Enquadre a nota inteira, com boa luz, e tire a foto.
+- **07:11** Em poucos segundos, a Innovai identifica o estabelecimento, a data, o valor total, a forma de pagamento e até os itens.
+- **07:19** Na tela Revisar e confirmar, confira o resumo. Revise sempre os dados antes de confirmar.
+- **07:24** Se algo precisar de ajuste, como a conta ou a categoria, toque em Ajustar informações e corrija.
+- **07:30** Depois, é só confirmar. A foto fica guardada junto do lançamento, como comprovante.
 
-## Capítulo 9 — Ambiente empresarial · 07:13
+## Capítulo 9 — Ambiente empresarial · 07:36
 *As finanças do seu negócio*
 
-- **07:16** Se você tem um negócio, crie um ambiente de empresa e alterne pelo seletor no topo do menu. Os dados pessoais e os da empresa nunca se misturam.
-- **07:24** O painel da empresa mostra o resultado estimado do mês, o resultado de caixa, o faturamento e o capital de giro.
-- **07:31** Em Financeiro, você registra vendas e despesas e acompanha as contas a pagar e a receber: o que venceu e o que vence nos próximos dias.
-- **07:40** Em Caixa, registre o faturamento do dia por forma de pagamento: dinheiro, Pix, débito, crédito e aplicativos, cada um com o seu prazo de recebimento.
-- **07:49** No fim do expediente, informe o valor contado na gaveta e feche o caixa. A Innovai compara com o saldo esperado.
-- **07:56** O fluxo de caixa projeta os próximos dias usando apenas o que está cadastrado: saldos e contas a pagar e a receber.
-- **08:04** Você também cadastra clientes e fornecedores, e acompanha quanto cada um já pagou ou tem em aberto.
-- **08:10** E o assistente responde perguntas do negócio, como: quanto temos para pagar?
+- **07:39** Se você tem um negócio, crie um ambiente de empresa e alterne pelo seletor no topo do menu. Os dados pessoais e os da empresa nunca se misturam.
+- **07:48** O painel da empresa mostra o resultado estimado do mês, o resultado de caixa, o faturamento e o capital de giro.
+- **07:54** Em Financeiro, você registra vendas e despesas e acompanha as contas a pagar e a receber: o que venceu e o que vence nos próximos dias.
+- **08:03** Em Caixa, registre o faturamento do dia por forma de pagamento: dinheiro, Pix, débito, crédito e aplicativos, cada um com o seu prazo de recebimento.
+- **08:13** No fim do expediente, informe o valor contado na gaveta e feche o caixa. A Innovai compara com o saldo esperado.
+- **08:20** O fluxo de caixa projeta os próximos dias usando apenas o que está cadastrado: saldos e contas a pagar e a receber.
+- **08:27** Você também cadastra clientes e fornecedores, e acompanha quanto cada um já pagou ou tem em aberto.
+- **08:33** E o assistente responde perguntas do negócio, como: quanto temos para pagar?
 
-## Capítulo 10 — Relatórios e histórico · 08:15
+## Capítulo 10 — Relatórios e histórico · 08:38
 *Entenda o seu comportamento financeiro*
 
-- **08:18** Em Relatórios, escolha o período: este mês, o mês passado, três meses, doze meses ou um intervalo personalizado.
-- **08:25** Você vê receitas, despesas e o resultado, comparados com o período anterior, além da evolução mês a mês.
-- **08:32** Na empresa, o resultado gerencial organiza faturamento, custos e despesas: uma estimativa para apoiar as suas decisões.
-- **08:40** Precisa levar os números para outro lugar? Exporte para o Excel ou gere um PDF.
+- **08:41** Em Relatórios, escolha o período: este mês, o mês passado, três meses, doze meses ou um intervalo personalizado.
+- **08:48** Você vê receitas, despesas e o resultado, comparados com o período anterior, além da evolução mês a mês.
+- **08:55** Na empresa, o resultado gerencial organiza faturamento, custos e despesas: uma estimativa para apoiar as suas decisões.
+- **09:03** Precisa levar os números para outro lugar? Exporte para o Excel ou gere um PDF.
 
-## Capítulo 11 — Configurações · 08:45
+## Capítulo 11 — Configurações · 09:08
 *Ajuste a Innovai ao seu jeito*
 
-- **08:48** Em Configurações, ajuste os alertas de orçamento, defina um saldo mínimo desejado e a frequência dos insights.
-- **08:55** Em Compartilhar, convide outras pessoas para o ambiente, cada uma com o seu perfil: do visualizador ao administrador.
-- **09:02** E em Minha conta, você altera seu nome, gerencia seus ambientes e pode exportar todos os seus dados quando quiser.
+- **09:11** Em Configurações, ajuste os alertas de orçamento, defina um saldo mínimo desejado e a frequência dos insights.
+- **09:18** Em Compartilhar, convide outras pessoas para o ambiente, cada uma com o seu perfil: do visualizador ao administrador.
+- **09:25** E em Minha conta, você altera seu nome, gerencia seus ambientes e pode exportar todos os seus dados quando quiser.
 
-## Capítulo 12 — Encerramento · 09:08
+## Capítulo 12 — Encerramento · 09:32
 
-- **09:08** Recapitulando: você aprendeu a criar sua conta, ler o painel, registrar movimentações, acompanhar contas e cartões, planejar, usar a inteligência artificial, cuidar da empresa e gerar relatórios.
-- **09:21** Agora você já sabe como utilizar a Innovai Finance para organizar melhor suas finanças. Comece hoje.
+- **09:32** Recapitulando: você aprendeu a criar sua conta, ler o painel, registrar movimentações, acompanhar contas e cartões, planejar, usar a inteligência artificial, cuidar da empresa e gerar relatórios.
+- **09:45** Agora você já sabe como utilizar a Innovai Finance para organizar melhor suas finanças. Comece hoje.
 
 ---
 
@@ -210,3 +213,12 @@ Conceito: *Entenda suas finanças. Aprenda a usar a Innovai. Tenha mais clareza 
 - **00:16** E o quadro de compromisso mostra quanto das próximas faturas já está assumido com parcelas.
 - **00:22** No vencimento, toque em Pagar fatura e escolha a conta de onde o dinheiro vai sair.
 - **00:26** Pronto! Agora é com você. Innovai Finance.
+
+---
+
+## Mini tutorial — Contas do mês (32.4 s)
+
+- **00:02** Em Contas do mês, você vê tudo o que vence no mês, dia a dia: as contas agendadas e o total de cada fatura de cartão, sem listar as parcelas.
+- **00:11** No topo, aparecem o total do mês, quanto já foi pago e quanto ainda falta pagar. Toque numa conta para pagar ou editar.
+- **00:19** E em Próximo mês, você já enxerga quanto vai gastar no mês que vem, com as contas, as parcelas e a fatura prevista.
+- **00:25** Pronto! Agora é com você. Innovai Finance.

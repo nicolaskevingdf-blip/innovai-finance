@@ -579,657 +579,709 @@ fatura e escolha a conta de onde o
 dinheiro vai sair.
 
 146
-00:04:23,833 --> 00:04:25,153
-Se você tem empréstimos,
+00:04:23,833 --> 00:04:25,728
+Em Contas do mês, você vê tudo o
 
 147
-00:04:25,153 --> 00:04:26,637
-financiamentos ou bens, use
+00:04:25,728 --> 00:04:27,385
+que vence no mês, dia a dia:
 
 148
-00:04:26,637 --> 00:04:28,341
-Dívidas e Patrimônio para ver o
+00:04:27,385 --> 00:04:29,279
+as contas agendadas e o total de
 
 149
-00:04:28,341 --> 00:04:29,220
-quadro completo.
+00:04:29,279 --> 00:04:31,233
+cada fatura de cartão, sem listar
 
 150
-00:04:32,667 --> 00:04:34,626
-As categorias mostram para onde o
+00:04:31,233 --> 00:04:31,943
+as parcelas.
 
 151
-00:04:34,626 --> 00:04:35,635
-seu dinheiro vai.
+00:04:32,700 --> 00:04:34,576
+No topo, aparecem o total do mês,
 
 152
-00:04:35,635 --> 00:04:37,476
-A Innovai já vem com categorias
+00:04:34,576 --> 00:04:36,452
+quanto já foi pago e quanto ainda
 
 153
-00:04:37,476 --> 00:04:39,079
-prontas, com subcategorias:
+00:04:36,452 --> 00:04:38,385
+falta pagar. Toque numa conta para
 
 154
-00:04:39,079 --> 00:04:40,741
-em Alimentação, por exemplo,
+00:04:38,385 --> 00:04:39,295
+pagar ou editar.
 
 155
-00:04:40,741 --> 00:04:42,701
-mercado, restaurantes e delivery.
+00:04:40,033 --> 00:04:41,896
+E em Próximo mês, você já enxerga
 
 156
-00:04:43,467 --> 00:04:45,381
-Você pode criar, editar ou remover
+00:04:41,896 --> 00:04:43,759
+quanto vai gastar no mês que vem,
 
 157
-00:04:45,381 --> 00:04:46,789
-categorias. As que já têm
+00:04:43,759 --> 00:04:45,452
+com as contas, as parcelas e a
 
 158
-00:04:46,789 --> 00:04:48,703
-histórico são arquivadas, para não
+00:04:45,452 --> 00:04:46,355
+fatura prevista.
 
 159
-00:04:48,703 --> 00:04:49,379
-perder nada.
+00:04:47,100 --> 00:04:48,419
+Se você tem empréstimos,
 
 160
-00:04:50,133 --> 00:04:51,757
-Nos relatórios, elas viram uma
+00:04:48,419 --> 00:04:49,903
+financiamentos ou bens, use
 
 161
-00:04:51,757 --> 00:04:53,272
-visão clara de onde estão os
+00:04:49,903 --> 00:04:51,607
+Dívidas e Patrimônio para ver o
 
 162
-00:04:53,272 --> 00:04:54,083
-maiores gastos.
+00:04:51,607 --> 00:04:52,487
+quadro completo.
 
 163
-00:04:57,533 --> 00:04:59,165
-Em Planejamento, informe quanto
+00:04:55,933 --> 00:04:57,893
+As categorias mostram para onde o
 
 164
-00:04:59,165 --> 00:05:00,901
-espera ganhar no mês, quanto quer
+00:04:57,893 --> 00:04:58,902
+seu dinheiro vai.
 
 165
-00:05:00,901 --> 00:05:02,585
-economizar e um limite para cada
+00:04:58,902 --> 00:05:00,743
+A Innovai já vem com categorias
 
 166
-00:05:02,585 --> 00:05:03,111
-categoria.
+00:05:00,743 --> 00:05:02,346
+prontas, com subcategorias:
 
 167
-00:05:03,867 --> 00:05:05,228
-Durante o mês, a barra de
+00:05:02,346 --> 00:05:04,008
+em Alimentação, por exemplo,
 
 168
-00:05:05,228 --> 00:05:07,026
-planejado versus realizado mostra
+00:05:04,008 --> 00:05:05,967
+mercado, restaurantes e delivery.
 
 169
-00:05:07,026 --> 00:05:08,605
-o seu ritmo, e cada categoria
+00:05:06,733 --> 00:05:08,648
+Você pode criar, editar ou remover
 
 170
-00:05:08,605 --> 00:05:10,022
-indica quanto ainda resta.
+00:05:08,648 --> 00:05:10,055
+categorias. As que já têm
 
 171
-00:05:10,767 --> 00:05:12,571
-Quando um limite chega perto do
+00:05:10,055 --> 00:05:11,970
+histórico são arquivadas, para não
 
 172
-00:05:12,571 --> 00:05:14,142
-fim, você recebe alertas em
+00:05:11,970 --> 00:05:12,645
+perder nada.
 
 173
-00:05:14,142 --> 00:05:15,771
-cinquenta, setenta e cinco e
+00:05:13,400 --> 00:05:15,023
+Nos relatórios, elas viram uma
 
 174
-00:05:15,771 --> 00:05:16,819
-noventa por cento.
+00:05:15,023 --> 00:05:16,538
+visão clara de onde estão os
 
 175
-00:05:17,567 --> 00:05:19,508
-Em Metas, crie objetivos como uma
+00:05:16,538 --> 00:05:17,350
+maiores gastos.
 
 176
-00:05:19,508 --> 00:05:21,155
-reserva de emergência ou uma
+00:05:20,800 --> 00:05:22,431
+Em Planejamento, informe quanto
 
 177
-00:05:21,155 --> 00:05:22,685
-viagem, com valor e prazo.
+00:05:22,431 --> 00:05:24,168
+espera ganhar no mês, quanto quer
 
 178
-00:05:23,433 --> 00:05:25,198
-A cada aporte, a Innovai atualiza
+00:05:24,168 --> 00:05:25,852
+economizar e um limite para cada
 
 179
-00:05:25,198 --> 00:05:26,962
-o progresso e calcula quanto você
+00:05:25,852 --> 00:05:26,378
+categoria.
 
 180
-00:05:26,962 --> 00:05:28,726
-precisa guardar por mês, e quando
+00:05:27,133 --> 00:05:28,495
+Durante o mês, a barra de
 
 181
-00:05:28,726 --> 00:05:30,330
-vai chegar lá, com base no seu
+00:05:28,495 --> 00:05:30,293
+planejado versus realizado mostra
 
 182
-00:05:30,330 --> 00:05:30,918
-ritmo real.
+00:05:30,293 --> 00:05:31,872
+o seu ritmo, e cada categoria
 
 183
-00:05:34,367 --> 00:05:36,194
-A Inteligência Innovai reduz a
+00:05:31,872 --> 00:05:33,288
+indica quanto ainda resta.
 
 184
-00:05:36,194 --> 00:05:38,265
-digitação. Você pode fotografar um
+00:05:34,033 --> 00:05:35,837
+Quando um limite chega perto do
 
 185
-00:05:38,265 --> 00:05:40,153
-documento, enviar uma imagem ou
+00:05:35,837 --> 00:05:37,408
+fim, você recebe alertas em
 
 186
-00:05:40,153 --> 00:05:42,223
-PDF, escrever, falar ou importar o
+00:05:37,408 --> 00:05:39,038
+cinquenta, setenta e cinco e
 
 187
-00:05:42,223 --> 00:05:43,259
-extrato do banco.
+00:05:39,038 --> 00:05:40,085
+noventa por cento.
 
 188
-00:05:44,000 --> 00:05:45,997
-Por exemplo: toque em Escrever e
+00:05:40,833 --> 00:05:42,775
+Em Metas, crie objetivos como uma
 
 189
-00:05:45,997 --> 00:05:47,308
-digite, do seu jeito:
+00:05:42,775 --> 00:05:44,422
+reserva de emergência ou uma
 
 190
-00:05:47,308 --> 00:05:49,305
-“ontem gastei 45 reais de uber”.
+00:05:44,422 --> 00:05:45,951
+viagem, com valor e prazo.
 
 191
-00:05:50,067 --> 00:05:51,969
-A Innovai entende o valor, a data
+00:05:46,700 --> 00:05:48,464
+A cada aporte, a Innovai atualiza
 
 192
-00:05:51,969 --> 00:05:53,469
-e a categoria, e prepara o
+00:05:48,464 --> 00:05:50,229
+o progresso e calcula quanto você
 
 193
-00:05:53,469 --> 00:05:55,256
-lançamento. Nada entra nas suas
+00:05:50,229 --> 00:05:51,993
+precisa guardar por mês, e quando
 
 194
-00:05:55,256 --> 00:05:57,044
-finanças sem a sua confirmação.
+00:05:51,993 --> 00:05:53,597
+vai chegar lá, com base no seu
 
 195
-00:05:57,800 --> 00:05:58,814
-Está tudo certo?
+00:05:53,597 --> 00:05:54,185
+ritmo real.
 
 196
-00:05:58,814 --> 00:05:59,828
-Toque em Lançar.
+00:05:57,633 --> 00:05:59,460
+A Inteligência Innovai reduz a
 
 197
-00:06:00,567 --> 00:06:02,471
-Na aba Insights fica o assistente
+00:05:59,460 --> 00:06:01,531
+digitação. Você pode fotografar um
 
 198
-00:06:02,471 --> 00:06:04,433
-financeiro. Pergunte, por exemplo:
+00:06:01,531 --> 00:06:03,419
+documento, enviar uma imagem ou
 
 199
-00:06:04,433 --> 00:06:06,107
-quanto tenho comprometido nos
+00:06:03,419 --> 00:06:05,490
+PDF, escrever, falar ou importar o
 
 200
-00:06:06,107 --> 00:06:06,569
-cartões?
+00:06:05,490 --> 00:06:06,525
+extrato do banco.
 
 201
-00:06:07,333 --> 00:06:09,176
-As respostas são calculadas com os
+00:06:07,267 --> 00:06:09,264
+Por exemplo: toque em Escrever e
 
 202
-00:06:09,176 --> 00:06:10,964
-seus próprios dados, e você vê de
+00:06:09,264 --> 00:06:10,574
+digite, do seu jeito:
 
 203
-00:06:10,964 --> 00:06:12,047
-onde vêm os números.
+00:06:10,574 --> 00:06:12,572
+“ontem gastei 45 reais de uber”.
 
 204
-00:06:12,800 --> 00:06:14,578
-Os insights apontam o que merece
+00:06:13,333 --> 00:06:15,236
+A Innovai entende o valor, a data
 
 205
-00:06:14,578 --> 00:06:16,301
-atenção, como um gasto acima da
+00:06:15,236 --> 00:06:16,735
+e a categoria, e prepara o
 
 206
-00:06:16,301 --> 00:06:17,968
-média ou um orçamento perto do
+00:06:16,735 --> 00:06:18,523
+lançamento. Nada entra nas suas
 
 207
-00:06:17,968 --> 00:06:19,525
-limite, sempre com o próximo
+00:06:18,523 --> 00:06:20,310
+finanças sem a sua confirmação.
 
 208
-00:06:19,525 --> 00:06:19,858
-passo.
+00:06:21,067 --> 00:06:22,081
+Está tudo certo?
 
 209
-00:06:20,600 --> 00:06:22,419
-E as regras inteligentes aprendem
+00:06:22,081 --> 00:06:23,095
+Toque em Lançar.
 
 210
-00:06:22,419 --> 00:06:23,467
-com você: quando um
+00:06:23,833 --> 00:06:25,738
+Na aba Insights fica o assistente
 
 211
-00:06:23,467 --> 00:06:25,065
-estabelecimento sempre cai na
+00:06:25,738 --> 00:06:27,700
+financeiro. Pergunte, por exemplo:
 
 212
-00:06:25,065 --> 00:06:26,885
-mesma categoria, a Innovai sugere
+00:06:27,700 --> 00:06:29,374
+quanto tenho comprometido nos
 
 213
-00:06:26,885 --> 00:06:28,318
-transformar isso em regra.
+00:06:29,374 --> 00:06:29,835
+cartões?
 
 214
-00:06:29,067 --> 00:06:30,458
-Lembre-se: a inteligência
+00:06:30,600 --> 00:06:32,442
+As respostas são calculadas com os
 
 215
-00:06:30,458 --> 00:06:32,239
-artificial ajuda a organizar e a
+00:06:32,442 --> 00:06:34,230
+seus próprios dados, e você vê de
 
 216
-00:06:32,239 --> 00:06:33,909
-entender seus números, mas não
+00:06:34,230 --> 00:06:35,314
+onde vêm os números.
 
 217
-00:06:33,909 --> 00:06:35,468
-substitui a orientação de um
+00:06:36,067 --> 00:06:37,845
+Os insights apontam o que merece
 
 218
-00:06:35,468 --> 00:06:36,804
-profissional financeiro.
+00:06:37,845 --> 00:06:39,568
+atenção, como um gasto acima da
 
 219
-00:06:40,267 --> 00:06:42,028
-Para lançar uma nota fiscal, abra
+00:06:39,568 --> 00:06:41,235
+média ou um orçamento perto do
 
 220
-00:06:42,028 --> 00:06:43,363
-a Inteligência e toque em
+00:06:41,235 --> 00:06:42,791
+limite, sempre com o próximo
 
 221
-00:06:43,363 --> 00:06:44,484
-Fotografar documento.
+00:06:42,791 --> 00:06:43,125
+passo.
 
 222
-00:06:45,233 --> 00:06:47,056
-Enquadre a nota inteira, com boa
+00:06:43,867 --> 00:06:45,686
+E as regras inteligentes aprendem
 
 223
-00:06:47,056 --> 00:06:48,138
-luz, e tire a foto.
+00:06:45,686 --> 00:06:46,733
+com você: quando um
 
 224
-00:06:48,900 --> 00:06:50,507
-Em poucos segundos, a Innovai
+00:06:46,733 --> 00:06:48,332
+estabelecimento sempre cai na
 
 225
-00:06:50,507 --> 00:06:52,224
-identifica o estabelecimento, a
+00:06:48,332 --> 00:06:50,151
+mesma categoria, a Innovai sugere
 
 226
-00:06:52,224 --> 00:06:53,942
-data, o valor total, a forma de
+00:06:50,151 --> 00:06:51,585
+transformar isso em regra.
 
 227
-00:06:53,942 --> 00:06:55,327
-pagamento e até os itens.
+00:06:52,333 --> 00:06:53,725
+Lembre-se: a inteligência
 
 228
-00:06:56,067 --> 00:06:57,666
-Na tela Revisar e confirmar,
+00:06:53,725 --> 00:06:55,506
+artificial ajuda a organizar e a
 
 229
-00:06:57,666 --> 00:06:58,637
-confira o resumo.
+00:06:55,506 --> 00:06:57,176
+entender seus números, mas não
 
 230
-00:06:58,637 --> 00:07:00,408
-Revise sempre os dados antes de
+00:06:57,176 --> 00:06:58,734
+substitui a orientação de um
 
 231
-00:07:00,408 --> 00:07:00,980
-confirmar.
+00:06:58,734 --> 00:07:00,070
+profissional financeiro.
 
 232
-00:07:01,733 --> 00:07:03,684
-Se algo precisar de ajuste, como a
+00:07:03,533 --> 00:07:05,295
+Para lançar uma nota fiscal, abra
 
 233
-00:07:03,684 --> 00:07:05,405
-conta ou a categoria, toque em
+00:07:05,295 --> 00:07:06,629
+a Inteligência e toque em
 
 234
-00:07:05,405 --> 00:07:07,126
-Ajustar informações e corrija.
+00:07:06,629 --> 00:07:07,750
+Fotografar documento.
 
 235
-00:07:07,867 --> 00:07:09,334
-Depois, é só confirmar.
+00:07:08,500 --> 00:07:10,323
+Enquadre a nota inteira, com boa
 
 236
-00:07:09,334 --> 00:07:11,184
-A foto fica guardada junto do
+00:07:10,323 --> 00:07:11,405
+luz, e tire a foto.
 
 237
-00:07:11,184 --> 00:07:13,035
-lançamento, como comprovante.
+00:07:12,167 --> 00:07:13,773
+Em poucos segundos, a Innovai
 
 238
-00:07:16,500 --> 00:07:18,241
-Se você tem um negócio, crie um
+00:07:13,773 --> 00:07:15,491
+identifica o estabelecimento, a
 
 239
-00:07:18,241 --> 00:07:20,150
-ambiente de empresa e alterne pelo
+00:07:15,491 --> 00:07:17,209
+data, o valor total, a forma de
 
 240
-00:07:20,150 --> 00:07:21,498
-seletor no topo do menu.
+00:07:17,209 --> 00:07:18,594
+pagamento e até os itens.
 
 241
-00:07:21,498 --> 00:07:23,351
-Os dados pessoais e os da empresa
+00:07:19,333 --> 00:07:20,933
+Na tela Revisar e confirmar,
 
 242
-00:07:23,351 --> 00:07:24,362
-nunca se misturam.
+00:07:20,933 --> 00:07:21,904
+confira o resumo.
 
 243
-00:07:25,100 --> 00:07:26,669
-O painel da empresa mostra o
+00:07:21,904 --> 00:07:23,675
+Revise sempre os dados antes de
 
 244
-00:07:26,669 --> 00:07:28,239
-resultado estimado do mês, o
+00:07:23,675 --> 00:07:24,246
+confirmar.
 
 245
-00:07:28,239 --> 00:07:30,088
-resultado de caixa, o faturamento
+00:07:25,000 --> 00:07:26,951
+Se algo precisar de ajuste, como a
 
 246
-00:07:30,088 --> 00:07:31,209
-e o capital de giro.
+00:07:26,951 --> 00:07:28,672
+conta ou a categoria, toque em
 
 247
-00:07:31,967 --> 00:07:33,652
-Em Financeiro, você registra
+00:07:28,672 --> 00:07:30,393
+Ajustar informações e corrija.
 
 248
-00:07:33,652 --> 00:07:35,578
-vendas e despesas e acompanha as
+00:07:31,133 --> 00:07:32,601
+Depois, é só confirmar.
 
 249
-00:07:35,578 --> 00:07:37,203
-contas a pagar e a receber:
+00:07:32,601 --> 00:07:34,451
+A foto fica guardada junto do
 
 250
-00:07:37,203 --> 00:07:39,009
-o que venceu e o que vence nos
+00:07:34,451 --> 00:07:36,301
+lançamento, como comprovante.
 
 251
-00:07:39,009 --> 00:07:39,852
-próximos dias.
+00:07:39,767 --> 00:07:41,508
+Se você tem um negócio, crie um
 
 252
-00:07:40,600 --> 00:07:42,570
-Em Caixa, registre o faturamento
+00:07:41,508 --> 00:07:43,417
+ambiente de empresa e alterne pelo
 
 253
-00:07:42,570 --> 00:07:44,416
-do dia por forma de pagamento:
+00:07:43,417 --> 00:07:44,765
+seletor no topo do menu.
 
 254
-00:07:44,416 --> 00:07:46,386
-dinheiro, Pix, débito, crédito e
+00:07:44,765 --> 00:07:46,618
+Os dados pessoais e os da empresa
 
 255
-00:07:46,386 --> 00:07:48,232
-aplicativos, cada um com o seu
+00:07:46,618 --> 00:07:47,629
+nunca se misturam.
 
 256
-00:07:48,232 --> 00:07:49,525
-prazo de recebimento.
+00:07:48,367 --> 00:07:49,936
+O painel da empresa mostra o
 
 257
-00:07:50,267 --> 00:07:52,044
-No fim do expediente, informe o
+00:07:49,936 --> 00:07:51,505
+resultado estimado do mês, o
 
 258
-00:07:52,044 --> 00:07:53,936
-valor contado na gaveta e feche o
+00:07:51,505 --> 00:07:53,355
+resultado de caixa, o faturamento
 
 259
-00:07:53,936 --> 00:07:55,657
-caixa. A Innovai compara com o
+00:07:53,355 --> 00:07:54,476
+e o capital de giro.
 
 260
-00:07:55,657 --> 00:07:56,517
-saldo esperado.
+00:07:55,233 --> 00:07:56,919
+Em Financeiro, você registra
 
 261
-00:07:57,267 --> 00:07:58,876
-O fluxo de caixa projeta os
+00:07:56,919 --> 00:07:58,845
+vendas e despesas e acompanha as
 
 262
-00:07:58,876 --> 00:08:00,844
-próximos dias usando apenas o que
+00:07:58,845 --> 00:08:00,470
+contas a pagar e a receber:
 
 263
-00:08:00,844 --> 00:08:01,798
-está cadastrado:
+00:08:00,470 --> 00:08:02,276
+o que venceu e o que vence nos
 
 264
-00:08:01,798 --> 00:08:03,408
-saldos e contas a pagar e a
+00:08:02,276 --> 00:08:03,118
+próximos dias.
 
 265
-00:08:03,408 --> 00:08:03,885
-receber.
+00:08:03,867 --> 00:08:05,836
+Em Caixa, registre o faturamento
 
 266
-00:08:04,633 --> 00:08:06,367
-Você também cadastra clientes e
+00:08:05,836 --> 00:08:07,683
+do dia por forma de pagamento:
 
 267
-00:08:06,367 --> 00:08:08,156
-fornecedores, e acompanha quanto
+00:08:07,683 --> 00:08:09,653
+dinheiro, Pix, débito, crédito e
 
 268
-00:08:08,156 --> 00:08:10,057
-cada um já pagou ou tem em aberto.
+00:08:09,653 --> 00:08:11,499
+aplicativos, cada um com o seu
 
 269
-00:08:10,800 --> 00:08:12,687
-E o assistente responde perguntas
+00:08:11,499 --> 00:08:12,792
+prazo de recebimento.
 
 270
-00:08:12,687 --> 00:08:13,659
-do negócio, como:
+00:08:13,533 --> 00:08:15,311
+No fim do expediente, informe o
 
 271
-00:08:13,659 --> 00:08:15,032
-quanto temos para pagar?
+00:08:15,311 --> 00:08:17,203
+valor contado na gaveta e feche o
 
 272
-00:08:18,467 --> 00:08:20,504
-Em Relatórios, escolha o período:
+00:08:17,203 --> 00:08:18,923
+caixa. A Innovai compara com o
 
 273
-00:08:20,504 --> 00:08:22,295
-este mês, o mês passado, três
+00:08:18,923 --> 00:08:19,783
+saldo esperado.
 
 274
-00:08:22,295 --> 00:08:24,333
-meses, doze meses ou um intervalo
+00:08:20,533 --> 00:08:22,143
+O fluxo de caixa projeta os
 
 275
-00:08:24,333 --> 00:08:25,198
-personalizado.
+00:08:22,143 --> 00:08:24,111
+próximos dias usando apenas o que
 
 276
-00:08:25,933 --> 00:08:27,750
-Você vê receitas, despesas e o
+00:08:24,111 --> 00:08:25,065
+está cadastrado:
 
 277
-00:08:27,750 --> 00:08:29,386
-resultado, comparados com o
+00:08:25,065 --> 00:08:26,674
+saldos e contas a pagar e a
 
 278
-00:08:29,386 --> 00:08:31,445
-período anterior, além da evolução
+00:08:26,674 --> 00:08:27,151
+receber.
 
 279
-00:08:31,445 --> 00:08:32,050
-mês a mês.
+00:08:27,900 --> 00:08:29,633
+Você também cadastra clientes e
 
 280
-00:08:32,800 --> 00:08:34,748
-Na empresa, o resultado gerencial
+00:08:29,633 --> 00:08:31,423
+fornecedores, e acompanha quanto
 
 281
-00:08:34,748 --> 00:08:36,518
-organiza faturamento, custos e
+00:08:31,423 --> 00:08:33,324
+cada um já pagou ou tem em aberto.
 
 282
-00:08:36,518 --> 00:08:38,230
-despesas: uma estimativa para
+00:08:34,067 --> 00:08:35,954
+E o assistente responde perguntas
 
 283
-00:08:38,230 --> 00:08:39,646
-apoiar as suas decisões.
+00:08:35,954 --> 00:08:36,926
+do negócio, como:
 
 284
-00:08:40,400 --> 00:08:42,096
-Precisa levar os números para
+00:08:36,926 --> 00:08:38,299
+quanto temos para pagar?
 
 285
-00:08:42,096 --> 00:08:44,026
-outro lugar? Exporte para o Excel
+00:08:41,733 --> 00:08:43,771
+Em Relatórios, escolha o período:
 
 286
-00:08:44,026 --> 00:08:44,903
-ou gere um PDF.
+00:08:43,771 --> 00:08:45,562
+este mês, o mês passado, três
 
 287
-00:08:48,367 --> 00:08:49,966
-Em Configurações, ajuste os
+00:08:45,562 --> 00:08:47,600
+meses, doze meses ou um intervalo
 
 288
-00:08:49,966 --> 00:08:51,802
-alertas de orçamento, defina um
+00:08:47,600 --> 00:08:48,464
+personalizado.
 
 289
-00:08:51,802 --> 00:08:53,282
-saldo mínimo desejado e a
+00:08:49,200 --> 00:08:51,017
+Você vê receitas, despesas e o
 
 290
-00:08:53,282 --> 00:08:54,704
-frequência dos insights.
+00:08:51,017 --> 00:08:52,652
+resultado, comparados com o
 
 291
-00:08:55,467 --> 00:08:57,131
-Em Compartilhar, convide outras
+00:08:52,652 --> 00:08:54,711
+período anterior, além da evolução
 
 292
-00:08:57,131 --> 00:08:58,903
-pessoas para o ambiente, cada uma
+00:08:54,711 --> 00:08:55,317
+mês a mês.
 
 293
-00:08:58,903 --> 00:08:59,816
-com o seu perfil:
+00:08:56,067 --> 00:08:58,014
+Na empresa, o resultado gerencial
 
 294
-00:08:59,816 --> 00:09:01,588
-do visualizador ao administrador.
+00:08:58,014 --> 00:08:59,785
+organiza faturamento, custos e
 
 295
-00:09:02,333 --> 00:09:04,163
-E em Minha conta, você altera seu
+00:08:59,785 --> 00:09:01,496
+despesas: uma estimativa para
 
 296
-00:09:04,163 --> 00:09:05,882
-nome, gerencia seus ambientes e
+00:09:01,496 --> 00:09:02,913
+apoiar as suas decisões.
 
 297
-00:09:05,882 --> 00:09:07,712
-pode exportar todos os seus dados
+00:09:03,667 --> 00:09:05,363
+Precisa levar os números para
 
 298
-00:09:07,712 --> 00:09:08,488
-quando quiser.
+00:09:05,363 --> 00:09:07,292
+outro lugar? Exporte para o Excel
 
 299
-00:09:09,233 --> 00:09:11,161
-Recapitulando: você aprendeu a
+00:09:07,292 --> 00:09:08,170
+ou gere um PDF.
 
 300
-00:09:11,161 --> 00:09:13,089
-criar sua conta, ler o painel,
+00:09:11,633 --> 00:09:13,232
+Em Configurações, ajuste os
 
 301
-00:09:13,089 --> 00:09:14,631
-registrar movimentações,
+00:09:13,232 --> 00:09:15,068
+alertas de orçamento, defina um
 
 302
-00:09:14,631 --> 00:09:16,430
-acompanhar contas e cartões,
+00:09:15,068 --> 00:09:16,549
+saldo mínimo desejado e a
 
 303
-00:09:16,430 --> 00:09:18,293
-planejar, usar a inteligência
+00:09:16,549 --> 00:09:17,970
+frequência dos insights.
 
 304
-00:09:18,293 --> 00:09:20,285
-artificial, cuidar da empresa e
+00:09:18,733 --> 00:09:20,398
+Em Compartilhar, convide outras
 
 305
-00:09:20,285 --> 00:09:21,377
-gerar relatórios.
+00:09:20,398 --> 00:09:22,170
+pessoas para o ambiente, cada uma
 
 306
-00:09:22,133 --> 00:09:24,195
-Agora você já sabe como utilizar a
+00:09:22,170 --> 00:09:23,082
+com o seu perfil:
 
 307
-00:09:24,195 --> 00:09:26,014
-Innovai Finance para organizar
+00:09:23,082 --> 00:09:24,854
+do visualizador ao administrador.
 
 308
-00:09:26,014 --> 00:09:27,287
-melhor suas finanças.
+00:09:25,600 --> 00:09:27,430
+E em Minha conta, você altera seu
 
 309
-00:09:27,287 --> 00:09:28,014
+00:09:27,430 --> 00:09:29,149
+nome, gerencia seus ambientes e
+
+310
+00:09:29,149 --> 00:09:30,979
+pode exportar todos os seus dados
+
+311
+00:09:30,979 --> 00:09:31,755
+quando quiser.
+
+312
+00:09:32,500 --> 00:09:34,428
+Recapitulando: você aprendeu a
+
+313
+00:09:34,428 --> 00:09:36,355
+criar sua conta, ler o painel,
+
+314
+00:09:36,355 --> 00:09:37,897
+registrar movimentações,
+
+315
+00:09:37,897 --> 00:09:39,696
+acompanhar contas e cartões,
+
+316
+00:09:39,696 --> 00:09:41,560
+planejar, usar a inteligência
+
+317
+00:09:41,560 --> 00:09:43,552
+artificial, cuidar da empresa e
+
+318
+00:09:43,552 --> 00:09:44,644
+gerar relatórios.
+
+319
+00:09:45,400 --> 00:09:47,461
+Agora você já sabe como utilizar a
+
+320
+00:09:47,461 --> 00:09:49,280
+Innovai Finance para organizar
+
+321
+00:09:49,280 --> 00:09:50,553
+melhor suas finanças.
+
+322
+00:09:50,553 --> 00:09:51,281
 Comece hoje.

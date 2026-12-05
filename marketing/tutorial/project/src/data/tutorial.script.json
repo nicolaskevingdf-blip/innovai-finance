@@ -18,7 +18,7 @@
   ],
   [
    "Contas e cartões",
-   "Saldos, faturas e parcelas"
+   "Saldos, faturas e contas do mês"
   ],
   [
    "Categorias",
@@ -558,7 +558,7 @@
     "k": "chapter",
     "n": "04",
     "t": "Contas e cartões",
-    "s": "Saldos, faturas e parcelas"
+    "s": "Saldos, faturas e contas do mês"
    }
   },
   {
@@ -650,6 +650,56 @@
     "k": "shot",
     "s": "rec/cartao-pagar",
     "f": "sheet"
+   }
+  },
+  {
+   "ch": 4,
+   "id": "contasmes-visao",
+   "text": "Em Contas do mês, você vê tudo o que vence no mês, dia a dia: as contas agendadas e o total de cada fatura de cartão, sem listar as parcelas.",
+   "v": {
+    "k": "shot",
+    "s": "rec/contas-mes",
+    "f": "vencimentos",
+    "hl": [
+     "conta",
+     "fatura"
+    ]
+   }
+  },
+  {
+   "ch": 4,
+   "id": "contasmes-resumo",
+   "text": "No topo, aparecem o total do mês, quanto já foi pago e quanto ainda falta pagar. Toque numa conta para pagar ou editar.",
+   "v": {
+    "k": "shot",
+    "s": "rec/contas-mes",
+    "f": [
+     "resumo",
+     "conta"
+    ],
+    "hl": [
+     "resumo",
+     "conta"
+    ],
+    "cur": "conta"
+   }
+  },
+  {
+   "ch": 4,
+   "id": "contasmes-proximo",
+   "text": "E em Próximo mês, você já enxerga quanto vai gastar no mês que vem, com as contas, as parcelas e a fatura prevista.",
+   "v": {
+    "k": "shot",
+    "s": "rec/contas-mes-proximo",
+    "f": [
+     "atalhos",
+     "vencimentos"
+    ],
+    "hl": [
+     "atalhos",
+     "fatura"
+    ],
+    "cur": "atalhos"
    }
   },
   {

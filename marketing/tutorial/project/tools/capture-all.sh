@@ -8,4 +8,4 @@ set -a; . ./.env.local; set +a
 node marketing/tutorial/project/tools/seed-demo.mjs | tail -1
 cd marketing/tutorial/project
 rm -rf public/shots/acesso public/shots/painel public/shots/mov public/shots/rec public/shots/org public/shots/plan public/shots/rel public/shots/cfg public/shots/ia public/shots/nota public/shots/emp public/shots/layout.json
-for s in cap-site cap-01-acesso cap-02-movimentacoes cap-03-recursos cap-04-inteligencia cap-05-empresa; do echo "== $s"; node tools/$s.mjs; done
+for s in cap-site cap-01-acesso cap-02-movimentacoes cap-03-recursos cap-04-inteligencia cap-05-empresa cap-06-contas-mes; do echo "== $s"; node tools/$s.mjs; done

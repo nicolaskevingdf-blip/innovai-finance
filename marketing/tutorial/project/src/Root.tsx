@@ -13,6 +13,7 @@ import s_m1 from "./data/micro-como-lancar-nota-por-foto.script.json"; import t_
 import s_m2 from "./data/micro-como-registrar-um-gasto.script.json"; import t_m2 from "./data/micro-como-registrar-um-gasto.timing.json";
 import s_m3 from "./data/micro-entenda-o-saldo-disponivel.script.json"; import t_m3 from "./data/micro-entenda-o-saldo-disponivel.timing.json";
 import s_m4 from "./data/micro-fatura-e-parcelas-do-cartao.script.json"; import t_m4 from "./data/micro-fatura-e-parcelas-do-cartao.timing.json";
+import s_m5 from "./data/micro-contas-do-mes.script.json"; import t_m5 from "./data/micro-contas-do-mes.timing.json";
 
 const S = (x: unknown) => x as ScriptData;
 const CALM = "audio/music/trilha-tutorial.wav", PROMO = "audio/music/house-vibez.mp3";
@@ -26,6 +27,7 @@ export const PROGRAMS: Record<string, ProgramProps> = {
   MicroGasto: { name: "micro-como-registrar-um-gasto", script: S(s_m2), timing: t_m2, music: CALM, musicVol: 0.2, hud: false },
   MicroSaldo: { name: "micro-entenda-o-saldo-disponivel", script: S(s_m3), timing: t_m3, music: CALM, musicVol: 0.2, hud: false },
   MicroCartao: { name: "micro-fatura-e-parcelas-do-cartao", script: S(s_m4), timing: t_m4, music: CALM, musicVol: 0.2, hud: false },
+  MicroContasMes: { name: "micro-contas-do-mes", script: S(s_m5), timing: t_m5, music: CALM, musicVol: 0.2, hud: false },
 };
 
 export const Root: React.FC = () => (

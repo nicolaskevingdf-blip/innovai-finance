@@ -31,7 +31,7 @@ Nota fiscal vira lançamento em segundos na Innovai Finance.
 **Título:** Como usar a Innovai Finance — tutorial completo (passo a passo)
 
 **Descrição:**
-Aprenda a usar a Innovai Finance do zero: criar a conta, entender o painel, registrar receitas e despesas, acompanhar contas e cartões, planejar o orçamento, criar metas, usar a inteligência artificial (inclusive nota fiscal por foto), organizar as finanças da empresa e gerar relatórios.
+Aprenda a usar a Innovai Finance do zero: criar a conta, entender o painel, registrar receitas e despesas, acompanhar contas e cartões, ver todas as contas do mês (e do mês que vem), planejar o orçamento, criar metas, usar a inteligência artificial (inclusive nota fiscal por foto), organizar as finanças da empresa e gerar relatórios.
 
 Capítulos:
 00:00 Introdução
@@ -39,14 +39,14 @@ Capítulos:
 01:33 Painel
 02:30 Movimentações
 03:38 Contas e cartões
-04:29 Categorias
-04:54 Planejamento e metas
-05:31 Inteligência Innovai
-06:37 Nota fiscal por foto
-07:13 Ambiente empresarial
-08:15 Relatórios e histórico
-08:45 Configurações
-09:08 Encerramento
+04:52 Categorias
+05:17 Planejamento e metas
+05:54 Inteligência Innovai
+07:00 Nota fiscal por foto
+07:36 Ambiente empresarial
+08:38 Relatórios e histórico
+09:08 Configurações
+09:32 Encerramento
 
 Acesse: https://innovaifinance.com.br
 Instagram: @innovai.solucoes

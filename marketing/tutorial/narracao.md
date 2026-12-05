@@ -93,6 +93,12 @@ E o quadro de compromisso mostra quanto das próximas faturas já está assumido
 
 No vencimento, toque em Pagar fatura e escolha a conta de onde o dinheiro vai sair.
 
+Em Contas do mês, você vê tudo o que vence no mês, dia a dia: as contas agendadas e o total de cada fatura de cartão, sem listar as parcelas.
+
+No topo, aparecem o total do mês, quanto já foi pago e quanto ainda falta pagar. Toque numa conta para pagar ou editar.
+
+E em Próximo mês, você já enxerga quanto vai gastar no mês que vem, com as contas, as parcelas e a fatura prevista.
+
 Se você tem empréstimos, financiamentos ou bens, use Dívidas e Patrimônio para ver o quadro completo.
 
 
@@ -309,5 +315,17 @@ A fatura atual informa o fechamento e o vencimento. Logo abaixo, você navega pe
 E o quadro de compromisso mostra quanto das próximas faturas já está assumido com parcelas.
 
 No vencimento, toque em Pagar fatura e escolha a conta de onde o dinheiro vai sair.
+
+Pronto! Agora é com você. Innovai Finance.
+
+---
+
+## Mini tutorial — Contas do mês
+
+Em Contas do mês, você vê tudo o que vence no mês, dia a dia: as contas agendadas e o total de cada fatura de cartão, sem listar as parcelas.
+
+No topo, aparecem o total do mês, quanto já foi pago e quanto ainda falta pagar. Toque numa conta para pagar ou editar.
+
+E em Próximo mês, você já enxerga quanto vai gastar no mês que vem, com as contas, as parcelas e a fatura prevista.
 
 Pronto! Agora é com você. Innovai Finance.

@@ -8,6 +8,7 @@ export const MICROS = {
   "como-registrar-um-gasto": { t: "Registrar um gasto", s: "Despesas, receitas e parcelas", ids: ["mov-novo", "mov-tipo", "mov-historico", "mov-campos", "mov-opcoes", "mov-salvar"] },
   "entenda-o-saldo-disponivel": { t: "Saldo disponível", s: "Quanto você pode gastar de verdade", ids: ["painel-intro", "painel-disponivel", "painel-explicacao", "painel-saldos", "painel-proximas"] },
   "fatura-e-parcelas-do-cartao": { t: "Cartão de crédito", s: "Fatura, limite e parcelas", ids: ["cartoes-resumo", "cartoes-fatura", "cartoes-compromisso", "cartoes-pagar"] },
+  "contas-do-mes": { t: "Contas do mês", s: "O que vence agora e no mês que vem", ids: ["contasmes-visao", "contasmes-resumo", "contasmes-proximo"] },
 };
 export function micro(name) {
   const m = MICROS[name];

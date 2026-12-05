@@ -40,7 +40,7 @@ for (const r of tut.rows) {
   if (r.text) { roteiro += `- **${tc(r.start)}** ${r.text}\n`; narr += `${r.text}\n\n`; }
   story += `| ${tc(r.start)} | \`${r.id}\` | ${visual(r.v)} | ${r.text || "—"} |\n`;
 }
-for (const [n, label, tail] of [["apresentacao-60s", "Apresentação 60 s", 1.36], ["apresentacao-30s", "Apresentação 30 s", 2.0], ["apresentacao-15s", "Apresentação 15 s", 1.28], ["micro-como-lancar-nota-por-foto", "Mini tutorial — Nota fiscal por foto", 0.45], ["micro-como-registrar-um-gasto", "Mini tutorial — Registrar um gasto", 0.45], ["micro-entenda-o-saldo-disponivel", "Mini tutorial — Saldo disponível", 0.45], ["micro-fatura-e-parcelas-do-cartao", "Mini tutorial — Cartão de crédito", 0.45]]) {
+for (const [n, label, tail] of [["apresentacao-60s", "Apresentação 60 s", 1.36], ["apresentacao-30s", "Apresentação 30 s", 2.0], ["apresentacao-15s", "Apresentação 15 s", 1.28], ["micro-como-lancar-nota-por-foto", "Mini tutorial — Nota fiscal por foto", 0.45], ["micro-como-registrar-um-gasto", "Mini tutorial — Registrar um gasto", 0.45], ["micro-entenda-o-saldo-disponivel", "Mini tutorial — Saldo disponível", 0.45], ["micro-fatura-e-parcelas-do-cartao", "Mini tutorial — Cartão de crédito", 0.45], ["micro-contas-do-mes", "Mini tutorial — Contas do mês", 0.45]]) {
   const x = timeline(n, tail);
   roteiro += `\n---\n\n## ${label} (${x.total.toFixed(1)} s)\n\n` + x.rows.filter((r) => r.text).map((r) => `- **${tc(r.start)}** ${r.text}`).join("\n") + "\n";
   story += `\n### ${label}\n\n| Tempo | Tela / animação | Fala |\n|---|---|---|\n` + x.rows.map((r) => `| ${tc(r.start)} | ${visual(r.v)} | ${r.text || "—"} |`).join("\n") + "\n";
