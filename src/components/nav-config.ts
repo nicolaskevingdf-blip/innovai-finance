@@ -19,6 +19,7 @@ export function navFor(kind: string, base: string) {
       ];
   const secondary: NavItem[] = personal
     ? [
+        { href: `${base}/contas-do-mes`, label: "Contas do mês", icon: "calendar" },
         { href: `${base}/contas`, label: "Contas", icon: "wallet" },
         { href: `${base}/cartoes`, label: "Cartões", icon: "card" },
         { href: `${base}/dividas`, label: "Dívidas", icon: "landmark" },
@@ -29,6 +30,7 @@ export function navFor(kind: string, base: string) {
         { href: `${base}/configuracoes`, label: "Configurações", icon: "settings" },
       ]
     : [
+        { href: `${base}/contas-do-mes`, label: "Contas do mês", icon: "calendar" },
         { href: `${base}/fluxo`, label: "Fluxo de caixa", icon: "trend" },
         { href: `${base}/financeiro?aba=pagar`, label: "Contas a pagar", icon: "arrow-up" },
         { href: `${base}/financeiro?aba=receber`, label: "Contas a receber", icon: "arrow-down" },
