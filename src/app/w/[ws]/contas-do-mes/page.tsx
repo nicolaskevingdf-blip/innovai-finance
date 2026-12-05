@@ -43,6 +43,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const from = month, to = monthEnd(month);
   const isCurrent = month === current;
   const next = addMonths(current, 1);
+  const monthLabel = fmtMonth(month, true).replace(/^./, (c) => c.toUpperCase()); // "Dezembro de 2026"
   const { rows, overdue } = await queryBillsDue(ws, from, to, isCurrent);
   const cards = cardInvoicesDue(L.cards, L.txs, from, to, L.today);
   const lateCards = isCurrent ? cards.overdue : [];
@@ -64,7 +65,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         actions={ctx.canOperate && <Sheet title="Nova conta a pagar" trigger={<button className="btn-primary btn-sm"><Plus size={16} /> Conta a pagar</button>}><TransactionForm refs={refs} defaultType="expense" defaultStatus="pending" /></Sheet>} />
       <div className="mb-4 flex items-center gap-2">
         <Link href={href(addMonths(month, -1))} className="btn-secondary btn-sm" aria-label="Mês anterior"><ChevronLeft size={16} /></Link>
-        <span className="min-w-40 text-center text-[15px] font-medium capitalize">{fmtMonth(month, true)}</span>
+        <span className="min-w-40 text-center text-[15px] font-medium">{monthLabel}</span>
         <Link href={href(addMonths(month, 1))} className="btn-secondary btn-sm" aria-label="Próximo mês"><ChevronRight size={16} /></Link>
         <span className="mx-1 h-6 w-px bg-line" />
         <Link href={href(current)} data-active={isCurrent} className="chip">Este mês</Link>
