@@ -97,7 +97,7 @@ export async function PersonalDashboard({ ctx }: { ctx: WorkspaceCtx }) {
         </Card>
         {/* 6. Próximas contas */}
         <Card>
-          <CardHeader title="Próximas contas" subtitle="Próximos 15 dias" />
+          <CardHeader title="Próximas contas" subtitle="Próximos 15 dias" action={<Link href={`${base}/contas-do-mes`} className={link}>Ver mês</Link>} />
           <UpcomingList items={s.upcoming} base={base} empty="Nenhuma conta ou fatura para os próximos 15 dias." />
           {commitments.some((m) => m.bills + m.cards > 0) && (
             <div className="border-t border-line px-4 pb-4 pt-3 sm:px-5" data-testid="commitments">

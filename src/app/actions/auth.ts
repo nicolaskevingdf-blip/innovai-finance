@@ -4,8 +4,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { fail, formObject, type ActionState } from "./_util";
-
-const safeNext = (n: string | undefined) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/inicio");
+import { safeNext } from "@/lib/safe-next";
 
 /** Endereço público do app para links de e-mail. Prefira NEXT_PUBLIC_SITE_URL (não depende do cabeçalho da requisição). */
 async function siteUrl() {

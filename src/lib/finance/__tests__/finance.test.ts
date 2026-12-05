@@ -63,6 +63,18 @@ describe("cartão de crédito", () => {
     expect(invoiceMonthFor("2026-11-28", 28, 10)).toBe("2027-01-01");
     expect(invoiceMonthFor("2026-12-20", 28, 10)).toBe("2027-01-01");
   });
+  it("fechamento no dia 29 (em fevereiro sem dia 29, fecha no último dia)", () => {
+    expect(invoiceMonthFor("2026-11-28", 29, 10)).toBe("2026-12-01");
+    expect(invoiceMonthFor("2026-11-29", 29, 10)).toBe("2027-01-01");
+    expect(invoiceClosingDate("2026-12-01", 29, 10)).toBe("2026-11-29");
+    // 2027 não é bissexto: fatura de março fecha em 28/02
+    expect(invoiceClosingDate("2027-03-01", 29, 10)).toBe("2027-02-28");
+    expect(invoiceMonthFor("2027-02-27", 29, 10)).toBe("2027-03-01");
+    expect(invoiceMonthFor("2027-02-28", 29, 10)).toBe("2027-04-01");
+    // 2028 é bissexto: fecha em 29/02
+    expect(invoiceClosingDate("2028-03-01", 29, 10)).toBe("2028-02-29");
+    expect(invoiceMonthFor("2028-02-28", 29, 10)).toBe("2028-03-01");
+  });
   it("parcelas somam exatamente o total", () => {
     const p = splitInstallments(10000, 3);
     expect(p).toEqual([3334, 3333, 3333]);

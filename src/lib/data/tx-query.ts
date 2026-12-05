@@ -15,12 +15,23 @@ export interface TxRow {
 }
 
 const UUID = /^[0-9a-f-]{36}$/;
+const SELECT = "*, categories(name), account:financial_accounts!transactions_account_id_fkey(name), to_account:financial_accounts!transactions_to_account_id_fkey(name), credit_cards(name), contacts(name), attachments(id,file_name,path)";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const mapRow = (r: any): TxRow => ({
+    id: r.id, type: r.type, status: r.status, amount: toCents(r.amount), description: r.description, date: r.date, dueDate: r.due_date, paidAt: r.paid_at, competenceDate: r.competence_date,
+    categoryId: r.category_id, category: r.categories?.name ?? null, accountId: r.account_id, account: r.account?.name ?? null, toAccount: r.to_account?.name ?? null,
+    cardId: r.card_id, card: r.credit_cards?.name ?? null, invoiceMonth: r.invoice_month, contactId: r.contact_id, contact: r.contacts?.name ?? null, paymentMethod: r.payment_method,
+    notes: r.notes, tags: r.tags ?? [], installment: r.installment_total ? `${r.installment_number}/${r.installment_total}` : null, installmentGroup: r.installment_group,
+    recurrenceId: r.recurrence_id, parentId: r.parent_id, source: r.source, attachments: r.attachments ?? [],
+});
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /** Consulta filtrada de movimentações. Filtros são validados antes de chegar ao banco. */
 export async function queryTransactions(wsId: string, f: TxFilters, limit = 300) {
   const sb = await createClient();
   let q = sb.from("transactions")
-    .select("*, categories(name), account:financial_accounts!transactions_account_id_fkey(name), to_account:financial_accounts!transactions_to_account_id_fkey(name), credit_cards(name), contacts(name), attachments(id,file_name,path)", { count: "exact" })
+    .select(SELECT, { count: "exact" })
     .eq("workspace_id", wsId);
   if (f.q?.trim()) q = q.ilike("description", `%${f.q.trim().replace(/[%_,()]/g, " ").slice(0, 60)}%`);
   if (f.tipo && ["income", "expense", "transfer", "adjustment", "card_payment", "refund"].includes(f.tipo)) q = q.eq("type", f.tipo);
@@ -44,13 +55,25 @@ export async function queryTransactions(wsId: string, f: TxFilters, limit = 300)
   q = dateCol === "due_date" ? q.order("due_date", { ascending: true }) : q.order("date", { ascending: false }).order("created_at", { ascending: false });
   const { data, count, error } = await q.limit(limit);
   if (error) throw new Error(error.message);
-  /* eslint-disable @typescript-eslint/no-explicit-any */
-  const rows: TxRow[] = (data ?? []).map((r: any) => ({
-    id: r.id, type: r.type, status: r.status, amount: toCents(r.amount), description: r.description, date: r.date, dueDate: r.due_date, paidAt: r.paid_at, competenceDate: r.competence_date,
-    categoryId: r.category_id, category: r.categories?.name ?? null, accountId: r.account_id, account: r.account?.name ?? null, toAccount: r.to_account?.name ?? null,
-    cardId: r.card_id, card: r.credit_cards?.name ?? null, invoiceMonth: r.invoice_month, contactId: r.contact_id, contact: r.contacts?.name ?? null, paymentMethod: r.payment_method,
-    notes: r.notes, tags: r.tags ?? [], installment: r.installment_total ? `${r.installment_number}/${r.installment_total}` : null, installmentGroup: r.installment_group,
-    recurrenceId: r.recurrence_id, parentId: r.parent_id, source: r.source, attachments: r.attachments ?? [],
-  }));
+  const rows: TxRow[] = (data ?? []).map(mapRow);
   return { rows, total: count ?? rows.length };
+}
+
+/**
+ * Contas (despesas fora do cartão) que vencem entre `from` e `to`, pagas ou não, e — se `withOverdue` —
+ * as pendentes que venceram antes de `from`. Despesas pagas sem vencimento (gastos do dia a dia) não entram.
+ */
+export async function queryBillsDue(wsId: string, from: string, to: string, withOverdue: boolean) {
+  if (!isISODate(from) || !isISODate(to)) throw new Error("Período inválido");
+  const sb = await createClient();
+  const base = () => sb.from("transactions").select(SELECT).eq("workspace_id", wsId).eq("type", "expense").is("card_id", null);
+  const [inMonth, late] = await Promise.all([
+    base().neq("status", "canceled").or(`and(due_date.gte.${from},due_date.lte.${to}),and(due_date.is.null,status.eq.pending,date.gte.${from},date.lte.${to})`).limit(500),
+    withOverdue ? base().eq("status", "pending").or(`due_date.lt.${from},and(due_date.is.null,date.lt.${from})`).limit(500) : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (inMonth.error) throw new Error(inMonth.error.message);
+  if (late.error) throw new Error(late.error.message);
+  const due = (r: TxRow) => r.dueDate ?? r.date;
+  const sort = (a: TxRow, b: TxRow) => due(a).localeCompare(due(b)) || a.description.localeCompare(b.description);
+  return { rows: (inMonth.data ?? []).map(mapRow).sort(sort), overdue: (late.data ?? []).map(mapRow).sort(sort) };
 }
