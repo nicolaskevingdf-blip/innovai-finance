@@ -11,6 +11,7 @@ import { FabGate } from "@/components/fab-gate";
 import { isPlatformAdmin } from "@/lib/radar/data";
 import { WelcomeVideo } from "@/components/welcome-video";
 import { createClient } from "@/lib/supabase/server";
+import { planNotice } from "@/lib/plans";
 
 export default async function WorkspaceLayout({ children, params }: { children: React.ReactNode; params: Promise<{ ws: string }> }) {
   const { ws } = await params;
@@ -22,6 +23,7 @@ export default async function WorkspaceLayout({ children, params }: { children: 
   // Vídeo de boas-vindas: abre uma única vez, no primeiro acesso
   const { data: profile } = await (await createClient()).from("profiles").select("tutorial_seen_at").eq("id", ctx.userId).maybeSingle();
   const showWelcome = !!profile && !profile.tutorial_seen_at;
+  const planMsg = ctx.canAdmin ? planNotice(ctx.sub) : null;
   const items = ctx.all.map((w) => ({ id: w.id, name: w.name, kind: w.kind }));
   const quickAdd = (trigger: React.ReactNode) => ctx.canOperate ? <Sheet title="Novo lançamento" trigger={trigger}><TransactionForm refs={refs} /></Sheet> : null;
 
@@ -41,7 +43,14 @@ export default async function WorkspaceLayout({ children, params }: { children: 
       <div className="min-w-0 flex-1">
         <MobileHeader base={ctx.base} secondary={secondary} items={items} current={ws} email={ctx.email} />
         {/* pb: espaço para a barra inferior + botão flutuante + área segura do iPhone */}
-        <main className="mx-auto w-full max-w-6xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-10 lg:pb-16 lg:pt-9">{children}</main>
+        <main className="mx-auto w-full max-w-6xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-10 lg:pb-16 lg:pt-9">
+          {planMsg && (
+            <Link href={`${ctx.base}/plano`} className={`no-print mb-4 flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-[13.5px] ${planMsg.tone === "warn" ? "border-warn/30 bg-warn-soft text-warn" : "border-info/30 bg-info-soft text-info"}`}>
+              <span>{planMsg.text}</span><span className="shrink-0 font-semibold underline-offset-2 hover:underline">Ver planos</span>
+            </Link>
+          )}
+          {children}
+        </main>
         <FabGate>{quickAdd(
           <button className="no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 flex size-14 items-center justify-center rounded-full bg-lime text-lime-ink shadow-[0_8px_30px_rgb(166_255_0/0.22)] active:scale-95 lg:hidden" aria-label="Novo lançamento"><Plus size={26} /></button>
         )}</FabGate>

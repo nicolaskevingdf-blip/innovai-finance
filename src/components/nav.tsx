@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { ArrowDownLeft, ArrowUpRight, BarChart3, BookOpen, Building2, CalendarClock, Check, ChevronDown, Columns3, CreditCard, FileText, Flag, Gem, History, Home, Landmark, LayoutGrid, Lightbulb, List, LogOut, Menu, PlayCircle, Plus, Radar, Settings, Sparkles, Star, Tags, Target, TrendingUp, User, UserCog, Users, Vault, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, BarChart3, BookOpen, Building2, CalendarClock, Check, ChevronDown, Columns3, CreditCard, FileText, Flag, Gem, History, Home, Landmark, LayoutGrid, Lightbulb, List, LogOut, Menu, PlayCircle, Plus, Crown, Radar, Settings, Sparkles, Star, Tags, Target, TrendingUp, User, UserCog, Users, Vault, Wallet } from "lucide-react";
 import { useState } from "react";
 import type { NavItem } from "./nav-config";
 import { Sheet } from "./client";
@@ -12,7 +12,7 @@ import { signOut } from "@/app/actions/auth";
 const ICONS: Record<string, React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>> = {
   home: Home, list: List, target: Target, flag: Flag, sparkles: Sparkles, vault: Vault, chart: BarChart3, wallet: Wallet, card: CreditCard,
   landmark: Landmark, tags: Tags, gem: Gem, settings: Settings, trend: TrendingUp, "arrow-up": ArrowUpRight, "arrow-down": ArrowDownLeft, users: Users, file: FileText, "user-cog": UserCog,
-  radar: Radar, building: Building2, columns: Columns3, lightbulb: Lightbulb, star: Star, grid: LayoutGrid, book: BookOpen, history: History, calendar: CalendarClock, play: PlayCircle,
+  radar: Radar, building: Building2, columns: Columns3, lightbulb: Lightbulb, star: Star, grid: LayoutGrid, book: BookOpen, history: History, calendar: CalendarClock, play: PlayCircle, crown: Crown,
 };
 
 type WsItem = { id: string; name: string; kind: string };

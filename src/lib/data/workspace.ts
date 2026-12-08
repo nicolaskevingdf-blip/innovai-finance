@@ -41,7 +41,7 @@ export const getWorkspace = cache(async (wsId: string): Promise<WorkspaceCtx> =>
   const [{ data: ws }, all, { data: sub }] = await Promise.all([
     sb.from("workspaces").select("id, kind, name, trade_name, segment, settings").eq("id", wsId).maybeSingle(),
     listWorkspaces(),
-    sb.from("subscriptions").select("plan_code, status, plans(features)").eq("workspace_id", wsId).maybeSingle(),
+    sb.rpc("workspace_plan", { p_ws: wsId }),
   ]);
   if (!ws) notFound();
   const role = all.find((w) => w.id === wsId)?.role ?? "viewer";
@@ -50,8 +50,7 @@ export const getWorkspace = cache(async (wsId: string): Promise<WorkspaceCtx> =>
     canWrite: ["owner", "admin", "manager", "finance"].includes(role),
     canOperate: role !== "viewer",
     canAdmin: role === "owner" || role === "admin",
-    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-    sub: sub ? { plan_code: sub.plan_code, status: sub.status, features: (sub as any).plans?.features ?? [] } : null,
+    sub: (sub as Subscription | null) ?? null,
     base: `/w/${wsId}`,
   };
 });

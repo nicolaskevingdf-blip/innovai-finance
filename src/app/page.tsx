@@ -16,6 +16,7 @@ export default async function Landing() {
       <header className="flex h-20 items-center justify-between">
         <Logo size="sm" />
         <nav className="flex items-center gap-2">
+          <Link href="/precos" className="btn-ghost btn-sm">Preços</Link>
           <Link href="/entrar" className="btn-ghost btn-sm">Entrar</Link>
           <Link href="/cadastro" className="btn-primary btn-sm">Criar conta</Link>
         </nav>

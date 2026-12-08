@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Badge, Card, CardHeader, Notice, PageHeader } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/client";
 import { deleteWorkspace } from "@/app/actions/workspace";
-import { STATUS_LABEL } from "@/lib/plans";
+import { PLAN_STATUS_TEXT } from "@/lib/plans";
 import { SEGMENTS } from "@/lib/templates";
 import { fmtDateTime } from "@/lib/finance/dates";
 import { ENTITY_LABEL } from "@/lib/history";
@@ -39,8 +39,8 @@ export default async function Page({ params }: { params: Promise<{ ws: string }>
           <Card className="p-5">
             <div className="eyebrow mb-2">Plano</div>
             <div className="text-[16px] font-semibold">{plan?.name ?? "—"}</div>
-            <div className="mt-1"><Badge tone="lime">{ctx.sub ? STATUS_LABEL[ctx.sub.status] : "—"}</Badge></div>
-            <p className="mt-3 text-[13px] text-muted">Durante o beta, todos os recursos do plano estão liberados sem cobrança. Planos e preços serão definidos após a validação comercial.</p>
+            <div className="mt-1"><Badge tone={ctx.sub?.expired ? "warn" : "lime"}>{PLAN_STATUS_TEXT(ctx.sub)}</Badge></div>
+            <Link href={`${ctx.base}/plano`} className="btn-secondary btn-sm mt-3">Ver planos e pagamentos</Link>
           </Card>
           <Card className="p-5">
             <div className="eyebrow mb-2">Sua conta</div>
