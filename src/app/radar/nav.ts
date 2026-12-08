@@ -12,5 +12,6 @@ export const RADAR_SECONDARY: NavItem[] = [
   { href: "/radar/ideias", label: "Ideias", icon: "sparkles" },
   { href: "/radar/pesquisas", label: "Pesquisas e fontes", icon: "book" },
   { href: "/radar/historico", label: "Histórico", icon: "history" },
+  { href: "/radar/uso", label: "Uso do app", icon: "users" },
   { href: "/radar/consumo", label: "Consumo de IA", icon: "chart" },
 ];
