@@ -1,6 +1,8 @@
 "use server";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { sendSignupAlert } from "@/lib/signup-alert";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { fail, formObject, type ActionState } from "./_util";
@@ -60,6 +62,8 @@ export async function signUp(_: ActionState, fd: FormData): Promise<ActionState>
   }
   // Supabase devolve usuário sem identidades quando o e-mail já existe (proteção contra enumeração)
   if (data.user && data.user.identities?.length === 0) return { error: "Este e-mail já possui conta." };
+  // Aviso ao dono da plataforma (depois da resposta, sem atrasar o cadastro)
+  after(() => sendSignupAlert(p.data.name, origin));
   if (!data.session) return { ok: true, message: "Conta criada! Enviamos um link de confirmação para o seu e-mail. Ao clicar nele, você entra direto na Innovai." };
   redirect("/onboarding");
 }
