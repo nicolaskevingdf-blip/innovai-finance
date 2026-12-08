@@ -28,6 +28,7 @@ export function navFor(kind: string, base: string) {
         { href: `${base}/relatorios`, label: "Relatórios", icon: "chart" },
         { href: `${base}/usuarios`, label: "Compartilhar", icon: "users" },
         { href: `${base}/configuracoes`, label: "Configurações", icon: "settings" },
+        { href: `${base}/como-usar`, label: "Como usar", icon: "play" },
       ]
     : [
         { href: `${base}/contas-do-mes`, label: "Contas do mês", icon: "calendar" },
@@ -41,6 +42,7 @@ export function navFor(kind: string, base: string) {
         { href: `${base}/metas`, label: "Metas", icon: "flag" },
         { href: `${base}/usuarios`, label: "Usuários", icon: "user-cog" },
         { href: `${base}/configuracoes`, label: "Configurações", icon: "settings" },
+        { href: `${base}/como-usar`, label: "Como usar", icon: "play" },
       ];
   return { primary, secondary };
 }
