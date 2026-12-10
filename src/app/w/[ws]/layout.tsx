@@ -43,7 +43,7 @@ export default async function WorkspaceLayout({ children, params }: { children: 
       <div className="min-w-0 flex-1">
         <MobileHeader base={ctx.base} secondary={secondary} items={items} current={ws} email={ctx.email} />
         {/* pb: espaço para a barra inferior + botão flutuante + área segura do iPhone */}
-        <main className="mx-auto w-full max-w-6xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-10 lg:pb-16 lg:pt-9">
+        <main id="conteudo" className="mx-auto w-full max-w-6xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-10 lg:pb-16 lg:pt-9">
           {planMsg && (
             <Link href={`${ctx.base}/plano`} className={`no-print mb-4 flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-[13.5px] ${planMsg.tone === "warn" ? "border-warn/30 bg-warn-soft text-warn" : "border-info/30 bg-info-soft text-info"}`}>
               <span>{planMsg.text}</span><span className="shrink-0 font-semibold underline-offset-2 hover:underline">Ver planos</span>

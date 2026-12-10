@@ -17,7 +17,7 @@
   /* Texto */
   --color-fg: #ffffff;          /* Branco oficial */
   --color-muted: #a3a3a3;
-  --color-faint: #6b6b6b;
+  --color-faint: #8a8a8a;    /* contraste mínimo 4,5:1 sobre cartões e campos (WCAG AA) */
   /* Marca */
   --color-lime: #a6ff00;        /* Verde-limão oficial */
   --color-lime-strong: #95e600;

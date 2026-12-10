@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { fail, formObject, type ActionState } from "./_util";
 import { safeNext } from "@/lib/safe-next";
+import { recordAccess } from "@/lib/access-log";
 
 /** Endereço público do app para links de e-mail. Prefira NEXT_PUBLIC_SITE_URL (não depende do cabeçalho da requisição). */
 async function siteUrl() {
@@ -38,6 +39,7 @@ export async function signIn(_: ActionState, fd: FormData): Promise<ActionState>
     if (error.status === 429) return { error: "Muitas tentativas. Aguarde alguns minutos e tente novamente." };
     return { error: "E-mail ou senha incorretos." };
   }
+  await recordAccess(sb, "login");
   redirect(safeNext(f.next));
 }
 
@@ -46,7 +48,7 @@ export async function signUp(_: ActionState, fd: FormData): Promise<ActionState>
     name: z.string().trim().min(2, "Informe seu nome").max(80),
     email: z.string().email("E-mail inválido"),
     password: passwordRule,
-    terms: z.literal("on", { message: "Aceite os termos e a política de privacidade" }),
+    terms: z.literal("on", { message: "Confirme que tem 18 anos ou mais e aceite os termos e a política de privacidade" }),
   }).safeParse(formObject(fd));
   if (!p.success) return fail(p.error);
   const sb = await createClient();
@@ -60,6 +62,7 @@ export async function signUp(_: ActionState, fd: FormData): Promise<ActionState>
   }
   // Supabase devolve usuário sem identidades quando o e-mail já existe (proteção contra enumeração)
   if (data.user && data.user.identities?.length === 0) return { error: "Este e-mail já possui conta." };
+  if (data.session) await recordAccess(sb, "login");
   if (!data.session) return { ok: true, message: "Conta criada! Enviamos um link de confirmação para o seu e-mail. Ao clicar nele, você entra direto na Innovai." };
   redirect("/onboarding");
 }

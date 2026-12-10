@@ -2,6 +2,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { Check } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { SiteFooter } from "@/components/legal";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/data/workspace";
 import { PLAN_HIGHLIGHTS, brl, priceFor, type PlanPrice } from "@/lib/plans";
@@ -24,7 +25,7 @@ export default async function PrecosPage() {
     { title: "Para a sua empresa", text: "Caixa, contas a pagar e a receber, separado das contas pessoais.", items: plans.filter((p) => p.audience === "business") },
   ];
   return (
-    <main className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
+    <main id="conteudo" className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
       <header className="flex h-20 items-center justify-between">
         <Link href="/"><Logo size="sm" /></Link>
         <nav className="flex items-center gap-2">
@@ -48,7 +49,7 @@ export default async function PrecosPage() {
               const highlight = p.code === "personal_premium" || p.code === "business_pro";
               return (
                 <div key={p.code} className={clsx("card flex flex-col p-6", highlight && "border-lime/50")}>
-                  <div className="flex items-center justify-between gap-2"><h3 className="text-[18px] font-semibold">{p.name}</h3>{highlight && <span className="rounded-md bg-lime-soft px-2 py-0.5 text-[12px] font-medium text-lime">Mais escolhido</span>}</div>
+                  <div className="flex items-center justify-between gap-2"><h3 className="text-[18px] font-semibold">{p.name}</h3>{highlight && <span className="rounded-md bg-lime-soft px-2 py-0.5 text-[12px] font-medium text-lime">Recomendado</span>}</div>
                   <p className="text-[13.5px] text-muted">{p.tagline}</p>
                   {isFree ? <div className="num mt-4 text-[32px] font-semibold">R$ 0</div> : (
                     <>
@@ -70,7 +71,8 @@ export default async function PrecosPage() {
         <div className="card p-5"><b className="text-fg">Seus dados ficam com você</b><p className="mt-1">Se o plano vencer, nada é apagado: o app volta ao plano grátis até você renovar.</p></div>
         <div className="card p-5"><b className="text-fg">7 dias para desistir</b><p className="mt-1">Não gostou? Peça o reembolso em até 7 dias após o pagamento.</p></div>
       </section>
-      <p className="mt-8 text-[12.5px] text-faint">Valores em reais. Consulte os <Link href="/termos" className="underline">Termos de uso</Link>.</p>
+      <p className="mt-8 text-[12.5px] text-faint">Valores em reais. Consulte os <Link href="/termos" className="underline">Termos de uso</Link> e a <Link href="/reembolso" className="underline">política de reembolso</Link>.</p>
+      <div className="mt-10"><SiteFooter /></div>
     </main>
   );
 }

@@ -90,7 +90,7 @@ export function Wizard({ initialKind, fullName, first, hasPersonal }: { initialK
       <Hidden show={step === 2 && kind === "personal"}>
         <h2 className="text-2xl font-semibold tracking-tight">Sua renda</h2>
         <p className="-mt-3 text-muted">Ajuda a montar seu planejamento. Pode pular.</p>
-        <label className="block"><span className="label">Renda mensal aproximada</span><MoneyInput name="income" /></label>
+        <label className="block"><span className="label">Renda mensal aproximada <span className="font-normal text-faint">(opcional)</span></span><MoneyInput name="income" /></label>
         <label className="block"><span className="label">Tipo de renda</span>
           <select name="income_type" className="input" defaultValue=""><option value="">Prefiro não informar</option><option value="clt">Salário fixo (CLT)</option><option value="autonomo">Autônomo / variável</option><option value="empresario">Empresário</option><option value="aposentado">Aposentadoria</option><option value="misto">Mais de uma fonte</option></select>
         </label>

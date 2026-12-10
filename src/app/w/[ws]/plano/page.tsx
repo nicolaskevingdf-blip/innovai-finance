@@ -132,7 +132,7 @@ export default async function PlanoPage({ params, searchParams }: { params: Prom
           </ul>
         </Card>
       )}
-      <p className="text-[12.5px] text-faint">Pagamentos processados pelo Mercado Pago. Você pode desistir em até 7 dias após o pagamento e receber o valor de volta (Código de Defesa do Consumidor, art. 49): fale com a gente pelo e-mail de suporte informado nos Termos.</p>
+      <p className="text-[12.5px] text-faint">Pagamentos processados pelo Mercado Pago. Você pode desistir em até 7 dias após o pagamento e receber o valor de volta (Código de Defesa do Consumidor, art. 49): veja a <a href="/reembolso" className="underline">política de reembolso</a>.</p>
     </div>
   );
 }

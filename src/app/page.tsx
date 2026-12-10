@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, Brain, Building2, LineChart, ShieldCheck, Wallet } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { SiteFooter } from "@/components/legal";
 import { getUser } from "@/lib/data/workspace";
 
 export default async function Landing() {
@@ -12,7 +13,7 @@ export default async function Landing() {
     { icon: Brain, title: "Inteligência Innovai", text: "Lançamentos por texto ou voz, perguntas em linguagem natural e alertas calculados com seus dados reais." },
   ];
   return (
-    <main className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 sm:px-8">
+    <main id="conteudo" className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 sm:px-8">
       <header className="flex h-20 items-center justify-between">
         <Logo size="sm" />
         <nav className="flex items-center gap-2">
@@ -44,11 +45,7 @@ export default async function Landing() {
           <span>LGPD: exporte ou exclua seus dados quando quiser</span>
         </div>
       </section>
-      <footer className="flex flex-wrap gap-4 border-t border-line py-6 text-[13px] text-faint">
-        <span>© {new Date().getFullYear()} Innovai · Tecnologia que facilita o seu negócio.</span>
-        <Link href="/privacidade" className="hover:text-fg">Privacidade</Link>
-        <Link href="/termos" className="hover:text-fg">Termos</Link>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

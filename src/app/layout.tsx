@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat } from "next/font/google";
 import "./globals.css";
 import { SWRegister } from "@/components/sw-register";
+import { CookieNotice } from "@/components/cookie-notice";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], weight: ["500", "600", "700", "800"], display: "swap" });
@@ -19,7 +20,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR">
       <body className={`${inter.variable} ${montserrat.variable} min-h-dvh`}>
+        <a href="#conteudo" className="sr-only z-[100] rounded-lg bg-lime px-4 py-2 font-semibold text-lime-ink focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Pular para o conteúdo</a>
         {children}
+        <CookieNotice />
         <SWRegister />
       </body>
     </html>

@@ -26,10 +26,21 @@ export async function deleteAccount(_: ActionState, fd: FormData): Promise<Actio
   const f = formObject(fd);
   if (f.confirm !== "EXCLUIR") return { error: "Digite EXCLUIR para confirmar." };
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceKey) return { error: "A exclusão automática ainda não está habilitada neste servidor. Solicite a exclusão ao suporte; seus dados podem ser exportados agora." };
   const sb = await createClient();
   const { data: u } = await sb.auth.getUser();
   if (!u.user) redirect("/entrar");
+  if (!serviceKey) {
+    // Sem chave de administrador: apaga os arquivos com a própria sessão e o restante pela função do banco.
+    const { data: own } = await sb.from("workspace_members").select("workspace_id").eq("user_id", u.user.id).eq("role", "owner");
+    for (const w of own ?? []) {
+      const { data: files } = await sb.storage.from("documents").list(w.workspace_id, { limit: 1000 });
+      if (files?.length) await sb.storage.from("documents").remove(files.map((x) => `${w.workspace_id}/${x.name}`));
+    }
+    const { error } = await sb.rpc("delete_my_account");
+    if (error) return { error: error.code === "P0001" ? error.message : "Não foi possível concluir a exclusão. Tente novamente." };
+    await sb.auth.signOut();
+    redirect("/?conta=excluida");
+  }
   const { data: owned } = await sb.from("workspace_members").select("workspace_id").eq("user_id", u.user.id).eq("role", "owner");
   for (const w of owned ?? []) await sb.from("workspaces").delete().eq("id", w.workspace_id);
   await sb.from("workspace_members").delete().eq("user_id", u.user.id);

@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { logEvent } from "@/lib/log";
+import { recordAccess } from "@/lib/access-log";
 
 /**
  * Destino dos links enviados por e-mail (confirmação de cadastro, redefinição de senha,
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
   if (tokenHash && type && TYPES.includes(type)) {
     const sb = await createClient();
     const { error } = await sb.auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error) return NextResponse.redirect(new URL(next, url.origin));
+    if (!error) { await recordAccess(sb, "email_link"); return NextResponse.redirect(new URL(next, url.origin)); }
     logEvent("warn", "auth.confirm_failed", { type, error: error.code ?? error.name });
   }
   return NextResponse.redirect(new URL("/entrar?erro=link", url.origin));
