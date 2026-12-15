@@ -28,6 +28,7 @@ export function navFor(kind: string, base: string) {
         { href: `${base}/relatorios`, label: "Relatórios", icon: "chart" },
         { href: `${base}/usuarios`, label: "Compartilhar", icon: "users" },
         { href: `${base}/plano`, label: "Meu plano", icon: "crown" },
+        { href: `${base}/indicacoes`, label: "Indicar amigos", icon: "gift" },
         { href: `${base}/configuracoes`, label: "Configurações", icon: "settings" },
         { href: `${base}/como-usar`, label: "Como usar", icon: "play" },
       ]
@@ -43,6 +44,7 @@ export function navFor(kind: string, base: string) {
         { href: `${base}/metas`, label: "Metas", icon: "flag" },
         { href: `${base}/usuarios`, label: "Usuários", icon: "user-cog" },
         { href: `${base}/plano`, label: "Meu plano", icon: "crown" },
+        { href: `${base}/indicacoes`, label: "Indicar amigos", icon: "gift" },
         { href: `${base}/configuracoes`, label: "Configurações", icon: "settings" },
         { href: `${base}/como-usar`, label: "Como usar", icon: "play" },
       ];

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { REF_COOKIE, REF_MAX_AGE, normalizeRefCode } from "@/lib/referral-code";
 
 const PUBLIC = ["/", "/entrar", "/cadastro", "/recuperar-senha", "/auth", "/privacidade", "/termos", "/convite", "/manifest.webmanifest", "/offline", "/api/health", "/api/client-error", "/precos", "/api/pagamentos", "/cookies", "/reembolso"];
 
@@ -27,6 +28,9 @@ export async function middleware(request: NextRequest) {
     to.searchParams.set("next", path);
     return NextResponse.redirect(to);
   }
+  // link de indicação (?ref=CÓDIGO): guarda o código para vincular no cadastro
+  const ref = !data.user ? normalizeRefCode(request.nextUrl.searchParams.get("ref")) : null;
+  if (ref) response.cookies.set(REF_COOKIE, ref, { maxAge: REF_MAX_AGE, httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", path: "/" });
   // cabeçalhos de segurança
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");

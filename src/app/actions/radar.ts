@@ -172,3 +172,15 @@ export async function importResearch(): Promise<ActionState> {
     return { ok: true, message: `Pesquisa de ${R.researched_at.split("-").reverse().join("/")} importada: ${comps.length} concorrentes, ${feats.length} funcionalidades, ${support.length} evidências, ${sources.length} fontes novas.` };
   } catch (e) { return fail(e); }
 }
+
+/** Define (ou remove, se vazio) o percentual de comissão de um parceiro de indicação. */
+export async function setReferralCommission(fd: FormData): Promise<void> {
+  const { sb } = await requireRadarAdmin();
+  const p = z.object({ user: z.string().uuid(), pct: z.string().trim().max(6) }).safeParse(formObject(fd));
+  if (!p.success) return;
+  const raw = p.data.pct.replace(",", ".");
+  const pct = raw === "" ? null : Number(raw);
+  if (pct !== null && (!Number.isFinite(pct) || pct < 0 || pct > 100)) return;
+  await sb.rpc("admin_set_referral_commission", { p_user: p.data.user, p_pct: pct });
+  revalidatePath("/radar/indicacoes");
+}

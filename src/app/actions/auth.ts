@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fail, formObject, type ActionState } from "./_util";
 import { safeNext } from "@/lib/safe-next";
 import { recordAccess } from "@/lib/access-log";
+import { readRefCookie } from "@/lib/referral";
 
 /** Endereço público do app para links de e-mail. Prefira NEXT_PUBLIC_SITE_URL (não depende do cabeçalho da requisição). */
 async function siteUrl() {
@@ -53,7 +54,8 @@ export async function signUp(_: ActionState, fd: FormData): Promise<ActionState>
   if (!p.success) return fail(p.error);
   const sb = await createClient();
   const origin = await siteUrl();
-  const { data, error } = await sb.auth.signUp({ email: p.data.email, password: p.data.password, options: { data: { full_name: p.data.name }, emailRedirectTo: `${origin}/auth/callback?next=/onboarding` } });
+  const ref = await readRefCookie();
+  const { data, error } = await sb.auth.signUp({ email: p.data.email, password: p.data.password, options: { data: { full_name: p.data.name, ...(ref ? { ref } : {}) }, emailRedirectTo: `${origin}/auth/callback?next=/onboarding` } });
   if (error) {
     if (/registered/i.test(error.message)) return { error: "Este e-mail já possui conta." };
     if (error.status === 429 || /rate limit/i.test(error.message)) return { error: "Muitos cadastros neste momento. Aguarde alguns minutos e tente novamente." };

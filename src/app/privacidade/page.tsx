@@ -18,6 +18,7 @@ export default function Page() {
         <li><b className="text-fg">Dados que você registra:</b> contas, lançamentos, cartões, metas, dívidas, contatos, categorias e documentos ou fotos de notas que você enviar.</li>
         <li><b className="text-fg">Respostas opcionais do início:</b> como faixa de renda e objetivos. Você pode responder “prefiro não informar”.</li>
         <li><b className="text-fg">Pagamento:</b> plano, valor, situação e forma do pagamento. Os dados do cartão ou do Pix ficam com o Mercado Pago; nós não os recebemos.</li>
+        <li><b className="text-fg">Indicação:</b> se você criou a conta pelo link de alguém, guardamos quem indicou. Quem indicou vê apenas o seu primeiro nome, o mês do cadastro e se você é assinante, nunca o seu e-mail nem os seus dados financeiros. Se a pessoa for parceira comissionada da Innovai, ela também vê o total da comissão, calculada sobre a soma das assinaturas de todos os seus indicados.</li>
         <li><b className="text-fg">Registros de acesso:</b> endereço IP e data e hora de cada entrada, exigidos pelo Marco Civil da Internet.</li>
       </ul>
       <p>Não coletamos CPF de usuários, localização, contatos do celular nem dados para publicidade.</p>
@@ -26,6 +27,7 @@ export default function Page() {
       <ul>
         <li>Prestar o serviço que você contratou (calcular saldos, relatórios, projeções, ler notas): <em>execução de contrato</em> (art. 7º, V).</li>
         <li>Cobrar e emitir comprovantes do plano: <em>execução de contrato</em> e <em>obrigações legais</em>.</li>
+        <li>Registrar indicações e calcular a comissão de parceiros: <em>legítimo interesse</em> (art. 7º, IX), mostrando a quem indicou só o mínimo descrito acima.</li>
         <li>Guardar registros de acesso por 6 meses: <em>cumprimento de obrigação legal</em> (Marco Civil, art. 15).</li>
         <li>Segurança, prevenção a fraudes e mensagens sobre a sua conta (confirmação de e-mail, senha, vencimento do plano): <em>legítimo interesse</em> e <em>execução de contrato</em>.</li>
       </ul>
@@ -57,7 +59,7 @@ export default function Page() {
       <p>Conexões criptografadas (HTTPS), senhas protegidas, documentos em armazenamento privado e isolamento de cada ambiente no banco de dados: pessoas de um ambiente não acessam dados de outro sem convite. Em caso de incidente de segurança relevante, avisaremos você e a ANPD.</p>
 
       <h2>Cookies</h2>
-      <p>Usamos apenas cookies essenciais para manter você conectado. Veja a <Link href="/cookies" className="text-fg underline">política de cookies</Link>.</p>
+      <p>Usamos apenas cookies próprios: o de login e, se você chegou por um link de indicação, o que guarda quem indicou. Veja a <Link href="/cookies" className="text-fg underline">política de cookies</Link>.</p>
 
       <h2>Idade mínima</h2>
       <p>O Innovai Finance é destinado a maiores de 18 anos.</p>
