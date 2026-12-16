@@ -54,7 +54,7 @@ Asaas ── webhook ──► /api/webhooks/asaas
 
 | Evento Asaas (conferir nomes) | Efeito |
 |---|---|
-| Assinatura criada | `trialing` até `trial_ends_at` (sugestão: 14 dias, sem cartão) |
+| Assinatura criada | `trialing` até `trial_ends_at` (7 dias, sem cartão) |
 | `PAYMENT_CONFIRMED` / `PAYMENT_RECEIVED` | `active`, `current_period_end` = próximo vencimento |
 | `PAYMENT_OVERDUE` | `past_due`, `grace_until` = vencimento + 7 dias. App mostra aviso e link de pagamento |
 | Após `grace_until` sem pagamento | **somente leitura**: o usuário vê e exporta tudo, mas não cria lançamentos. **Nunca apagamos dados por inadimplência** |
@@ -88,6 +88,6 @@ Asaas ── webhook ──► /api/webhooks/asaas
 ## 6. Decisões que dependem de você
 
 - Preços de cada plano e se haverá plano anual com desconto.
-- Duração do teste grátis (sugestão: 14 dias, sem cartão).
+- Duração do teste grátis (7 dias, sem cartão).
 - Carência de inadimplência (sugestão: 7 dias) e política de reembolso (o CDC garante arrependimento em 7 dias para compras online).
 - CNPJ/conta Asaas e atualização dos Termos de Uso com as regras de cobrança e cancelamento.

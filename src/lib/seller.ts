@@ -5,4 +5,4 @@ export const SELLER = {
   email: process.env.SUPPORT_EMAIL?.trim() || null,
   address: process.env.SELLER_ADDRESS?.trim() || null,
 };
-export const LEGAL_UPDATED = "15/12/2026";
+export const LEGAL_UPDATED = "16/12/2026";

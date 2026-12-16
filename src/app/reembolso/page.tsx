@@ -20,7 +20,7 @@ export default function Page() {
         <li><b className="text-fg">Pix:</b> devolvido para a mesma conta de origem, em geral no mesmo dia em que aprovamos o pedido.</li>
         <li><b className="text-fg">Cartão de crédito:</b> estornado pelo Mercado Pago; aparece na fatura atual ou na seguinte, conforme o banco emissor.</li>
       </ul>
-      <p>Com o reembolso, o período correspondente ao pagamento é cancelado e o ambiente volta ao plano anterior (ou ao grátis). Nenhum dado é apagado.</p>
+      <p>Com o reembolso, o período correspondente ao pagamento é cancelado na hora, sem a tolerância de 3 dias, e o ambiente volta ao plano anterior (ou ao grátis). Nenhum dado é apagado.</p>
 
       <h2>Depois de 7 dias</h2>
       <p>O período já pago continua valendo até o fim e não há renovação automática: você não será cobrado de novo sem pagar por conta própria. Em caso de cobrança indevida ou falha do serviço que impeça o uso, analisamos o reembolso proporcional em qualquer momento.</p>

@@ -27,7 +27,7 @@ export default async function IndicacoesPage({ params }: { params: Promise<{ ws:
   if (error || !data) return <><PageHeader title="Indicar amigos" /><Notice tone="warn">Não foi possível carregar suas indicações agora. Tente novamente.</Notice></>;
   const r = data as R;
   const link = referralLink(await site(), r.code);
-  const msg = `Estou usando o Innovai Finance para organizar as finanças. Cria a tua conta por este link e testa 14 dias grátis: ${link}`;
+  const msg = `Estou usando o Innovai Finance para organizar as finanças. Cria a tua conta por este link e testa 7 dias grátis: ${link}`;
   const pct = r.commission_pct == null ? null : Number(r.commission_pct);
   const paid = cents(r.paid_total ?? 0);
   const commission = pct == null ? null : Math.round(paid * pct / 100);

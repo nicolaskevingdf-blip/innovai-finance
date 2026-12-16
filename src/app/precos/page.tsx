@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/data/workspace";
 import { PLAN_HIGHLIGHTS, brl, priceFor, type PlanPrice } from "@/lib/plans";
 
-export const metadata = { title: "Preços", description: "Planos do Innovai Finance para você e para a sua empresa. 14 dias grátis, Pix ou cartão, sem reajuste surpresa." };
+export const metadata = { title: "Preços", description: "Planos do Innovai Finance para você e para a sua empresa. 7 dias grátis, Pix ou cartão, sem reajuste surpresa." };
 export const revalidate = 300;
 
 export default async function PrecosPage() {
@@ -35,7 +35,7 @@ export default async function PrecosPage() {
       <section className="py-8 sm:py-12">
         <div className="eyebrow mb-3 !text-lime">Preços</div>
         <h1 className="max-w-3xl text-[32px] font-extrabold leading-[1.1] sm:text-[48px]">Simples, com IA e <span className="text-lime">sem reajuste surpresa</span>.</h1>
-        <p className="mt-4 max-w-2xl text-[16px] text-muted">Teste tudo por 14 dias, sem cartão. Depois, pague por mês ou por ano, com Pix ou cartão. Sem renovação automática: você renova quando quiser.</p>
+        <p className="mt-4 max-w-2xl text-[16px] text-muted">Teste tudo por 7 dias, sem cartão. Depois, pague por mês ou por ano, com Pix ou cartão. Sem renovação automática: você renova quando quiser.</p>
         {founder && <div className="mt-5 inline-flex rounded-xl border border-lime/40 bg-lime-soft px-4 py-2.5 text-[14px] text-lime"><b>Plano Fundador:</b>&nbsp;preço especial travado enquanto você mantiver o plano. Restam {Number(seats)} vagas.</div>}
       </section>
       {groups.map((g) => (
@@ -59,7 +59,7 @@ export default async function PrecosPage() {
                     </>
                   )}
                   <ul className="mt-4 flex-1 space-y-2 text-[14px]">{(PLAN_HIGHLIGHTS[p.code] ?? []).map((h) => <li key={h} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-lime" />{h}</li>)}</ul>
-                  <Link href={cta} className={clsx("mt-6", highlight ? "btn-primary" : "btn-secondary")}>{isFree ? "Começar grátis" : "Testar 14 dias grátis"}</Link>
+                  <Link href={cta} className={clsx("mt-6", highlight ? "btn-primary" : "btn-secondary")}>{isFree ? "Começar grátis" : "Testar 7 dias grátis"}</Link>
                 </div>
               );
             })}

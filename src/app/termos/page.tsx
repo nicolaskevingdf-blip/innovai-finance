@@ -27,7 +27,7 @@ export default function Page() {
       </ul>
 
       <h2>Planos e pagamentos</h2>
-      <p>Novos ambientes têm 14 dias de teste com os recursos do plano pago, sem cobrança e sem cartão. Depois, você pode continuar no plano grátis ou pagar por 1 mês ou 1 ano, com Pix ou cartão, pelo Mercado Pago. Os preços vigentes estão em <Link href="/precos" className="text-fg underline">Preços</Link>.</p>
+      <p>Novos ambientes têm 7 dias de teste com os recursos do plano pago, sem cobrança e sem cartão. Depois, você pode continuar no plano grátis ou pagar por 1 mês ou 1 ano, com Pix ou cartão, pelo Mercado Pago. Os preços vigentes estão em <Link href="/precos" className="text-fg underline">Preços</Link>.</p>
       <p>Não há renovação automática: ao fim do período pago (com 3 dias de tolerância), o ambiente volta ao plano grátis até ser renovado. Nenhum dado é apagado por falta de pagamento.</p>
       <p>O preço do Plano Fundador fica garantido enquanto o ambiente mantiver o plano pago. Reajustes serão avisados com antecedência e só valem para períodos pagos depois do aviso.</p>
 
