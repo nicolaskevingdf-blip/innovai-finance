@@ -1,0 +1,22 @@
+{
+  "name": "innovai-prelancamento-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:vertical": "remotion render src/index.ts PreLancamentoVertical out/innovai-prelancamento-vertical.mp4",
+    "render:horizontal": "remotion render src/index.ts PreLancamentoHorizontal out/innovai-prelancamento-horizontal.mp4",
+    "capa": "remotion still src/index.ts Capa out/capa.png",
+    "render": "npm run render:vertical && npm run render:horizontal && npm run capa"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.545",
+    "@remotion/google-fonts": "^4.0.545",
+    "@remotion/media": "^4.0.545",
+    "@types/react": "^19.2.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "remotion": "^4.0.545",
+    "typescript": "^5.9.3"
+  }
+}
