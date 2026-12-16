@@ -29,7 +29,7 @@ export const Assistente: React.FC = () => {
   const cam = cameraAt(frame, [
     { f: 0, s: 1.2, fx: 0.5, fy: 0.42 },
     { f: aIn, s: 1.45, fx: 0.5, fy: 0.36 },
-    { f: s(6), s: 1.6, fx: 0.48, fy: 0.42 },
+    { f: s(5.5), s: 1.6, fx: 0.48, fy: 0.42 },
   ]);
   return (
     <AbsoluteFill>

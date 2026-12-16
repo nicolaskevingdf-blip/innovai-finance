@@ -1,13 +1,13 @@
-"""Compõe a trilha original do vídeo (42 s, 120 BPM) e salva em public/music.mp3.
+"""Compõe a trilha original do vídeo (120 BPM, duração = soma das cenas) e salva em public/music.mp3.
 
 Tudo é sintetizado aqui (sem samples de terceiros), então não há questão de direitos.
 Uso: python3 scripts/compor-musica.py   (precisa de numpy, scipy e ffmpeg)
 
 A estrutura acompanha as cenas de src/config.ts:
-  0–3 s   gancho: pad + subida (riser)
-  3 s     impacto, entra a batida
-  3–34 s  batida, baixo, pad e arpejo (arpejo some 9–17 s para respirar)
-  34–42 s fechamento: batida sai, fica pad + arpejo, acorde final
+  gancho      pad + subida (riser)
+  saldo       impacto, entra a batida
+  até empresa batida, baixo, pad e arpejo (arpejo some no lançamento para respirar)
+  fechamento  batida sai, fica pad + arpejo, acorde final
 """
 import subprocess
 import sys
@@ -17,7 +17,13 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 SR = 44100
-DUR = 42.0
+# Duração de cada cena (mesma ordem e valores de src/config.ts). Se mudar lá, mude aqui.
+CENAS = [4.5, 5.5, 8, 5.5, 5, 6, 10.5]
+INICIO = [sum(CENAS[:i]) for i in range(len(CENAS))]
+DUR = sum(CENAS)
+DROP = INICIO[1]        # entra a batida (cena do saldo)
+FIM_BATIDA = INICIO[6]  # começa o fechamento
+SEM_ARPEJO = (INICIO[2], INICIO[3])  # cena do lançamento
 BPM = 120
 BEAT = 60 / BPM
 N = int(SR * DUR)
@@ -78,13 +84,13 @@ sn = bp(rng.standard_normal(len(t)), 900, 6000) * np.exp(-t * 18) + 0.4 * np.sin
 t = t_arr(0.06)
 hh = hp(rng.standard_normal(len(t)), 8000) * np.exp(-t * 70)
 
-beat_times = np.arange(3.0, 34.0 - 1e-9, BEAT)
+beat_times = np.arange(DROP, FIM_BATIDA - 1e-9, BEAT)
 for i, b in enumerate(beat_times):
     add(kick, k, b)
     if i % 2 == 1:
         add(snare, sn, b)
     add(hats, hh * 0.6, b + BEAT / 2)
-    if b >= 9:  # semicolcheias leves a partir da 2ª cena
+    if b >= INICIO[2]:  # semicolcheias leves a partir da 2ª cena
         add(hats, hh * 0.25, b + BEAT / 4)
         add(hats, hh * 0.25, b + 3 * BEAT / 4)
 
@@ -112,13 +118,13 @@ for s in np.arange(0, DUR, bar):
     for n in CHORDS[chord_at(s)]:
         for det in (-0.12, 0.0, 0.12):
             sig += saw(midi(n + 12) * 2 ** (det / 12), t)
-    sig = lp(sig, 1800 if 3 <= s < 34 else 1100) / 9
+    sig = lp(sig, 1800 if DROP <= s < FIM_BATIDA else 1100) / 9
     a = np.minimum(1, t / 0.25) * np.minimum(1, np.maximum(0, (bar + 0.4 - t) / 0.4))
     add(pad, sig * a, s)
 
 # --- Arpejo (semicolcheias) ---
 for st in np.arange(0, DUR - 0.5, BEAT / 4):
-    if 9 <= st < 17 or st >= 41:
+    if SEM_ARPEJO[0] <= st < SEM_ARPEJO[1] or st >= DUR - 1:
         continue
     ch = CHORDS[chord_at(st)]
     step = int(round(st / (BEAT / 4)))
@@ -126,22 +132,22 @@ for st in np.arange(0, DUR - 0.5, BEAT / 4):
     t = t_arr(0.22)
     f = midi(n)
     note = (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * 2 * f * t)) * np.exp(-t * 16)
-    gain = 0.18 if st < 3 else (0.12 if st >= 34 else 0.22)
+    gain = 0.18 if st < DROP else (0.12 if st >= FIM_BATIDA else 0.22)
     add(arp, note * gain, st)
 
 # --- Efeitos: subida até 3 s, impactos nas viradas, acorde final ---
 t = t_arr(1.6)
 riser = lp(hp(rng.standard_normal(len(t)), 300), 6000) * (t / 1.6) ** 2
-add(fx, riser * 0.35, 1.4)
+add(fx, riser * 0.35, DROP - 1.6)
 
 t = t_arr(1.8)
 impact = (np.sin(2 * np.pi * np.cumsum(40 + 80 * np.exp(-t * 10)) / SR) * np.exp(-t * 3)
           + lp(rng.standard_normal(len(t)), 2500) * np.exp(-t * 6) * 0.5)
-for at in (3.0, 34.0):
+for at in (DROP, FIM_BATIDA):
     add(fx, impact * 0.8, at)
 t = t_arr(0.5)
 swish = bp(rng.standard_normal(len(t)), 1500, 7000) * np.sin(np.pi * t / 0.5) ** 2
-for at in (8.75, 16.75, 22.75, 27.75):  # leve "whoosh" antes de cada troca de cena
+for at in [x - 0.25 for x in INICIO[2:6]]:  # leve "whoosh" antes de cada troca de cena
     add(fx, swish * 0.12, at)
 
 t = t_arr(6.0)
@@ -149,10 +155,10 @@ final = np.zeros(len(t))
 for n in (45, 57, 60, 64, 69):
     final += np.sin(2 * np.pi * midi(n) * t) + 0.25 * saw(midi(n), t)
 final = lp(final, 1500) / 6 * np.minimum(1, t / 0.05) * np.exp(-t * 0.6)
-add(fx, final * 0.6, 36.0)
+add(fx, final * 0.6, FIM_BATIDA + 2.0)
 
 mix = (kick * 0.9 + snare * 0.35 + hats * 0.18 + bass * 0.32 * duck
-       + pad * 0.5 * np.where(np.arange(N) / SR < 34, duck, 1) + arp + fx)
+       + pad * 0.5 * np.where(np.arange(N) / SR < FIM_BATIDA, duck, 1) + arp + fx)
 
 # Estéreo simples: pad e arpejo levemente abertos
 L = mix + 0.08 * np.roll(pad + arp, int(0.011 * SR))

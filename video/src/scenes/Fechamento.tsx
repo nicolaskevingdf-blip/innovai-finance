@@ -15,8 +15,9 @@ export const Fechamento: React.FC = () => {
   const L = useLayout();
   const { tagline, cta } = SCENES.fechamento;
   const s = (x: number) => Math.round(x * fps);
-  const move = interpolate(frame, [s(3.0), s(3.6)], [0, 1], { ...clamp, easing: Easing.bezier(0.45, 0, 0.2, 1) });
   const ctaFrom = (i: number) => s(cta[i].at);
+  const ctaFrom0 = ctaFrom(0);
+  const move = interpolate(frame, [ctaFrom0 - s(0.8), ctaFrom0 - s(0.2)], [0, 1], { ...clamp, easing: Easing.bezier(0.45, 0, 0.2, 1) });
   const item = (i: number) => ({
     opacity: interpolate(frame, [ctaFrom(i), ctaFrom(i) + 8], [0, 1], clamp),
     translate: interpolate(frame, [ctaFrom(i), ctaFrom(i) + 14], ["0px 26px", "0px 0px"], { ...clamp, easing: Easing.spring({ damping: 200 }) }),

@@ -19,11 +19,12 @@ export type Caption = { at: number; text: string };
 
 export const SCENES = {
   gancho: {
-    duration: 3,
+    duration: 4.5,
     lines: ["Seu banco mostra o saldo.", "Mas quanto você *PODE* *gastar?*"],
+    secondAt: 1.6, // segundo em que entra a 2ª linha
   },
   saldo: {
-    duration: 6,
+    duration: 5.5,
     captions: [
       { at: 0.4, text: "Saiba o que você *pode* *gastar,*" },
       { at: 3.0, text: "não só o que tem no banco." },
@@ -39,7 +40,7 @@ export const SCENES = {
     ] as Caption[],
   },
   assistente: {
-    duration: 6,
+    duration: 5.5,
     captions: [
       { at: 0.3, text: "Pergunte." },
       { at: 2.4, text: "A resposta vem dos *seus* *números.*" },
@@ -57,14 +58,14 @@ export const SCENES = {
     ] as Caption[],
   },
   fechamento: {
-    duration: 8,
+    duration: 10.5,
     tagline: "Seus números, com *clareza* para decidir.",
     cta: [
-      { at: 3.4, text: "Em breve." },
-      { at: 4.0, text: "Garanta o *Plano* *Fundador*" },
-      { at: 4.6, text: "preço especial para as 100 primeiras assinaturas" },
-      { at: 5.4, text: "7 dias grátis, sem cartão" },
-      { at: 6.0, text: "innovaifinance.com.br" },
+      { at: 3.8, text: "Em breve." },
+      { at: 4.5, text: "Garanta o *Plano* *Fundador*" },
+      { at: 5.3, text: "preço especial para as 100 primeiras assinaturas" },
+      { at: 6.3, text: "7 dias grátis, sem cartão" },
+      { at: 7.0, text: "innovaifinance.com.br" },
     ] as Caption[],
   },
 };

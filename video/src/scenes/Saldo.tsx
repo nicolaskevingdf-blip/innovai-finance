@@ -15,7 +15,7 @@ export const Saldo: React.FC = () => {
     { f: 0, s: 1, fx: 0.5, fy: 0.5 },
     { f: Math.round(0.6 * fps), s: 1, fx: 0.5, fy: 0.5 },
     { f: Math.round(2.4 * fps), s: 1.85, fx: 0.42, fy: 0.245 },
-    { f: Math.round(6 * fps), s: 1.95, fx: 0.42, fy: 0.25 },
+    { f: Math.round(5.5 * fps), s: 1.95, fx: 0.42, fy: 0.25 },
   ]);
   const ring = interpolate(frame, [2.2 * fps, 2.8 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
