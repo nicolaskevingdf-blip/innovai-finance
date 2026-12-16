@@ -15,12 +15,12 @@ export const Lancamento: React.FC = () => {
   const s = (x: number) => Math.round(x * fps);
   const text = SCENES.lancamento.typed;
 
-  const tapEscrever = s(0.9);
-  const showWrite = s(1.2);
-  const typeStart = s(1.5);
-  const typeEnd = s(4.0);
-  const showReview = s(4.5);
-  const tapLancar = s(6.5);
+  const tapEscrever = s(0.5);
+  const showWrite = s(0.8);
+  const typeStart = s(1.0);
+  const typeEnd = s(2.8);
+  const showReview = s(3.2);
+  const tapLancar = s(4.9);
 
   const typed = text.slice(0, Math.round(interpolate(frame, [typeStart, typeEnd], [0, text.length], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })));
   const caretOn = Math.floor(frame / 8) % 2 === 0 || frame < typeEnd;
@@ -31,8 +31,8 @@ export const Lancamento: React.FC = () => {
     { f: typeStart, s: 1.65, fx: 0.42, fy: 0.68 },
     { f: typeEnd, s: 1.7, fx: 0.48, fy: 0.68 },
     { f: showReview, s: 1.25, fx: 0.5, fy: 0.62 },
-    { f: s(5.8), s: 1.45, fx: 0.5, fy: 0.8 },
-    { f: s(8), s: 1.5, fx: 0.5, fy: 0.82 },
+    { f: s(4.3), s: 1.45, fx: 0.5, fy: 0.8 },
+    { f: s(6), s: 1.5, fx: 0.5, fy: 0.82 },
   ]);
   const press = interpolate(frame, [tapLancar - 2, tapLancar + 3, tapLancar + 9], [1, 0.95, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 

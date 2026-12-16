@@ -17,7 +17,7 @@ export const Capa: React.FC = () => (
     <AbsoluteFill style={{ alignItems: "center", paddingTop: 205 }}>
       <Logo from={-60} size={110} />
       <div style={{ marginTop: 56, fontFamily: body, fontSize: 36, fontWeight: 500, color: C.muted }}>Saldo disponível estimado</div>
-      <div style={{ fontFamily: display, fontWeight: 800, fontSize: 148, letterSpacing: "-0.035em", color: C.lime, lineHeight: 1.05 }}>R$ 11.202,21</div>
+      <div style={{ fontFamily: display, fontWeight: 800, fontSize: 148, letterSpacing: "-0.035em", color: C.lime, lineHeight: 1.05 }}>R$ 4.066,87</div>
       <div style={{ marginTop: 14, fontFamily: display, fontWeight: 700, fontSize: 50, color: C.white, letterSpacing: "-0.02em" }}>Quanto você pode gastar?</div>
     </AbsoluteFill>
   </AbsoluteFill>

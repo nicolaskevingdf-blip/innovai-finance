@@ -18,12 +18,12 @@ from scipy.signal import butter, sosfilt
 
 SR = 44100
 # Duração de cada cena (mesma ordem e valores de src/config.ts). Se mudar lá, mude aqui.
-CENAS = [4.5, 5.5, 8, 5.5, 5, 6, 10.5]
+CENAS = [4.5, 5.5, 6.5, 6, 5.5, 4.5, 5.5, 10]
 INICIO = [sum(CENAS[:i]) for i in range(len(CENAS))]
 DUR = sum(CENAS)
 DROP = INICIO[1]        # entra a batida (cena do saldo)
-FIM_BATIDA = INICIO[6]  # começa o fechamento
-SEM_ARPEJO = (INICIO[2], INICIO[3])  # cena do lançamento
+FIM_BATIDA = INICIO[-1]  # começa o fechamento
+SEM_ARPEJO = (INICIO[3], INICIO[4])  # cena do lançamento por texto
 BPM = 120
 BEAT = 60 / BPM
 N = int(SR * DUR)
@@ -147,7 +147,7 @@ for at in (DROP, FIM_BATIDA):
     add(fx, impact * 0.8, at)
 t = t_arr(0.5)
 swish = bp(rng.standard_normal(len(t)), 1500, 7000) * np.sin(np.pi * t / 0.5) ** 2
-for at in [x - 0.25 for x in INICIO[2:6]]:  # leve "whoosh" antes de cada troca de cena
+for at in [x - 0.25 for x in INICIO[2:-1]]:  # leve "whoosh" antes de cada troca de cena
     add(fx, swish * 0.12, at)
 
 t = t_arr(6.0)

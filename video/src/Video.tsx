@@ -4,6 +4,7 @@ import { Audio } from "@remotion/media";
 import { MUSIC, ORDER, SCENES, sec, TOTAL_FRAMES, type SceneKey } from "./config";
 import { Gancho } from "./scenes/Gancho";
 import { Saldo } from "./scenes/Saldo";
+import { Foto } from "./scenes/Foto";
 import { Lancamento } from "./scenes/Lancamento";
 import { Assistente } from "./scenes/Assistente";
 import { Cartao } from "./scenes/Cartao";
@@ -12,7 +13,7 @@ import { Fechamento } from "./scenes/Fechamento";
 import { C } from "./theme";
 
 const COMPONENTS: Record<SceneKey, React.FC> = {
-  gancho: Gancho, saldo: Saldo, lancamento: Lancamento, assistente: Assistente, cartao: Cartao, empresa: Empresa, fechamento: Fechamento,
+  gancho: Gancho, saldo: Saldo, foto: Foto, lancamento: Lancamento, assistente: Assistente, cartao: Cartao, empresa: Empresa, fechamento: Fechamento,
 };
 
 export type VideoProps = { hasMusic: boolean };

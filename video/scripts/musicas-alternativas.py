@@ -13,10 +13,10 @@ from pathlib import Path
 import numpy as np
 from scipy.signal import butter, sosfilt
 
-CENAS = [4.5, 5.5, 8, 5.5, 5, 6, 10.5]  # mesma ordem/valores de src/config.ts
+CENAS = [4.5, 5.5, 6.5, 6, 5.5, 4.5, 5.5, 10]  # mesma ordem/valores de src/config.ts
 INICIO = [sum(CENAS[:i]) for i in range(len(CENAS))]
 DUR = sum(CENAS)
-DROP, LANC, LANC_FIM, FECH = INICIO[1], INICIO[2], INICIO[3], INICIO[6]
+DROP, LANC, LANC_FIM, FECH = INICIO[1], INICIO[3], INICIO[4], INICIO[-1]
 SR = 44100
 N = int(SR * DUR)
 OUT = Path(__file__).resolve().parent.parent / "public" / "musicas"
@@ -211,7 +211,7 @@ def tech():
         add(fx, hit * 0.9, at)
     t = T(2.0)
     add(fx, filt(rng.standard_normal(len(t)), 600, "high") * (t / 2) ** 3 * 0.25, DROP - 2.0)
-    for at in INICIO[2:6]:
+    for at in INICIO[2:-1]:
         t = T(0.4)
         add(fx, filt(rng.standard_normal(len(t)), [2000, 8000], "band") * np.sin(np.pi * t / 0.4) ** 2 * 0.1, at - 0.2)
     t = T(6.0)

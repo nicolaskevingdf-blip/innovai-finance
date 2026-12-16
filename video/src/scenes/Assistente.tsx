@@ -27,9 +27,9 @@ export const Assistente: React.FC = () => {
   const q = interpolate(frame, [qIn, qIn + 8], [0, 1], clamp);
   const a = interpolate(frame, [aIn, aIn + s(1.6)], [0, 1], clamp);
   const cam = cameraAt(frame, [
-    { f: 0, s: 1.2, fx: 0.5, fy: 0.42 },
-    { f: aIn, s: 1.45, fx: 0.5, fy: 0.36 },
-    { f: s(5.5), s: 1.6, fx: 0.48, fy: 0.42 },
+    { f: 0, s: 1.2, fx: 0.5, fy: 0.58 },
+    { f: aIn, s: 1.45, fx: 0.5, fy: 0.53 },
+    { f: s(5.5), s: 1.6, fx: 0.48, fy: 0.58 },
   ]);
   return (
     <AbsoluteFill>
@@ -37,15 +37,15 @@ export const Assistente: React.FC = () => {
       <Phone camera={cam} enter={fade(frame, 0, 8)}>
         <Screen name="20-assistente" />
         {/* área de conversa vazia; as mensagens reais da captura são reveladas por cima */}
-        <Box x={36} y={350} w={708} h={890} style={{ background: C.surface }} />
-        <Piece x={200} y={370} w={524} h={100} reveal={q} slide={interpolate(q, [0, 1], [24, 0])} />
+        <Box x={36} y={634} w={708} h={880} style={{ background: C.surface }} />
+        <Piece x={200} y={654} w={524} h={100} reveal={q} slide={interpolate(q, [0, 1], [24, 0])} />
         {frame >= thinking && frame < aIn + 4 && (
-          <Box x={70} y={500} w={600} h={60} style={{ fontFamily: body, fontSize: 27, color: "#a3a3a3", display: "flex", alignItems: "center", gap: 14, opacity: fade(frame, thinking, 6) }}>
+          <Box x={70} y={784} w={600} h={60} style={{ fontFamily: body, fontSize: 27, color: "#a3a3a3", display: "flex", alignItems: "center", gap: 14, opacity: fade(frame, thinking, 6) }}>
             <span style={{ width: 22, height: 22, borderRadius: "50%", border: "4px solid #a3a3a3", borderTopColor: "transparent", rotate: `${frame * 18}deg` }} />
             Analisando seus dados…
           </Box>
         )}
-        <Piece x={60} y={484} w={600} h={480} reveal={a} />
+        <Piece x={60} y={768} w={600} h={480} reveal={a} />
       </Phone>
       <Scrim />
       <Captions items={SCENES.assistente.captions} />
