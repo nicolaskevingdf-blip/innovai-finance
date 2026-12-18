@@ -13,7 +13,7 @@ export function SiteFooter() {
         <Link href="/cookies" className="hover:text-fg">Cookies</Link>
         <Link href="/reembolso" className="hover:text-fg">Reembolso</Link>
       </nav>
-      <p className="mt-3">© {new Date().getFullYear()} Innovai Finance{SELLER.name ? ` · ${SELLER.name}` : ""}{SELLER.doc ? ` · ${SELLER.doc}` : ""}{SELLER.address ? ` · ${SELLER.address}` : ""}
+      <p className="mt-3">© {new Date().getFullYear()} Innovai Finance
         {SELLER.email ? <> · <a href={`mailto:${SELLER.email}`} className="hover:text-fg">{SELLER.email}</a></> : null}</p>
     </footer>
   );

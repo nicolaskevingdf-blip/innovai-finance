@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Contact, LegalPage } from "@/components/legal";
-import { SELLER } from "@/lib/seller";
 
 export const metadata = { title: "Política de privacidade" };
 
@@ -10,7 +9,7 @@ export default function Page() {
       <p>Esta política explica quais dados pessoais o Innovai Finance trata, para quê, com quem compartilha e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD).</p>
 
       <h2>Quem é o controlador</h2>
-      <p>{SELLER.name ? <>{SELLER.name}{SELLER.doc ? `, ${SELLER.doc}` : ""}</> : "O responsável pelo Innovai Finance identificado no rodapé"}. Contato para assuntos de privacidade (encarregado): <Contact />.</p>
+      <p>Innovai Finance. Contato para assuntos de privacidade (encarregado): <Contact />.</p>
 
       <h2>Quais dados tratamos</h2>
       <ul>

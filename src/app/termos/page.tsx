@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Contact, LegalPage } from "@/components/legal";
-import { SELLER } from "@/lib/seller";
 
 export const metadata = { title: "Termos de uso" };
 
@@ -10,7 +9,7 @@ export default function Page() {
       <p>Ao criar uma conta no Innovai Finance você concorda com estes termos e com a <Link href="/privacidade" className="text-fg underline">política de privacidade</Link>.</p>
 
       <h2>Quem oferece o serviço</h2>
-      <p>{SELLER.name ? <>{SELLER.name}{SELLER.doc ? ` · ${SELLER.doc}` : ""}{SELLER.address ? ` · ${SELLER.address}` : ""}</> : "Identificação do fornecedor no rodapé desta página"}. Atendimento: <Contact />.</p>
+      <p>Innovai Finance. Atendimento: <Contact />.</p>
 
       <h2>O que é o Innovai Finance</h2>
       <p>Uma ferramenta de organização financeira para pessoas e pequenas empresas. Saldos previstos, projeções, “resultado estimado” e sugestões são calculados a partir dos dados que você registra e <b className="text-fg">não substituem</b> contabilidade, assessoria fiscal, jurídica ou recomendação de investimentos. O Innovai não é banco, não movimenta seu dinheiro e não acessa suas contas bancárias.</p>
